@@ -6,19 +6,19 @@
     "commit": "63df40f03ebbb80040932328835be596f7974c6a"
   },
   "release": {
-    "version": "0.3.480",
+    "version": "0.3.487",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "14a916b197b2373a527fe92b1c0a1d8deb2c39ad",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:5e4d117e72a7b184c34a9c56998d994c4f819235c8fd0fba2212438d1cd701d0"
+        "commit": "d3d7ac3a5d2f8d5d4d768936e54ca0e132cce616",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:2347022e1cef0d97e0c16d9389faf1a15381650883916761272906f23de70c1d"
       },
       {
         "id": "wizard-agent-service",
         "repo": "humanitylabs-org/wizard-agent-service",
-        "commit": "9b96447186997d5e8e5386f45a65dd5560da1fbd",
-        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:bdaa8b393e045dd25c6c84c080c8bc4c0bb3539820cf9df4424a4d142388def6"
+        "commit": "5c7e2b6ce9b3a61885e5e12c022584eb5503898d",
+        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:dd8c2fc5c0119f3c107a3281795858bf584127b31224e01ada8770adfd6c0ea4"
       },
       {
         "id": "wizard-chatgpt",
@@ -204,9 +204,9 @@
     {
       "id": "wizard-health",
       "repo": "humanitylabs-org/wizard-health",
-      "commit": "0f8fde87724b4fb1386637d92760b74fc54cf49e",
-      "version": "0.19.1",
-      "tipi_version": 30
+      "commit": "655bfc0d95d7a4d40ae0fb6b4c5bbee2bb9f325e",
+      "version": "0.19.2",
+      "tipi_version": 36
     },
     {
       "id": "hermes-agent",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "247667079d3ba1e3cf8a8777552a9c428e46cb34",
-      "version": "0.2.0-unified.16.150",
-      "tipi_version": 406
+      "commit": "eaa87b53e7ea5ded721963708381fbf24190475a",
+      "version": "0.2.0-unified.16.151",
+      "tipi_version": 408
     },
     {
       "id": "wizard-microsoft",
@@ -344,16 +344,16 @@
     {
       "id": "photos",
       "repo": "humanitylabs-org/photos",
-      "commit": "d1c2556c7fe3ed8b3764cc0b0058c8c82c494eb3",
-      "version": "0.5.3",
-      "tipi_version": 15
+      "commit": "25fbbcf4c14f62e0ba7e63f55b83bea2a2c5ac31",
+      "version": "0.5.4",
+      "tipi_version": 23
     },
     {
       "id": "wizard-podcasts",
       "repo": "humanitylabs-org/wizard-podcasts",
-      "commit": "6735774b215da28f78917b88b8103af6176b37da",
-      "version": "0.5.15",
-      "tipi_version": 41
+      "commit": "872d94f0fa7fe3bd98c9b709ebd82f9475c8bd44",
+      "version": "0.5.16",
+      "tipi_version": 42
     },
     {
       "id": "wizard-polar",
@@ -395,13 +395,6 @@
       "repo": "humanitylabs-org/wizard-simplefin",
       "commit": "ad7cff5b5e3654588ea969e5de0bc185663ed984",
       "version": "0.1.8",
-      "tipi_version": 2
-    },
-    {
-      "id": "sovereignty",
-      "repo": "humanitylabs-org/sovereignty",
-      "commit": "eda40c7630dc280c5ee4b495b32a866ef2272ba1",
-      "version": "0.2.1",
       "tipi_version": 2
     },
     {
@@ -470,9 +463,9 @@
     {
       "id": "wizard-agent-service",
       "repo": "humanitylabs-org/wizard-agent-service",
-      "commit": "9b96447186997d5e8e5386f45a65dd5560da1fbd",
+      "commit": "5c7e2b6ce9b3a61885e5e12c022584eb5503898d",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 8
+      "tipi_version": 9
     },
     {
       "id": "wizard-files",
@@ -491,23 +484,23 @@
     {
       "id": "wizard-notes",
       "repo": "humanitylabs-org/wizard-notes",
-      "commit": "ecd1503c1a30b310c66b9b1e91eaf4c2f3abcaa8",
-      "version": "0.1.0-alpha.17",
-      "tipi_version": 12
+      "commit": "555c8f4289c7296b50daf48a28df3bb8c63ebb48",
+      "version": "0.1.0-alpha.20",
+      "tipi_version": 49
     },
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "14a916b197b2373a527fe92b1c0a1d8deb2c39ad",
+      "commit": "d3d7ac3a5d2f8d5d4d768936e54ca0e132cce616",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 8
+      "tipi_version": 9
     },
     {
       "id": "wizardos-tracker",
       "repo": "humanitylabs-org/wizardos-tracker",
-      "commit": "48068470df522a7806fbe61cc639a9efbc9c951f",
-      "version": "0.64.0",
-      "tipi_version": 37
+      "commit": "769323a736e14105e00a1d5ac2896054221290b8",
+      "version": "0.65.1",
+      "tipi_version": 38
     },
     {
       "id": "wizard-youtube-music",
