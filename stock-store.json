@@ -6,19 +6,19 @@
     "commit": "63df40f03ebbb80040932328835be596f7974c6a"
   },
   "release": {
-    "version": "0.3.487",
+    "version": "0.3.497",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "d3d7ac3a5d2f8d5d4d768936e54ca0e132cce616",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:2347022e1cef0d97e0c16d9389faf1a15381650883916761272906f23de70c1d"
+        "commit": "0ef994d7815c38801af64a44039f1e3e23c6df37",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:17d13c7938c7428f7973a5359b68c91deba2a6299eacf1639fd4d2bcae227ced"
       },
       {
         "id": "wizard-agent-service",
         "repo": "humanitylabs-org/wizard-agent-service",
-        "commit": "5c7e2b6ce9b3a61885e5e12c022584eb5503898d",
-        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:dd8c2fc5c0119f3c107a3281795858bf584127b31224e01ada8770adfd6c0ea4"
+        "commit": "7c902cefaae49fd1aaa74408e2517f9a66da444e",
+        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:85ee8d6f8c565d0592a9390acf46e9730376eba18004ec4ac6a0dbe5058ecef1"
       },
       {
         "id": "wizard-chatgpt",
@@ -148,9 +148,9 @@
     {
       "id": "defleur-video",
       "repo": "humanitylabs-org/defleur-video",
-      "commit": "db8ffaef54b8e17cf16360bcc222dcca75a43eb7",
-      "version": "0.10.1",
-      "tipi_version": 74
+      "commit": "9d387736bda2b9f4b7409233288f8afbd196229e",
+      "version": "0.11.0",
+      "tipi_version": 75
     },
     {
       "id": "feedback",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "eaa87b53e7ea5ded721963708381fbf24190475a",
-      "version": "0.2.0-unified.16.151",
-      "tipi_version": 408
+      "commit": "59e818a03c6d5174ee291ff0ae684cc7843355c8",
+      "version": "0.2.0-unified.16.153",
+      "tipi_version": 412
     },
     {
       "id": "wizard-microsoft",
@@ -309,9 +309,9 @@
     {
       "id": "wizard-music",
       "repo": "humanitylabs-org/wizard-music",
-      "commit": "7a58852af11544636059efc896a28d4e13c8b086",
-      "version": "0.2.0-test.33",
-      "tipi_version": 105
+      "commit": "5fe5903ec01b2f8bfc8db0ea981c7c7214ad3ba5",
+      "version": "0.2.0-test.34",
+      "tipi_version": 108
     },
     {
       "id": "news",
@@ -379,9 +379,9 @@
     {
       "id": "wizard-search",
       "repo": "humanitylabs-org/wizard-search",
-      "commit": "26f4620746de077ea134af32fe67331d4c647fec",
-      "version": "0.3.16",
-      "tipi_version": 17
+      "commit": "3562b25ec749ddd2f8f22f4174cbe336452a8022",
+      "version": "0.3.17",
+      "tipi_version": 60
     },
     {
       "id": "secret-drop",
@@ -395,6 +395,13 @@
       "repo": "humanitylabs-org/wizard-simplefin",
       "commit": "ad7cff5b5e3654588ea969e5de0bc185663ed984",
       "version": "0.1.8",
+      "tipi_version": 2
+    },
+    {
+      "id": "sovereignty",
+      "repo": "humanitylabs-org/sovereignty",
+      "commit": "eda40c7630dc280c5ee4b495b32a866ef2272ba1",
+      "version": "0.2.1",
       "tipi_version": 2
     },
     {
@@ -463,9 +470,9 @@
     {
       "id": "wizard-agent-service",
       "repo": "humanitylabs-org/wizard-agent-service",
-      "commit": "5c7e2b6ce9b3a61885e5e12c022584eb5503898d",
+      "commit": "7c902cefaae49fd1aaa74408e2517f9a66da444e",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 9
+      "tipi_version": 10
     },
     {
       "id": "wizard-files",
@@ -484,16 +491,16 @@
     {
       "id": "wizard-notes",
       "repo": "humanitylabs-org/wizard-notes",
-      "commit": "555c8f4289c7296b50daf48a28df3bb8c63ebb48",
-      "version": "0.1.0-alpha.20",
-      "tipi_version": 49
+      "commit": "6ed31419dba4dd562cb6e2e5b805e2a6a5cfa7f5",
+      "version": "0.1.0-alpha.21",
+      "tipi_version": 51
     },
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "d3d7ac3a5d2f8d5d4d768936e54ca0e132cce616",
+      "commit": "0ef994d7815c38801af64a44039f1e3e23c6df37",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 9
+      "tipi_version": 10
     },
     {
       "id": "wizardos-tracker",
