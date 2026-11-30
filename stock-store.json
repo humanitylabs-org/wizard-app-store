@@ -6,19 +6,19 @@
     "commit": "63df40f03ebbb80040932328835be596f7974c6a"
   },
   "release": {
-    "version": "0.3.511",
+    "version": "0.3.529",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "c82af52445c7da6b6a06423e62a9bedeb9c50526",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:8821959bd90ac64add00f7137f23b90fbc8d76bb1cac842990e08ae98e759402"
+        "commit": "d92b34068594cb7d53eeab263fdd954d980e4f50",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:d2bba9be216e93406e8a6ed27a37c3c47f3526a1ac30f85fc66dcfbc864cf875"
       },
       {
         "id": "wizard-agent-service",
         "repo": "humanitylabs-org/wizard-agent-service",
-        "commit": "ce6e32e4de8953688efff1967a84677f3b7213ae",
-        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:88dd66d86754b4dcc674d0d9ebbfeb3eb5d9631c477110d6c0605ad14141a1bd"
+        "commit": "3a838533f8c5a932183430595d18e5251ce16718",
+        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:5b4852e81f6d1a8332d1f476efa944c6d113bc51ddaa09cdffa8da1468e62353"
       },
       {
         "id": "wizard-chatgpt",
@@ -148,9 +148,9 @@
     {
       "id": "defleur-video",
       "repo": "humanitylabs-org/defleur-video",
-      "commit": "e5d67654bae9aec0d750238728197e11a5ab89b7",
-      "version": "0.12.0",
-      "tipi_version": 76
+      "commit": "d286813a7014fca0464eac124affad0b8f1350b5",
+      "version": "0.12.1",
+      "tipi_version": 77
     },
     {
       "id": "feedback",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "70c261e1c563572aa063a0734b49fcfe1d142651",
-      "version": "0.2.0-unified.16.156",
-      "tipi_version": 418
+      "commit": "d5a79607619842e467e18a84077870b62ce333b3",
+      "version": "0.2.0-unified.16.157",
+      "tipi_version": 420
     },
     {
       "id": "wizard-microsoft",
@@ -309,9 +309,9 @@
     {
       "id": "wizard-music",
       "repo": "humanitylabs-org/wizard-music",
-      "commit": "5fe5903ec01b2f8bfc8db0ea981c7c7214ad3ba5",
-      "version": "0.2.0-test.34",
-      "tipi_version": 108
+      "commit": "fe643219e98901c2e4f32bff466e49e72cc90eb6",
+      "version": "0.2.0-test.36",
+      "tipi_version": 114
     },
     {
       "id": "news",
@@ -340,13 +340,6 @@
       "commit": "2b5b616a7f4c0f9ade8a1713ca2c103e04231591",
       "version": "0.2.2",
       "tipi_version": 2
-    },
-    {
-      "id": "photos",
-      "repo": "humanitylabs-org/photos",
-      "commit": "25fbbcf4c14f62e0ba7e63f55b83bea2a2c5ac31",
-      "version": "0.5.4",
-      "tipi_version": 23
     },
     {
       "id": "wizard-podcasts",
@@ -379,9 +372,9 @@
     {
       "id": "wizard-search",
       "repo": "humanitylabs-org/wizard-search",
-      "commit": "3562b25ec749ddd2f8f22f4174cbe336452a8022",
-      "version": "0.3.17",
-      "tipi_version": 60
+      "commit": "0cad5b7ca05eabea9da26708e898a57c00140836",
+      "version": "0.3.18",
+      "tipi_version": 63
     },
     {
       "id": "secret-drop",
@@ -426,20 +419,6 @@
       "tipi_version": 3
     },
     {
-      "id": "translator",
-      "repo": "humanitylabs-org/wizard-translator",
-      "commit": "0b9074a88cebee03237ae4a2f5c28343fb7ffbbb",
-      "version": "0.2.0",
-      "tipi_version": 2,
-      "images": [
-        {
-          "service": "translator",
-          "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:translator-translator-0b9074a88ceb-be44243d@sha256:843fa74bcafcb3f25512a8b7a2e7a3a33a608febd53ef3672c4e5cbae84341f3"
-        }
-      ]
-    },
-    {
       "id": "wizard-whoop",
       "repo": "humanitylabs-org/wizard-whoop",
       "commit": "4d8f25712e631b254f47798ed2ab0023e5aeecfa",
@@ -449,14 +428,14 @@
     {
       "id": "wisdom",
       "repo": "humanitylabs-org/wisdom",
-      "commit": "a0e170479db8eb854c9a0278f411a2584fad39f1",
-      "version": "0.4.0-private.40",
-      "tipi_version": 5,
+      "commit": "106f02fa4568e93ea765a0e0b759f79d9eca6b32",
+      "version": "0.4.0-private.43",
+      "tipi_version": 25,
       "images": [
         {
           "service": "wisdom",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wisdom-wisdom-a0e170479db8-fc541207@sha256:1ff6b9ecf042684d648a31514ad15d3f06cc7757907b2da45ebf9d5009dbad1c"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wisdom-wisdom-106f02fa4568-602277d0@sha256:5e9f1fb6217393a4d646fcebe1b00cc0418141470658ad86df6a8cbdf01bb648"
         }
       ]
     },
@@ -470,9 +449,9 @@
     {
       "id": "wizard-agent-service",
       "repo": "humanitylabs-org/wizard-agent-service",
-      "commit": "ce6e32e4de8953688efff1967a84677f3b7213ae",
+      "commit": "3a838533f8c5a932183430595d18e5251ce16718",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 12
+      "tipi_version": 13
     },
     {
       "id": "wizard-files",
@@ -489,18 +468,11 @@
       ]
     },
     {
-      "id": "wizard-notes",
-      "repo": "humanitylabs-org/wizard-notes",
-      "commit": "6ed31419dba4dd562cb6e2e5b805e2a6a5cfa7f5",
-      "version": "0.1.0-alpha.21",
-      "tipi_version": 51
-    },
-    {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "c82af52445c7da6b6a06423e62a9bedeb9c50526",
+      "commit": "d92b34068594cb7d53eeab263fdd954d980e4f50",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 12
+      "tipi_version": 13
     },
     {
       "id": "wizardos-tracker",
