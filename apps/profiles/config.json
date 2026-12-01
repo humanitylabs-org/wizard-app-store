@@ -10,8 +10,8 @@
     "media"
   ],
   "description": "Your Wizard profile with its own Nostr ID. Share your look, your build and your App Store apps with friends or everyone, encrypted through Nostr. Nobody connects to your Wizard; apps you build never show.",
-  "tipi_version": 8,
-  "version": "0.5.3",
+  "tipi_version": 9,
+  "version": "0.5.1",
   "source": "https://github.com/oscarhenrycollins/profiles",
   "exposable": false,
   "supported_architectures": [
@@ -19,7 +19,7 @@
     "arm64"
   ],
   "created_at": 1792800000000,
-  "updated_at": 1793764303000,
+  "updated_at": 1792800000000,
   "dynamic_config": true,
   "min_tipi_version": "4.8.0",
   "uid": 1000,

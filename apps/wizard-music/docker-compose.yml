@@ -1,6 +1,6 @@
 services:
   wizard-music:
-    image: ghcr.io/humanitylabs-org/wizard-music:sha-33e2842fc2f0675749f87125ece037f68e1fb164@sha256:59b52b8707edb4b6b8b3c89c3ee5c3669b73be601f0fa4078e94dd0cbd087da6
+    image: ghcr.io/humanitylabs-org/wizard-music:sha-36e56df65f7590f01bc3918983c520214256ea54@sha256:92e87e7de7696f7b11b49985f201125f80dcfbeb59ad59cbc765428b5a25b7ad
     restart: unless-stopped
     ports:
       - 127.0.0.1:${APP_PORT}:9205
