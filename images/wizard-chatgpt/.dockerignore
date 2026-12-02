@@ -8,3 +8,5 @@
 !pool_server.py
 !pool_client.py
 !pool-static/
+!app_login/
+**/__pycache__
