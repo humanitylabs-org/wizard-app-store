@@ -24,6 +24,19 @@ LEGACY_PREFIX = '/claude-code'
 LEGACY = None
 LEGACY_RENEW = None
 usage = None  # Claude only: the sign-in end date reader (images/wizard-claude/usage.py)
+# ChatGPT only: the app-held sign-in of ChatGPT 0.3.0 and its private gateway (chatgpt-connection#22). A box that ran
+# 0.3.0 keeps that sign-in (APP_DATA_DIR/connection.json, renewed only by this app) as its first account row, its
+# page under /chatgpt-login/ and the box-only /v1/ gateway Hermes reaches through HERMES_CODEX_BASE_URL.
+# Off unless the recipe gives the engine APP_DATA_DIR.
+app_login = None
+APP_LOGIN_PREFIX = '/chatgpt-login'
+APP_LOGIN_SOURCE = 'legacy-chatgpt'
+APP_LOGIN_LABEL = 'wizard-chatgpt'   # Hermes' pool row holding only the gateway's box-local bearer
+APP_LOGIN_TTL = 60
+APP_LOGIN_CACHE = {'at': 0.0, 'value': None}
+APP_LOGIN_LOCK = threading.Lock()
+if PROVIDER == 'chatgpt':
+    from app_login import server as app_login
 if PROVIDER == 'claude':
     import usage
     import server as claude_owner
@@ -122,6 +135,68 @@ def unavailable(error):
             'error': {'code': code, 'message': message}}
 
 
+def app_login_on():
+    return app_login is not None and app_login.enabled()
+
+
+def app_login_state(fresh=False):
+    """The 0.3.0 app-held sign-in: {status, plan, usage, models, error}, or None when there is none. Plan, usage and
+    models are read at most once a minute (each reading is a ChatGPT call with that sign-in)."""
+    if not app_login_on():
+        return None
+    try:
+        stored = app_login.owner().stored()
+    except Exception:
+        return {'status': 'error', 'plan': None, 'usage': None, 'models': [],
+                'error': {'code': 'provider_error', 'message': 'The saved ChatGPT sign-in is unreadable.'}}
+    if not stored or stored.get('status') in (None, 'not_connected'):
+        return None
+    with APP_LOGIN_LOCK:
+        cached = APP_LOGIN_CACHE['value']
+        if not fresh and cached is not None and time.monotonic() - APP_LOGIN_CACHE['at'] < APP_LOGIN_TTL \
+                and cached.get('stored') == stored.get('status'):
+            return cached
+    value = app_login.connection()
+    value = {'stored': stored.get('status'), 'status': value.get('status'), 'plan': value.get('plan'),
+             'usage': value.get('usage'), 'models': value.get('models') or [], 'error': value.get('error'),
+             'chatIntegration': value.get('chatIntegration')}
+    with APP_LOGIN_LOCK:
+        APP_LOGIN_CACHE.update(at=time.monotonic(), value=value)
+    return value
+
+
+def is_gateway_row(row):
+    """Hermes' pool row that holds only the app gateway's box-local bearer (never a ChatGPT login of its own)."""
+    creds = row.get('credentials') or []
+    return bool(creds) and all(c.get('managed') is not True and c.get('name') == APP_LOGIN_LABEL for c in creds)
+
+
+def with_app_login(result):
+    """ChatGPT: the 0.3.0 app-held sign-in is the first account row; Hermes' gateway-bearer row folds into it."""
+    if PROVIDER != 'chatgpt' or not isinstance(result.get('accounts'), list):
+        return result
+    try:
+        state = app_login_state()
+    except Exception:
+        state = {'status': 'error', 'plan': None, 'usage': None, 'models': [],
+                 'error': {'code': 'provider_error', 'message': 'The ChatGPT sign-in could not be read.'}}
+    if state is None:
+        return result
+    gateway = [a for a in result['accounts'] if is_gateway_row(a)]
+    result['accounts'] = [a for a in result['accounts'] if not is_gateway_row(a)]
+    result['accounts'].insert(0, {
+        'id': APP_LOGIN_SOURCE, 'name': 'ChatGPT', 'source': APP_LOGIN_SOURCE, 'email': None,
+        'plan': state.get('plan'), 'status': state.get('status'), 'usage': state.get('usage'),
+        'error': state.get('error'), 'credentials': [c for g in gateway for c in g.get('credentials') or []],
+        'priority': min((g['priority'] for g in gateway if isinstance(g.get('priority'), int)), default=None),
+        'preferred': any(g.get('preferred') is True for g in gateway),
+        'actions': {'reconnect': False, 'remove': False, 'prefer': False}})
+    result['accountCount'] = len(result['accounts'])
+    result['appLogin'] = {'status': state.get('status'), 'page': APP_LOGIN_PREFIX.lstrip('/') + '/',
+                          'chatIntegration': state.get('chatIntegration')}
+    return result
+
+
 def fold_same_email(accounts):
     """Claude only: agent rows with the same exact email hash are one account. An older agent plugin lists every
     grant as its own row, so a second sign-in to an already-added account (a browser still signed in to it) showed
@@ -212,7 +287,7 @@ def with_legacy(result):
             result['legacyStatus'] = 'unavailable'
         result['accountCount'] = len(result['accounts'])
     result['legacySignin'] = legacy_signin(result)
-    return result
+    return with_app_login(result)
 
 def connection(result):
     """An inventory row is not evidence of a usable subscription."""
@@ -243,7 +318,9 @@ def connection(result):
         if result['signin'].get('kind'):
             answer['signin_kind'] = result['signin']['kind']
     ended = selected.get('source') == 'legacy-claude-code' and (selected.get('error') or {}).get('code') == 'signin_ended'
-    if result.get('inventoryStatus') == 'unavailable' and not ended and not (rows and selected.get('status') in ('connected', 'ready') and not result.get('alongside')):
+    # The app-held ChatGPT sign-in works without the agent's dashboard (it is this app's own login).
+    held = selected.get('source') == APP_LOGIN_SOURCE and selected.get('status') in ('connected', 'ready')
+    if result.get('inventoryStatus') == 'unavailable' and not ended and not held and not (rows and selected.get('status') in ('connected', 'ready') and not result.get('alongside')):
         # The agent could not be asked. An empty list here would read as "signed out" on Home; say the agent is
         # unreachable instead, so Home keeps its last reading and shows why. An original sign-in past its end date is
         # known to be ended whatever the agent says, so it stays `expired`.
@@ -256,6 +333,11 @@ def connection(result):
     except (owner.inference.Fault, getattr(owner, 'HermesError', owner.inference.Fault)) as error:
         answer['models'] = []
         answer['models_error'] = {'code': error.code, 'message': str(error)}
+    if not answer['models'] and held:
+        # The agent could not list models; the app-held sign-in's own catalogue is what its gateway serves.
+        answer['models'] = (app_login_state() or {}).get('models') or []
+        if answer['models']:
+            answer.pop('models_error', None)
     return answer
 
 
@@ -647,7 +729,7 @@ def signin_inbox(now=None):
     return {'inbox': 1, 'items': items}
 
 
-class Handler(owner.Handler):
+class Handler(*((app_login.GatewayMixin,) if app_login is not None else ()), owner.Handler):
     def setup(self):
         super().setup()
         self.connection.settimeout(60)
@@ -655,10 +737,12 @@ class Handler(owner.Handler):
     def log_message(self, *args):
         pass
 
-    def send(self, status, data, ctype='application/json'):
+    def send(self, status, data, ctype='application/json', headers=None):
         if isinstance(data, dict):
             data = json.dumps(data).encode()
         self.send_response(status)
+        for k, v in (headers or {}).items():   # the gateway's Retry-After / image request id
+            self.send_header(k, v)
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
@@ -711,10 +795,38 @@ class Handler(owner.Handler):
         self.path = rest
         return method(self)
 
+    def app_login_page(self, method):
+        """The 0.3.0 ChatGPT sign-in page (Connect, Test, Disconnect) under chatgpt-login/: the app-held login the
+        private gateway uses. Its own routes only; the router's /api/infer stays this app's main one."""
+        if not app_login_on():
+            return self.send(404, {'error': 'not found'})
+        path = urlsplit(self.path).path
+        if path == APP_LOGIN_PREFIX:
+            self.send_response(308)
+            self.send_header('Location', 'chatgpt-login/')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
+        rest = self.path[len(APP_LOGIN_PREFIX):] or '/'
+        if urlsplit(rest).path.startswith(('/v1/', '/api/infer')):
+            return self.send(404, {'error': 'not found'})
+        self.path = rest
+        try:
+            return method(self)
+        finally:
+            with APP_LOGIN_LOCK:
+                APP_LOGIN_CACHE.update(at=0.0, value=None)   # a Connect, Test or Disconnect shows at once
+
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == LEGACY_PREFIX or path.startswith(LEGACY_PREFIX + '/'):
             return self.legacy(owner.Handler.do_GET)
+        if app_login is not None and path.startswith('/v1/'):
+            if not app_login_on():
+                return self.send(404, {'error': 'not found'})
+            return self.gateway(path)
+        if app_login is not None and (path == APP_LOGIN_PREFIX or path.startswith(APP_LOGIN_PREFIX + '/')):
+            return self.app_login_page(app_login.Handler.do_GET)
         if path == '/health':
             return self.send(200, {'status': 'ok', 'version': owner.VERSION})
         if not self.authorized():
@@ -797,6 +909,12 @@ class Handler(owner.Handler):
         path = urlsplit(self.path).path
         if path.startswith(LEGACY_PREFIX + '/'):
             return self.legacy(owner.Handler.do_POST)
+        if app_login is not None and path.startswith('/v1/'):
+            if not app_login_on():
+                return self.send(404, {'error': 'not found'})
+            return self.gateway(path)
+        if app_login is not None and path.startswith(APP_LOGIN_PREFIX + '/'):
+            return self.app_login_page(app_login.Handler.do_POST)
         if not self.authorized():
             return
         if not PASSWORD and not same_origin(self.headers):

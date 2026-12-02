@@ -18,7 +18,11 @@ const allowed = (action, account, credential) => manageable() && (action === 'ad
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const provider = () => snapshot?.provider || (location.pathname.includes('claude') ? 'claude' : 'chatgpt');
 const brand = () => provider() === 'claude' ? 'Claude' : 'ChatGPT';
-const hermesAccounts = () => (snapshot?.accounts || []).filter(a => a.source !== 'legacy-claude-code');
+// The app's own sign-in (not the agent's): Claude's original Claude Code login, or ChatGPT's app-held 0.3.0 sign-in
+// (chatgpt-connection#22). Each signs in and out on its own page.
+const isLegacy = a => a?.source === 'legacy-claude-code' || a?.source === 'legacy-chatgpt';
+const legacyPage = () => provider() === 'claude' ? 'claude-code/' : 'chatgpt-login/';
+const hermesAccounts = () => (snapshot?.accounts || []).filter(a => !isLegacy(a));
 // One line: what the agent can do with this connection.
 const WHAT = {claude: 'Your agent thinks and works with your Claude plans.', chatgpt: 'Your agent thinks and works with your ChatGPT plans.'};
 
@@ -98,16 +102,16 @@ function signinText(at, kind) {
 function signinSoon(at) { const left = signinLeft(at); return Number.isFinite(left) && Math.floor(left / 864e5) <= (snapshot?.signin?.warnDays ?? 5); }
 
 function accountTitle(a) {
-  const legacy = a.source === 'legacy-claude-code';
+  const legacy = isLegacy(a);
   // A masked email (o***@g***) says nothing; the owner's nickname for that sign-in is the readable title.
   if (a.email && a.email.includes('*') && a.name && a.name !== a.email && !/^Subscription( \d+)?$/.test(a.name)) return {title: a.name, domain: a.email};
   const at = a.email ? a.email.lastIndexOf('@') : -1;
   // Readable on a phone: the name before @ is the title, the domain joins the plan line.
-  return {title: at > 0 ? a.email.slice(0, at) : (a.email || a.name || (legacy ? 'Claude Code sign-in' : 'Subscription')), domain: at > 0 ? a.email.slice(at + 1) : ''};
+  return {title: at > 0 ? a.email.slice(0, at) : (a.email || a.name || (legacy ? (provider() === 'claude' ? 'Claude Code sign-in' : 'ChatGPT sign-in') : 'Subscription')), domain: at > 0 ? a.email.slice(at + 1) : ''};
 }
 
 function renderAccount(a, i, all) {
-  const legacy = a.source === 'legacy-claude-code';
+  const legacy = isLegacy(a);
   const li = el('li', 'acct'); li.dataset.accountId = a.id;
   // Every row opens its sheet: plan, limits, use first, and sign-in actions.
   const head = el('button', 'wz-row');
@@ -167,17 +171,17 @@ function renderAccount(a, i, all) {
     note.dataset.signin = soon ? 'warn' : 'ok';
     li.append(note);
     if (soon) {
-      const again = el('a', 'link', 'Reconnect'); again.href = 'claude-code/?connect=1'; again.dataset.legacySignin = 'renew';
+      const again = el('a', 'link', 'Reconnect'); again.href = legacyPage() + '?connect=1'; again.dataset.legacySignin = 'renew';
       li.append(again);
     } else if (a.signinKind !== 'one_year') {
       // A four-week sign-in (from before claude-connection#27) can be swapped for a one-year one in one tap.
-      const year = el('a', 'link', 'Sign in for a year'); year.href = 'claude-code/?connect=1&year=1'; year.dataset.legacySignin = 'year';
+      const year = el('a', 'link', 'Sign in for a year'); year.href = legacyPage() + '?connect=1&year=1'; year.dataset.legacySignin = 'year';
       li.append(year);
     }
   }
   if (legacy && !['ready', 'connected', 'renewing'].includes(a.status)) {
     // The original Claude Code sign-in (the one the agent's Claude Code provider uses) renews on its own page.
-    const again = el('a', 'link', 'Sign in again'); again.href = 'claude-code/'; again.dataset.legacySignin = '1';
+    const again = el('a', 'link', 'Sign in again'); again.href = legacyPage(); again.dataset.legacySignin = '1';
     li.append(again);
   }
   return li;
@@ -187,7 +191,7 @@ function renderAccount(a, i, all) {
 function fillAccountSheet() {
   const a = (snapshot?.accounts || []).find(x => x.id === openAccount);
   if (!a) { if ($('account').open) $('account').close(); return; }
-  const legacy = a.source === 'legacy-claude-code';
+  const legacy = isLegacy(a);
   const {title, domain} = accountTitle(a);
   const state = availability(a);
   $('acct-title').textContent = a.email && !a.email.includes('*') ? a.email : title;
@@ -205,6 +209,7 @@ function fillAccountSheet() {
   $('prefer').onclick = () => { $('account').close(); ask(how, a, prefer); };
   // The original Claude Code sign-in signs in and out on its own page.
   $('legacy-manage').hidden = !legacy;
+  $('legacy-manage').setAttribute('href', legacyPage());
   const rows = (legacy ? [] : (a.credentials || [])).map(c => {
     const r = el('div', 'grant');
     r.append(el('span', 'grant-name', grantName(c)));
@@ -265,7 +270,7 @@ function render(data) {
   // One status for the whole connection: Connected when any account works.
   // A fresh Wizard has no account broker, so the inventory is "unavailable" by design: its Claude Code sign-in is the
   // agent's own, so a working one is simply Connected (it said Needs attention while chats worked).
-  const legacyOk = data.legacySignin === true && data.accounts.some(a => a.source === 'legacy-claude-code' && OK.has(a.status));
+  const legacyOk = (data.legacySignin === true || Boolean(data.appLogin)) && data.accounts.some(a => isLegacy(a) && OK.has(a.status));
   const [kind, word] = legacyOk ? ['ok', 'Connected'] : data.inventoryStatus === 'unavailable' ? ['warn', 'Needs attention']
     : data.accounts.some(a => OK.has(a.status)) ? ['ok', 'Connected'] : n ? ['warn', 'Needs attention'] : ['off', 'Not connected'];
   $('conn-pill').className = 'wz-pill ' + kind; $('conn-pill').textContent = word;
@@ -274,7 +279,7 @@ function render(data) {
   // The agent could not be asked (or cannot take sign-ins from here): say why with a Retry, never a dead Sign in.
   const problem = data.inventoryStatus === 'unavailable' ? (data.error?.message || 'Can’t reach your agent right now.')
     : (data.management?.status === 'off' && !n ? (data.management.message || 'Signing in from this app is switched off on your agent.') : '');
-  $('problem').hidden = !problem || data.legacySignin === true;
+  $('problem').hidden = !problem || data.legacySignin === true || legacyOk;
   $('problem-text').textContent = problem;
   $('empty').hidden = n > 0 || !$('problem').hidden;
   const resume = dialogHidden && busy;
@@ -294,7 +299,7 @@ function legacyFallback() {
 
 // The managed sign-in to reconnect when an account stopped working (expired, a problem, or no usage reading).
 function needsReconnect(a) {
-  if (a.source === 'legacy-claude-code') return null;
+  if (isLegacy(a)) return null;
   if (OK.has(a.status) && a.usageStatus !== 'unavailable') return null;
   return (a.credentials || []).find(c => allowed('reconnect', a, c)) || null;
 }
@@ -313,7 +318,7 @@ function autoReconnect() {
   if (!a) return;
   const c = needsReconnect(a) || (a.credentials || []).find(x => allowed('reconnect', a, x));
   if (c) { ask('reconnect', a, c); return; }
-  if (a.source === 'legacy-claude-code') location.replace('claude-code/?connect=1');
+  if (isLegacy(a)) location.replace(legacyPage() + '?connect=1');
 }
 let connectTried = false;
 function autoConnect() {

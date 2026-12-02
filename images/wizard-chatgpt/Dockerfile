@@ -10,6 +10,9 @@ COPY --chmod=0444 server.py inference.py SKILL.md LICENSE /app/
 COPY --chmod=0444 static/ /app/static/
 COPY --chmod=0444 pool_server.py pool_client.py /app/
 COPY --chmod=0444 pool-static/ /app/pool-static/
+# ChatGPT 0.3.0 app-held sign-in and private gateway (chatgpt-connection#22); on only with APP_DATA_DIR.
+COPY --chmod=0444 app_login/ /app/app_login/
+RUN chmod 0555 /app/app_login /app/app_login/static
 RUN chmod 0555 /app/pool-static
 USER 1000:1000
 WORKDIR /app
