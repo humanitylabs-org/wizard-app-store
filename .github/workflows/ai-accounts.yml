@@ -78,7 +78,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           provenance: false
-          tags: ghcr.io/humanitylabs-org/hermes-agent:v0.23.3-wizard3
+          tags: ghcr.io/humanitylabs-org/hermes-agent:v0.23.6-wizard1
       - name: Publish tested Hermes Agent Wizard build on the boxes' Hermes (amd64 and arm64)
         if: github.event_name != 'pull_request'  # a pull request runs every check; only main publishes
         uses: docker/build-push-action@v6
@@ -98,15 +98,15 @@ jobs:
           docker pull ghcr.io/humanitylabs-org/wizard-ai-accounts:0.2.0
           SKIP_BUILD=1 AI_ACCOUNTS_IMAGE=ghcr.io/humanitylabs-org/wizard-ai-accounts:0.2.0 sh images/wizard-ai-accounts/test-container.sh
           P=/opt/hermes/plugins/model-providers/claude-subscription-directsdk-experimental/plugin.yaml
-          for img in ghcr.io/humanitylabs-org/hermes-agent:v0.23.3-wizard3 ghcr.io/humanitylabs-org/hermes-agent:$BOX_HERMES_TAG; do
+          for img in ghcr.io/humanitylabs-org/hermes-agent:v0.23.6-wizard1 ghcr.io/humanitylabs-org/hermes-agent:$BOX_HERMES_TAG; do
             docker pull "$img"
             docker run --rm --entrypoint sh "$img" -c \
               "claude --version | grep -q '^2.1.296 ' && grep -qx 'version: 0.4.1' $P"
             docker buildx imagetools inspect "$img" | grep -q 'linux/arm64'
             python3 scripts/check-holographic-memory.py "$img"
           done
-          docker run --rm --user 1000:1000 --entrypoint sh ghcr.io/humanitylabs-org/hermes-agent:v0.23.3-wizard3 -c \
-            'test -r /opt/hermes/install-stamp.json && hermes --version | grep -q "v0.23.3"'
+          docker run --rm --user 1000:1000 --entrypoint sh ghcr.io/humanitylabs-org/hermes-agent:v0.23.6-wizard1 -c \
+            'test -r /opt/hermes/install-stamp.json && hermes --version | grep -q "v0.23.6"'
           docker run --rm --user 1000:1000 --entrypoint sh ghcr.io/humanitylabs-org/hermes-agent:$BOX_HERMES_TAG -c \
             'hermes --version | grep -q "v0.21.5 (2026.9.24)"'
           docker buildx imagetools inspect ghcr.io/humanitylabs-org/hermes-agent:$BOX_HERMES_TAG
