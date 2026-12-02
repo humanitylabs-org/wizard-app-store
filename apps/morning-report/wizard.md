@@ -6,7 +6,7 @@ type: service
 category: app
 version: 0.10.17
 summary: Read your daily morning reports, newest first, with an unread badge for new editions.
-license: GPL-3.0-only
+license: MIT
 source: https://github.com/oscarhenrycollins/morning-report
 runtime:
   kind: runtipi

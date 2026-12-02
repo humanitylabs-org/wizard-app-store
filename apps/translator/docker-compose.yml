@@ -1,6 +1,6 @@
 services:
   translator:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:translator-translator-0b9074a88ceb-be44243d@sha256:843fa74bcafcb3f25512a8b7a2e7a3a33a608febd53ef3672c4e5cbae84341f3
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:translator-translator-8add640d36fa-fbb3a49b@sha256:fb7156a4c35e1a0cb0c06bc3821d29323ca36b566f019f1f08dab0a1979effdf
     user: 1000:1000
     working_dir: /app
     command:

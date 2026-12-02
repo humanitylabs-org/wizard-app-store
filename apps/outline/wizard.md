@@ -7,7 +7,7 @@ type: service
 category: app
 version: 0.2.2
 summary: A minimal notes-style nested outline you can type into or dictate into, with durable recovery.
-license: GPL-3.0-only
+license: MIT
 source: https://github.com/humanitylabs-org/outline
 runtime:
   kind: runtipi

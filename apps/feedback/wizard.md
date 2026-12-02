@@ -6,7 +6,7 @@ type: service
 category: app
 version: 0.3.2
 summary: Report a bug or ask for something new, and follow your own feedback in plain words.
-license: GPL-3.0-only
+license: MIT
 source: https://github.com/humanitylabs-org/wizardos-feedback
 runtime:
   kind: runtipi

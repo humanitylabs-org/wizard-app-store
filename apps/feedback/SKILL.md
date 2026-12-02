@@ -3,7 +3,7 @@ name: feedback
 description: Use when the owner wants to report a bug, ask for a feature, or check his feedback.
 version: 0.3.2
 author: Humanity Labs, Hermes Agent
-license: GPL-3.0-only
+license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:

@@ -3,7 +3,7 @@ name: morning-report
 description: Use when the owner asks about their morning report or briefing archive.
 version: 0.1.0
 author: Hermes Agent
-license: GPL-3.0-only
+license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:

@@ -10,7 +10,7 @@
     "media"
   ],
   "description": "A simple money app over your bank connection (SimpleFIN by default). Review transactions, set categories, names, notes and rules, and see spending by category. Your edits stay in Finances' own database and never change the bank's data.",
-  "tipi_version": 18,
+  "tipi_version": 19,
   "version": "0.16.16",
   "source": "https://github.com/oscarhenrycollins/money",
   "exposable": false,

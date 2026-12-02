@@ -7,7 +7,7 @@ category: system
 version: 0.3.21
 summary: Private AI. Connect your Tinfoil API key and your agent gets a private, enclave-verified model.
 tags: [security]
-license: GPL-3.0-only
+license: MIT
 source: https://github.com/oscarhenrycollins/wizard-tinfoil
 runtime:
   kind: runtipi

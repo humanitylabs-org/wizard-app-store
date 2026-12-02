@@ -10,7 +10,7 @@
     "network"
   ],
   "description": "Connect Outlook mail and calendar (Outlook.com, Hotmail, Microsoft 365). Quick connect goes through Composio, a third party: one window signs you in to Composio (the key is saved by itself, or paste one) and then to Microsoft; or register your own Microsoft Entra app with the app's guided steps. Your agent and apps get mail and calendar tools: search, read, draft, send an approved draft, mark read/archive/trash, and list, add, change, delete and answer events.",
-  "tipi_version": 21,
+  "tipi_version": 22,
   "version": "0.4.3",
   "source": "https://github.com/oscarhenrycollins/wizard-microsoft",
   "exposable": false,

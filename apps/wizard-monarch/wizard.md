@@ -7,7 +7,7 @@ category: system
 version: 0.1.3
 summary: Connect Monarch. Your apps get read-only accounts, balances and categorized transactions.
 tags: [finance]
-license: GPL-3.0-only
+license: MIT
 source: https://github.com/oscarhenrycollins/wizard-monarch
 runtime:
   package: source
