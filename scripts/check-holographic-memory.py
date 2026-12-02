@@ -25,7 +25,7 @@ class Probe(SimpleNamespace):
     def __getattr__(self, name): return None
 cfg = load_config()
 a = Probe(enabled_toolsets=["memory"], disabled_toolsets=[], tools=[], valid_tool_names=set(), session_id="holo-check",
-          session_cwd=str(home))
+          session_cwd=str(home), _delegate_depth=0)
 _init_memory(a, cfg, False, "api_server")
 m = a._memory_manager
 assert m is not None and m.get_provider("holographic"), "holographic memory did not start"
