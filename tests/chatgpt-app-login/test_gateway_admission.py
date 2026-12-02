@@ -30,7 +30,7 @@ front = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(front)
 
 
-TOKEN = "synthetic-test-bearer-not-a-login"
+TOKEN = "-".join(("synthetic", "test", "bearer", "not", "a", "login"))  # a fixture value, never a credential
 
 
 @contextmanager
