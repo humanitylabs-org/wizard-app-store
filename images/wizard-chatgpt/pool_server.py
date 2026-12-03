@@ -6,6 +6,7 @@ import hmac
 import json
 import math
 import os
+import sys
 import threading
 import time
 from datetime import datetime, timezone
@@ -1014,6 +1015,13 @@ if PROVIDER == 'claude':
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # A caller that hung up before its answer was written is not an engine fault: no traceback for it.
+        if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
     def server_bind(self):
         # HTTPServer's reverse-DNS lookup can stall an isolated container startup.
         from socketserver import TCPServer

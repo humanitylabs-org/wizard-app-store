@@ -35,7 +35,7 @@ import inference
 import one_year
 import usage
 
-VERSION = "0.2.32"
+VERSION = "0.2.33"
 APP = Path(__file__).resolve().parent
 CLAUDE = os.environ.get("WIZARD_CLAUDE_CLAUDE", "/usr/local/bin/claude")
 CLAUDE_DIR = os.environ.get("WIZARD_CLAUDE_CLAUDE_DIR", "/claude")
