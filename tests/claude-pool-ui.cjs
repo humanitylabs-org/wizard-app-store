@@ -35,7 +35,7 @@ const server=http.createServer(async(req,res)=>{
   const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{}),args:['--no-sandbox']});
   try{
     for(const width of [390,1440]){
-      const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
+      const page=await browser.newPage({viewport:{width,height:900},timezoneId:'Europe/Madrid'}),errors=[];
       page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('native dialog: '+d.message());d.dismiss();});
       await page.route('**/*',route=>new URL(route.request().url()).hostname!=='127.0.0.1'?route.abort():route.continue());
       const open=async()=>{await page.goto(base);await page.waitForFunction(()=>document.querySelectorAll('.acct').length>0||!document.getElementById('empty').hidden);};
@@ -49,6 +49,26 @@ const server=http.createServer(async(req,res)=>{
       assert.equal(await page.locator('[data-legacy-signin]').count(),0,'a working original login needs no sign-in link');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       if(shots)await page.screenshot({path:`${shots}/claude-4-rows-${width}.png`,fullPage:true});
+      // 1b. claude-connection#38: each row is headed by its full email, then one plain line (plan, weekly use, local
+      //     reset day and time); 95%+ of the week reads Used up; Hermes' "Subscription" label is never shown; the
+      //     account the agent uses now is marked In use; a nickname still shows.
+      const reset='2026-12-07T20:00:00Z';   // 9 PM in Madrid (the page's time zone)
+      const week=(u)=>({usage:{limits:[{id:'five_hour',label:'Session',usedPercent:3},{id:'seven_day',label:'All models · weekly',usedPercent:u,resetsAt:reset}]}});
+      rows=[{...pool(1),...week(97),name:'Subscription',email:'miguel.name@gmail.com',priority:0},
+            {...pool(2),...week(41),name:'Subscription',email:'backup.name@gmail.com',plan:'Max 5x',priority:1},
+            {...pool(3),...week(12),name:'oscar',email:'oscar.name@gmail.com',priority:2}];await open();
+      assert.deepEqual(await page.locator('.acct .name').allInnerTexts(),['miguel.name@gmail.com','backup.name@gmail.com','oscar.name@gmail.com']);
+      const lines=await page.locator('.acct .wz-main small').allInnerTexts();
+      assert.match(lines[0],/^Max 20x · 97% used · resets Mon 7 Dec, 9 PM$/);
+      assert.match(lines[1],/^Max 5x · 41% used · resets Mon 7 Dec, 9 PM$/);
+      assert.match(lines[2],/^oscar · Max 20x · 12% used/);
+      assert.equal(await page.locator('.acct').filter({hasText:'Subscription'}).count(),0);
+      assert.deepEqual(await page.locator('.acct .wz-pill').allInnerTexts(),['Used up','Available','Available']);
+      assert.equal(await page.locator('.acct .in-use').count(),1);
+      assert.equal(await page.locator('.acct').nth(0).locator('.in-use').count(),1);
+      for(const n of await page.locator('.acct .name').all()){const b=await n.boundingBox();assert.ok(b.x+b.width<=width,'email fits the screen');}
+      if(shots)await page.screenshot({path:`${shots}/claude-full-emails-${width}.png`,fullPage:true});
+      rows=[legacy('connected'),pool(1),pool(2),pool(3)];await open();
       // 2. add a fourth and a fifth subscription through the paste-code flow
       for(const want of [5,6]){
         await page.locator('#add').click();await page.locator('#go').click();

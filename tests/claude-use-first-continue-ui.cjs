@@ -56,8 +56,8 @@ const freePort=()=>new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.
    // The original row folded into the new sign-in, which is now first; reloading never shows the result again.
    await page.reload(); await page.waitForSelector('#accounts li');
    assert.equal(await page.locator('[data-account-id="legacy-claude-code"]').count(),0);
-   assert.match(await page.textContent('#accounts li:first-child small'),/^Used first/);
-   assert.equal(await page.textContent('#accounts li:first-child .name'),'miguel');
+   assert.equal(await page.locator('#accounts li:first-child .in-use').count(),await page.locator('#accounts li').count()>1?1:0);
+   assert.equal(await page.textContent('#accounts li:first-child .name'),'miguel@example.com');
    await page.waitForTimeout(600);
    assert.equal(await page.evaluate(()=>document.querySelector('#manage').open),false);
    assert.deepEqual(errors,[]);await ctx.close();
@@ -98,7 +98,7 @@ const freePort=()=>new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.
    await page.reload(); await page.waitForSelector('#paste-step:not([hidden])',{timeout:10000});
    await page.fill('#code','other');await page.click('#submit-code');
    await until(page,/^You signed in as/);
-   assert.equal(await status(page),'You signed in as s***, not miguel@example.com. Sign out of claude.ai in that browser or use a private window, then try again. That account was kept as an extra account.');
+   assert.equal(await status(page),'You signed in as s***@e***, not miguel@example.com. Sign out of claude.ai in that browser or use a private window, then try again. That account was kept as an extra account.');
    assert.equal(await page.textContent('#dlg-title'),'Signed in to a different account');
    if(shots) await page.screenshot({path:`${shots}/fixture-wrong-account-${width}.png`});
    assert.deepEqual(await calls(),['add','submit']);

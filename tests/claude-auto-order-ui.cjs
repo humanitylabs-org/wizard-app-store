@@ -41,7 +41,7 @@ const server=http.createServer(async(req,res)=>{
    await page.waitForSelector('#accounts li');
    const note=await page.textContent('#order-note');
    assert.match(note,/^Order is automatic: the account that resets soonest is used first\./);
-   assert.match(note,/miguel resets soonest: sign in to it once so your agent can use it first\./);
+   assert.match(note,/miguel@example\.com resets soonest: sign in to it once so your agent can use it first\./);
    assert.equal(await page.locator('[data-lead="legacy-claude-code"]').count(),1);
    assert.match(await page.textContent('[data-account-id="legacy-claude-code"] small'),/Resets soonest/);
    assert.equal(await page.locator('[data-account-id="oscar-row"] [data-lead]').count(),0);

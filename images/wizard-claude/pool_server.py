@@ -289,6 +289,23 @@ def with_legacy(result):
     result['legacySignin'] = legacy_signin(result)
     return with_app_login(result)
 
+ADDRESS = re.compile(r'[^@\s*]{1,64}@[^@\s*]{1,120}')
+
+
+def addressed(result, owner):
+    """Account emails as each reader may see them (claude-connection#38). The agent's plugin masks `email`
+    (m***@g***) and adds the attested full `emailAddress`. The owner's own page (`owner`, /api/accounts) shows that
+    address, since three Gmail rows that all read like m***@g*** can't be told apart; every other reader
+    (/api/connection: Home, other apps, the MCP tool) keeps only the masked email and the hash."""
+    for account in result.get('accounts') or []:
+        if not isinstance(account, dict):
+            continue
+        address = account.pop('emailAddress', None)
+        if owner and isinstance(address, str) and ADDRESS.fullmatch(address.strip()):
+            account['email'] = address.strip()
+    return result
+
+
 def connection(result):
     """An inventory row is not evidence of a usable subscription."""
     rows = result['accounts']
@@ -892,7 +909,9 @@ class Handler(*((app_login.GatewayMixin,) if app_login is not None else ()), own
                 # A Use first sign-in that is running or just ended: a page opened after signing in picks it up.
                 result['useFirst'] = use_first_latest()
             if path == '/api/connection':
-                result = connection(result)
+                result = connection(addressed(result, owner=False))
+            else:
+                result = addressed(result, owner=True)
             return self.send(200, result)
         assets = {'/': ('index.html', 'text/html; charset=utf-8'), '/app.js': ('app.js', 'text/javascript; charset=utf-8'), '/app.css': ('app.css', 'text/css; charset=utf-8'), '/boot.js': ('boot.js', 'text/javascript; charset=utf-8'), '/theme-client.js': ('theme-client.js', 'text/javascript; charset=utf-8'), '/wizard-ui.css': ('wizard-ui.css', 'text/css; charset=utf-8'),
                   '/wizard-tokens.css': ('wizard-tokens.css', 'text/css; charset=utf-8'), '/wizard-layout.css': ('wizard-layout.css', 'text/css; charset=utf-8'), '/wizard-sheet.js': ('wizard-sheet.js', 'text/javascript; charset=utf-8'),
