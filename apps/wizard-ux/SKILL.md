@@ -95,7 +95,7 @@ Chats & app screens: how Chats behaves and looks, which Chats app is the default
   - Store: opens the Store to get another Chats app
 - Temporary chats › Offer Incognito: lets you start text-only chats that are never saved, on a private agent that supports them. Off by default. (only when a private agent supports Incognito).
 - Your app screens: apps whose screen you (or the agent) changed; Use original goes back to the app's own screen and keeps your version's files. (only when an app has your own screen).
-- Workspace sync › Same workspaces on every device: the same desks with the same apps on all your devices (layout and the current desk stay per device), plus Recently closed desks with Reopen. (when the box supports it).
+- Workspace sync › Same workspaces on every device: the same desks and apps on all your devices (layout and current desk stay per device), plus Recently closed desks with Reopen. (when the box supports it).
 
 ### Notifications
 Notifications: per app, Badge (a count on its icon) or Chats (its alerts arrive as threads in Chats). Saved on this device.
@@ -127,7 +127,7 @@ Unsent & recovered: messages that weren't sent and voice recordings that were ca
 - Recovered & cancelled recordings: voice recordings you cancelled or that were saved after a problem, to play, send or delete.
 
 ### Resources
-Resources (AI usage on older builds): the same bars as on Home, the server's CPU, memory and disk and how much of each AI account is left; tap a bar for details, devices and reset times.
+Resources (AI usage on older builds): Home's bars, the server's CPU, memory and disk and what each AI account has left; tap a bar for details.
 - The resource bars (server CPU, memory, disk; AI accounts); tap one for details and a manual refresh.
 
 ### Schedules
@@ -184,7 +184,6 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Archive stays archived**: Back on your send or an agent post.
 - **Big phone bar icons**: Phone.
 - **Bottom app bar on desktop**: Apps bar at the bottom on any width.
-- **Buttons that tick things off in apps**: Reply buttons tick off app steps; a failure shows Retry.
 - **Calm offline card**: The offline card: one dotted path, one next step, Check again.
 - **Centred top dock**: Desktop: dock top centre.
 - **Chat tabs at the bottom**: Phone.
@@ -197,14 +196,13 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Desktop keys refresh**: ⌥ keys on chat columns.
 - **Didn't need me tap**: A vote, not an action.
 - **Dock position and pinned chats**: Desktop: dock edge, pinned chats. Where: Settings › Appearance › Dock position.
+- **Full screen with a visible Exit**: Phone.
 - **Hide the bottom bar in an open chat**: Chat fills the phone.
 - **Inbox: the 3 things that matter now**: Hourly ping, urgent only between.
 - **Links in Apps**: Phone only.
 - **Links wait for a tap**: Desktop: links wait on a card.
 - **Lit phone bar**: Phone: lit bar tab.
-- **Load apps when their desk is shown**: Apps load once their desk shows.
 - **Machines on Home**: Home shows a slim strip (Wizard, AI fuel, chats, backup, network); Settings › System holds your network, AI, security and storage.
-- **Menu points at its slot**: Phone.
 - **Message menu on long-press**: Hold a message: Copy, Share, Reply.
 - **No agent name on chats when you have one agent**: One agent: chats show no agent name.
 - **Now playing**: Bars on a playing app's icon; tap to pause. Desktop: Option+P.
@@ -238,12 +236,15 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 Switches that are ordinary settings or views, not tester switches:
 - **Notifications in Chats**: Chats is the inbox: Notifications’ alerts and every app with an inbox feed are yellow threads in Chats, labelled with their app; several from one app fold into one row. They open in the chat window with Open, Done, Snooze and Resolve this (the rest from that app listed under, with Done all); done ones under Archive. Where: Settings › Chats & app screens › Notifications › Notifications in Chats (on for everyone).
 - **Different shell view - AI apps**: AI apps view: chats left (folds to a rail), chat centred, apps right. Where: desktop: Settings › Appearance › Shell view › AI apps (Desks is the other choice). (desktop only).
-- **Apps can borrow the meeting mic**: Apps use the mic while a meeting records. Where: Settings › Try new features › Apps can borrow the meeting mic.
 - **Back to the thread you came from**: Desktop: ‹ back to the linked-from thread. Where: Settings › Try new features › Back to the thread you came from.
-- **Mark done finishes it**: Archives when nothing else waits; tells the agent. Where: Settings › Try new features › Mark done finishes it.
 - **Open the holding app**: Update banner opens it. Where: Settings › Try new features › Open the holding app.
 
 No longer switches (owners and old chats may still name them):
+- **Menu points at its slot**: on for everyone.
+- **Load apps when their desk is shown**: on for everyone.
+- **Mark done finishes it**: on for everyone: archives when nothing else waits; tells the agent.
+- **Buttons that tick things off in apps**: on for everyone: a reply button can tick a step in an app, no agent reply.
+- **Apps borrow the meeting mic**: on for everyone: apps use the mic while a meeting records.
 - **Automatic chat tags**: on for everyone: chats tagged by topic; a channel's What goes here… edits it.
 - **Slim chat rows**: on for everyone.
 - **Catch me up clears Sent**: on for everyone, any age.

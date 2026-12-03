@@ -11,7 +11,7 @@ services:
     mem_limit: 128m
     environment:
       WIZARD_APP: wizard-chatgpt
-      APP_VERSION: 0.2.20
+      APP_VERSION: 0.2.22
       FRONT_PORT: "8801"
       UPSTREAM_HOST: wizard-chatgpt-engine
       UPSTREAM_PORT: "8800"
@@ -255,8 +255,31 @@ services:
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
     ports:
       - 127.0.0.1:${APP_PORT}:8801
+  wizard-chatgpt-data-init:
+    image: python:3.12-alpine@sha256:1b668429b3511ab407d8e00648891631b0b1a4d7e15e3ca70f38ab5b91ad4ab4
+    user: 0:0
+    restart: no
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - FOWNER
+    command:
+      - sh
+      - -c
+      - chown 1000:1000 /data && chmod 700 /data
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/wizard:/wizard:ro
+      - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    environment:
+      WIZARD_GRANTS_FILE: /wizard/grants.json
+      WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   wizard-chatgpt-engine:
-    image: ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.21@sha256:629c29911e68b2088e43ccdd21c0c8d57841eb021bc7951bbf9e2e2087e40924
+    image: ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.26@sha256:09c7c04ecdb040d175648ef1c45c5f1f2370ea7b63913093834d4de6b4c0c72f
+    depends_on:
+      wizard-chatgpt-data-init:
+        condition: service_completed_successfully
     user: 1000:1000
     read_only: true
     cap_drop:
@@ -264,8 +287,8 @@ services:
     security_opt:
       - no-new-privileges:true
     pids_limit: 64
-    mem_limit: 128m
-    memswap_limit: 128m
+    mem_limit: 4g
+    memswap_limit: 4g
     cpus: 0.5
     environment:
       WIZARD_CHATGPT_PORT: "8800"
@@ -276,13 +299,16 @@ services:
       WIZARD_CHATGPT_HERMES_URL: ${WIZARD_CHATGPT_HERMES_URL:-http://hermes-agent:9119}
       WIZARD_CHATGPT_HERMES_USER: ${HERMES_DASHBOARD_BASIC_AUTH_USERNAME:-hermes}
       WIZARD_CHATGPT_HERMES_PASSWORD: ${HERMES_DASHBOARD_BASIC_AUTH_PASSWORD:-}
+      APP_DATA_DIR: /data
+      WIZARD_CHATGPT_AGENT_URL: ${WIZARD_CHATGPT_AGENT_URL:-http://wizard-chatgpt:8801/v1}
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
-    x-runtipi:
-      add_to_main_network: true
     volumes:
+      - ${APP_DATA_DIR}/data:/data
       - ${APP_DATA_DIR}/wizard:/wizard:ro
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    x-runtipi:
+      add_to_main_network: true
 x-runtipi:
   schema_version: 2
   overrides: []
