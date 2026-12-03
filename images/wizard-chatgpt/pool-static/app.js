@@ -62,9 +62,19 @@ function blockingLimits(a) {
   return (a.usage?.limits || []).filter(l => !/^weekly_scoped:/.test(String(l.id || '')) && (usedOf(l) ?? 0) >= 100
     && (!l.resetsAt || new Date(l.resetsAt) > Date.now()));
 }
+// The account-wide weekly meter (Claude's all-models week; ChatGPT's weekly window), or null.
+function weeklyLimit(a) {
+  const limits = a.usage?.limits || [];
+  return limits.find(l => /^weekly_all:/.test(String(l.id || '')) || l.id === 'seven_day')
+    || limits.find(l => !/^weekly_scoped:/.test(String(l.id || '')) && /week/i.test(String(l.label || '')) && usedOf(l) != null) || null;
+}
+// 95% of the week is gone: for planning it is used up, though the agent may still spend the rest (claude-connection#38).
+const USED_UP = 95;
 function availability(a) {
   if (!OK.has(a.status)) return {ok: false, word: STATUS[a.status] || a.status || 'Unknown'};
   const full = blockingLimits(a);
+  const week = weeklyLimit(a);
+  if (!full.length && week && (usedOf(week) ?? 0) >= USED_UP) return {ok: true, low: true, word: 'Used up'};
   if (!full.length) return {ok: true, word: 'Available'};
   const until = full.map(l => l.resetsAt).filter(Boolean).sort().pop() || null;
   const weekly = full.some(l => /week/i.test(String(l.id) + ' ' + String(l.label)));
@@ -101,14 +111,37 @@ function signinText(at, kind) {
 }
 function signinSoon(at) { const left = signinLeft(at); return Number.isFinite(left) && Math.floor(left / 864e5) <= (snapshot?.signin?.warnDays ?? 5); }
 
+// Names that say nothing about which account it is: Hermes' default label and generic sign-in names.
+const PLACEHOLDER = /^(Subscription|Claude|ChatGPT|Claude subscription|ChatGPT subscription)( \d+)?$/;
+// The owner's own nickname for a sign-in, when it adds something to the email (claude-connection#38).
+function nickname(a, title) {
+  const n = String(a.name || '').trim();
+  return n && !isLegacy(a) && n !== a.email && n !== title && !n.includes('*') && !PLACEHOLDER.test(n) ? n : '';
+}
 function accountTitle(a) {
   const legacy = isLegacy(a);
-  // A masked email (o***@g***) says nothing; the owner's nickname for that sign-in is the readable title.
-  if (a.email && a.email.includes('*') && a.name && a.name !== a.email && !/^Subscription( \d+)?$/.test(a.name)) return {title: a.name, domain: a.email};
-  const at = a.email ? a.email.lastIndexOf('@') : -1;
-  // Readable on a phone: the name before @ is the title, the domain joins the plan line.
-  return {title: at > 0 ? a.email.slice(0, at) : (a.email || a.name || (legacy ? (provider() === 'claude' ? 'Claude Code sign-in' : 'ChatGPT sign-in') : 'Subscription')), domain: at > 0 ? a.email.slice(at + 1) : ''};
+  // The whole email is the headline: three Gmail rows cut to their first letters (m***@g***) can't be told apart.
+  if (a.email && !a.email.includes('*')) return {title: a.email, domain: ''};
+  // An older agent only sends a masked email; the owner's nickname for that sign-in reads better.
+  const nick = nickname(a, '');
+  if (a.email && nick) return {title: nick, domain: a.email};
+  return {title: a.email || nick || (legacy ? (provider() === 'claude' ? 'Claude Code sign-in' : 'ChatGPT sign-in') : brand() + ' account'), domain: ''};
 }
+// Local day and time of a reset, like "Mon 7 Dec, 9 PM".
+function resetDay(ts) {
+  const d = new Date(ts);
+  if (!Number.isFinite(d.getTime())) return '';
+  const day = d.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}).replace(',', '');
+  const time = d.toLocaleTimeString('en-US', d.getMinutes() ? {hour: 'numeric', minute: '2-digit'} : {hour: 'numeric'});
+  return `${day}, ${time}`;
+}
+// One plain line under the email: plan, how much of the week is used, and when it resets.
+function weekLine(a) {
+  const week = weeklyLimit(a), used = week ? usedOf(week) : null;
+  return [a.plan || '', used == null ? '' : `${used}% used`, week?.resetsAt && resetDay(week.resetsAt) ? `resets ${resetDay(week.resetsAt)}` : ''];
+}
+// The account the agent is on right now: the first in its order that is not stopped by a limit.
+const inUse = list => ordered(list).find(a => availability(a).ok) || null;
 
 function renderAccount(a, i, all) {
   const legacy = isLegacy(a);
@@ -116,20 +149,22 @@ function renderAccount(a, i, all) {
   // Every row opens its sheet: plan, limits, use first, and sign-in actions.
   const head = el('button', 'wz-row');
   head.type = 'button'; head.setAttribute('aria-haspopup', 'dialog'); head.addEventListener('click', () => openAccountSheet(a.id));
-  // Label each subscription by its signed-in email; the nickname (if different) moves to the second line.
+  // Label each subscription by its full signed-in email; a nickname (if the owner gave one) joins the line under it.
   const {title, domain} = accountTitle(a);
-  const nick = a.name && a.name !== a.email && a.name !== title && !legacy && !/^Subscription( \d+)?$/.test(a.name) ? a.name : '';
+  const nick = nickname(a, title);
   const main = el('span', 'wz-main');
-  const line = el('b'), tb = el('span', 'name', title); tb.title = a.email || title;
+  const line = el('b'), tb = el('span', 'name'); tb.title = a.email || title;
+  // A long email wraps before its @ on a phone, never inside a word.
+  const at = title.lastIndexOf('@');
+  if (at > 0) tb.append(title.slice(0, at), document.createElement('wbr'), title.slice(at)); else tb.textContent = title;
   line.append(tb);
-  if (a.plan) line.append(el('span', 'plan', a.plan));
-  // Where it sits in the agent's order: the one tried first, then the backups.
-  const order = a.preferred ? 'Used first' : (all.length > 1 && a.priority != null ? 'Backup' : '');
-  main.append(line, el('small', null, [order, needsLead(a) ? 'Resets soonest' : '', domain, nick].filter(Boolean).join(' · ')));
+  // The account the agent uses right now (rows keep the agent's order: first tried at the top).
+  if (all.length > 1 && inUse(all) === a) line.append(el('span', 'plan in-use', 'In use'));
+  main.append(line, el('small', null, [nick, ...weekLine(a), needsLead(a) ? 'Resets soonest' : '', domain].filter(Boolean).join(' · ')));
   // Usage lives inside the row: under the name when narrow, beside it when the window is wide.
   const use = el('span', 'use');
   const state = availability(a);
-  const pill = el('span', 'wz-pill ' + (state.ok ? 'ok' : 'warn'), state.word);
+  const pill = el('span', 'wz-pill ' + (state.ok && !state.low ? 'ok' : 'warn'), state.word);
   head.append(el('span', 'wz-tile', title.trim().charAt(0).toUpperCase() || '?'), main, use, pill);
   const chev = el('span', 'chev', '›'); chev.setAttribute('aria-hidden', 'true'); head.append(chev);
   li.append(head);
@@ -232,7 +267,7 @@ $('account').addEventListener('close', () => { openAccount = null; });
 // One sentence on what the agent can do right now, so a limit is never hidden behind "Active".
 function summary(accounts) {
   if (!accounts.length) return '';
-  const list = ordered(accounts), open = list.find(a => availability(a).ok);
+  const list = ordered(accounts), open = inUse(accounts);
   const name = a => accountTitle(a).title + (a.plan ? ` (${a.plan})` : '');
   if (open) return list.length > 1 ? `Using ${name(open)} now.` : '';
   // Nothing is at a limit: the accounts stopped because a sign-in expired or ended, not because of usage.

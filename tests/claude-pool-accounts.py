@@ -118,6 +118,22 @@ class ClaudePool(unittest.TestCase):
                 self.assertTrue(all(a['status'] == 'ready' for a in hermes))
                 self.assertIs(data['actions']['add'], True)
 
+    def test_owner_page_shows_full_emails_other_readers_keep_the_mask(self):
+        # claude-connection#38: three Gmail rows read m***@g***, b***@g***, o***@g***. The agent's plugin now sends the
+        # attested address as `emailAddress`; only the owner's own page (/api/accounts) shows it.
+        for i, row in enumerate(self.rows, 1):
+            row['emailAddress'] = 'owner%d.name@gmail.com' % i
+        self.rows[1]['emailAddress'] = 'not an *** address'
+        data = self.accounts()
+        hermes = [a for a in data['accounts'] if a['id'] != 'legacy-claude-code']
+        self.assertEqual([a['email'] for a in hermes], ['owner1.name@gmail.com', 'o***2@e***', 'owner3.name@gmail.com'])
+        self.assertFalse(any('emailAddress' in a for a in data['accounts']))
+        code, raw, _ = self.call('/api/connection')
+        self.assertEqual(code, 200)
+        self.assertNotIn(b'.name@gmail.com', raw)
+        rows = [a for a in json.loads(raw)['accounts'] if a['id'] != 'legacy-claude-code']
+        self.assertEqual([a['email'] for a in rows], ['o***1@e***', 'o***2@e***', 'o***3@e***'])
+
     def test_adding_a_fourth_and_fifth_subscription_is_not_capped(self):
         same = {'X-Wizard-Account-Action': '1', 'Origin': self.base, 'Sec-Fetch-Site': 'same-origin'}
         for expected in (4, 5):
