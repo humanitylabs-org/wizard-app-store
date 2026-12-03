@@ -3,7 +3,9 @@ import http.cookiejar
 import json
 import os
 import re
+import socket
 import threading
+import time
 import urllib.request
 import urllib.error
 from urllib.parse import urlsplit
@@ -46,6 +48,53 @@ def agent_address(provider):
         return ''
 
 
+# A box may have no agent dashboard at the address this app was given (no Hermes Agent app, or an alongside box not
+# yet re-pointed). Looking that name up can then hang for seconds per call before it fails, so status reads took
+# 5-15 s (chatgpt-connection#24). Every dashboard call first asks reachable(): a name lookup plus connect, waited on
+# for at most REACH_WAIT. A failed check is remembered for REACH_DOWN seconds and a good one for REACH_UP, and the
+# check keeps running in the background, so the page answers at once and finds the dashboard again when it is back.
+REACH_WAIT = 0.3
+REACH_DOWN = 30
+REACH_UP = 15
+REACH_TIMEOUT = 5
+_REACH = {}
+_REACH_LOCK = threading.Lock()
+
+
+def _reach_probe(key):
+    try:
+        with socket.create_connection(key, timeout=REACH_TIMEOUT):
+            ok = True
+    except (OSError, ValueError):
+        ok = False
+    with _REACH_LOCK:
+        _REACH[key] = {'ok': ok, 'at': time.monotonic(), 'probe': None}
+
+
+def reachable(url):
+    """False when the dashboard at `url` is known to be unreachable or can't be reached within REACH_WAIT seconds."""
+    try:
+        parts = urlsplit(url)
+        key = (parts.hostname, parts.port or (443 if parts.scheme == 'https' else 80))
+    except (TypeError, ValueError):
+        return True
+    if not key[0]:
+        return True
+    with _REACH_LOCK:
+        entry = _REACH.setdefault(key, {'ok': None, 'at': 0.0, 'probe': None})
+        if entry['ok'] is not None and time.monotonic() - entry['at'] < (REACH_UP if entry['ok'] else REACH_DOWN):
+            return entry['ok']
+        if entry['probe'] is None:
+            entry['probe'] = threading.Thread(target=_reach_probe, args=(key,), daemon=True)
+            entry['until'] = time.monotonic() + REACH_WAIT   # every caller waits on the same check, at most this long
+            entry['probe'].start()
+        probe, until = entry['probe'], entry['until']
+    probe.join(max(0.0, until - time.monotonic()))
+    with _REACH_LOCK:
+        entry = _REACH[key]
+        return entry['probe'] is None and entry['ok'] is True
+
+
 class Hermes:
     lock = threading.Lock()
     opener = None
@@ -54,6 +103,8 @@ class Hermes:
     def request(cls, provider, suffix='', body=None):
         prefix = 'WIZARD_' + provider.upper()
         origin = agent_url(provider)
+        if (cls.opener is not None or os.environ.get(prefix + '_HERMES_PASSWORD', '')) and not reachable(origin):
+            raise BridgeError(503, 'unreachable')
         with cls.lock:
             if cls.opener is None:
                 password = os.environ.get(prefix + '_HERMES_PASSWORD', '')

@@ -32,8 +32,9 @@ from urllib.parse import urlsplit
 # Also supports the existing isolated (-I) launch used by the test harness.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inference
+from pool_client import reachable
 
-VERSION = "0.2.27"
+VERSION = "0.2.28"
 CONTRACT = "wizard.ai-connection/2"
 APP = Path(__file__).resolve().parent
 BIND = os.environ.get("WIZARD_CHATGPT_BIND", "0.0.0.0")
@@ -102,7 +103,7 @@ class Hermes:
 
     @classmethod
     def call(cls, method: str, path: str, body: dict | None = None, timeout: int = 40) -> dict:
-        if not cls.configured():
+        if not cls.configured() or not reachable(HERMES_URL):   # no dashboard here: answer now (chatgpt-connection#24)
             raise HermesError(NO_AGENT, "unreachable")
         for attempt in (0, 1):
             with cls.lock:
