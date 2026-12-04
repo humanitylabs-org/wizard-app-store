@@ -10,8 +10,8 @@
     "utilities"
   ],
   "description": "Read-only reader for dated morning reports written by your agent. Unread badge for new editions.",
-  "tipi_version": 56,
-  "version": "0.10.17",
+  "tipi_version": 57,
+  "version": "0.10.18",
   "source": "https://github.com/oscarhenrycollins/morning-report",
   "exposable": false,
   "supported_architectures": [
@@ -19,7 +19,7 @@
     "arm64"
   ],
   "created_at": 1791500000000,
-  "updated_at": 1795857620681,
+  "updated_at": 1796390886721,
   "dynamic_config": true,
   "min_tipi_version": "4.8.0",
   "uid": 1000,

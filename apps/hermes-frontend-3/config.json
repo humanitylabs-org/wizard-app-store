@@ -10,7 +10,7 @@
     "media"
   ],
   "description": "Community browser extraction of Hermes Desktop. Connects to a separately installed Hermes Agent without replacing it.",
-  "tipi_version": 4,
+  "tipi_version": 13,
   "version": "1af684e-1",
   "source": "https://github.com/przbadu/hermes-ui",
   "website": "https://github.com/przbadu/hermes-ui",
@@ -20,7 +20,7 @@
     "arm64"
   ],
   "created_at": 1791199719541,
-  "updated_at": 1791596739372,
+  "updated_at": 1796390886721,
   "dynamic_config": true,
   "min_tipi_version": "4.8.0",
   "uid": 101,

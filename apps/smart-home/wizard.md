@@ -2,10 +2,11 @@
 wizard: 0.2
 id: smart-home
 name: Home Assistant
+short_name: Smart Home
 type: service
 category: app
 tags: [automation]
-version: 0.2.4
+version: 0.2.5
 summary: Home Assistant, set up and run for you. Your Wizard checks and controls your purifiers, vacuums, lights and plugs.
 icon: icon.png
 license: Apache-2.0
