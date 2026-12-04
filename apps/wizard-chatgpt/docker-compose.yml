@@ -11,7 +11,7 @@ services:
     mem_limit: 128m
     environment:
       WIZARD_APP: wizard-chatgpt
-      APP_VERSION: 0.2.22
+      APP_VERSION: 0.2.23
       FRONT_PORT: "8801"
       UPSTREAM_HOST: wizard-chatgpt-engine
       UPSTREAM_PORT: "8800"
@@ -276,7 +276,7 @@ services:
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   wizard-chatgpt-engine:
-    image: ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.26@sha256:09c7c04ecdb040d175648ef1c45c5f1f2370ea7b63913093834d4de6b4c0c72f
+    image: ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.28@sha256:ccf95ad740e5089dc6a0647fa76a48b099eccad06fdd142ee36995bd48dd633a
     depends_on:
       wizard-chatgpt-data-init:
         condition: service_completed_successfully

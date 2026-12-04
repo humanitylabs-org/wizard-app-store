@@ -1,6 +1,6 @@
 services:
   unified-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-5d19dc2230214e36df4304c20fe15e5f88bc60b2@sha256:14a8c284ed64bf7d6cea5bb1484498ddd32b760bfd33df909372ded579ac3393}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-78bb17f740dc46146de2cbf4bd53dd357e0905de@sha256:379588c8449173ea568b5762f82a68599bdeeb4a107c969de1968cdbe8d856c3}
     user: 0:0
     entrypoint:
       - python3
@@ -24,11 +24,13 @@ services:
       - ${APP_DATA_DIR}/data:/data
       - ${APP_DATA_DIR}/wizard:/wizard:ro
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    healthcheck:
+      disable: true
     restart: no
     labels:
       runtipi.managed: "false"
   messenger:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-5d19dc2230214e36df4304c20fe15e5f88bc60b2@sha256:14a8c284ed64bf7d6cea5bb1484498ddd32b760bfd33df909372ded579ac3393}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-78bb17f740dc46146de2cbf4bd53dd357e0905de@sha256:379588c8449173ea568b5762f82a68599bdeeb4a107c969de1968cdbe8d856c3}
     read_only: true
     cap_drop:
       - ALL
@@ -49,7 +51,7 @@ services:
       MESSENGER_PORT: "8765"
       MESSENGER_AGENT_INBOX_TOKEN: ${MESSENGER_AGENT_INBOX_TOKEN:-}
       MESSENGER_AGENT_SERVICE: ${MESSENGER_AGENT_SERVICE:-http://wizard-agent-service:8787}
-      MESSENGER_VERSION: 0.2.0-unified.16.179
+      MESSENGER_VERSION: 0.2.0-unified.16.190
       UNIFIED_ENABLED: "1"
       CONNECTORS_ENABLED: "1"
       MESSENGER_CONNECTOR_SENDER_MODE: local-owner
@@ -78,8 +80,6 @@ services:
       - signin-lane
       - call-lane
       - tunnel-lane
-    extra_hosts:
-      - host.docker.internal:host-gateway
     ports:
       - 127.0.0.1:${APP_PORT}:8765
     x-runtipi:
@@ -201,7 +201,7 @@ services:
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   call-auth:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-5d19dc2230214e36df4304c20fe15e5f88bc60b2@sha256:14a8c284ed64bf7d6cea5bb1484498ddd32b760bfd33df909372ded579ac3393}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-78bb17f740dc46146de2cbf4bd53dd357e0905de@sha256:379588c8449173ea568b5762f82a68599bdeeb4a107c969de1968cdbe8d856c3}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -238,16 +238,24 @@ services:
     networks:
       - call-lane
       - matrix-lane
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - test ! -f /calls/enabled || python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     stop_grace_period: 10s
     restart: unless-stopped
   call-tunnel:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-5d19dc2230214e36df4304c20fe15e5f88bc60b2@sha256:14a8c284ed64bf7d6cea5bb1484498ddd32b760bfd33df909372ded579ac3393}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-78bb17f740dc46146de2cbf4bd53dd357e0905de@sha256:379588c8449173ea568b5762f82a68599bdeeb4a107c969de1968cdbe8d856c3}
     user: 1000:1000
     entrypoint:
       - /bin/sh
       - -c
     command:
-      - trap "kill $$p 2>/dev/null; exit 0" TERM INT; while :; do until [ -f /calls/enabled ] && [ -s /calls/tunnel-token ]; do sleep 2 & wait $$!; done; /usr/local/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:0 run --token-file /calls/tunnel-token & p=$$!; while [ -f /calls/enabled ] && [ -s /calls/tunnel-token ] && kill -0 $$p 2>/dev/null; do sleep 2 & wait $$!; done; kill $$p 2>/dev/null; wait $$p; done
+      - trap "kill $$p 2>/dev/null; exit 0" TERM INT; while :; do until [ -f /calls/enabled ] && [ -s /calls/tunnel-token ]; do sleep 2 & wait $$!; done; /usr/local/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file /calls/tunnel-token & p=$$!; while [ -f /calls/enabled ] && [ -s /calls/tunnel-token ] && kill -0 $$p 2>/dev/null; do sleep 2 & wait $$!; done; kill $$p 2>/dev/null; wait $$p; done
     read_only: true
     cap_drop:
       - ALL
@@ -267,6 +275,14 @@ services:
     networks:
       - tunnel-lane
       - call-egress
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - test ! -f /calls/enabled || test ! -s /calls/tunnel-token || python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:20241/ready', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     stop_grace_period: 10s
     restart: unless-stopped
     environment:
@@ -314,7 +330,7 @@ services:
       retries: 10
     restart: unless-stopped
   translation:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-5d19dc2230214e36df4304c20fe15e5f88bc60b2@sha256:14a8c284ed64bf7d6cea5bb1484498ddd32b760bfd33df909372ded579ac3393}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-78bb17f740dc46146de2cbf4bd53dd357e0905de@sha256:379588c8449173ea568b5762f82a68599bdeeb4a107c969de1968cdbe8d856c3}
     entrypoint:
       - python3
       - /app/translation.py
@@ -354,7 +370,7 @@ services:
       retries: 3
     restart: unless-stopped
   connector-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-5d19dc2230214e36df4304c20fe15e5f88bc60b2@sha256:14a8c284ed64bf7d6cea5bb1484498ddd32b760bfd33df909372ded579ac3393}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-78bb17f740dc46146de2cbf4bd53dd357e0905de@sha256:379588c8449173ea568b5762f82a68599bdeeb4a107c969de1968cdbe8d856c3}
     user: 0:0
     entrypoint:
       - python3
@@ -377,6 +393,8 @@ services:
       - ${APP_DATA_DIR}/data:/data
       - ${APP_DATA_DIR}/wizard:/wizard:ro
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    healthcheck:
+      disable: true
     depends_on:
       unified-init:
         condition: service_completed_successfully
@@ -384,7 +402,7 @@ services:
     labels:
       runtipi.managed: "false"
   whatsapp:
-    image: dock.mau.dev/mautrix/whatsapp@sha256:c807054cb015d0f5c90d20d85aac216d062b4a6f4ae834b931fd5e7f03e27391
+    image: ghcr.io/humanitylabs-org/mautrix-whatsapp@sha256:c807054cb015d0f5c90d20d85aac216d062b4a6f4ae834b931fd5e7f03e27391
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
@@ -425,7 +443,7 @@ services:
       retries: 10
     restart: unless-stopped
   signal:
-    image: dock.mau.dev/mautrix/signal@sha256:39afa721aa69472b2e91c75bd7d81a739e47f7e480fc0ff5ac8247af28eb2d0a
+    image: ghcr.io/humanitylabs-org/mautrix-signal@sha256:39afa721aa69472b2e91c75bd7d81a739e47f7e480fc0ff5ac8247af28eb2d0a
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
@@ -466,7 +484,7 @@ services:
       retries: 10
     restart: unless-stopped
   slack:
-    image: dock.mau.dev/mautrix/slack@sha256:167df19c4fdd62077f4acc475f0cd9111dfbb5ae4bcf961fffb3a4d0c9df219e
+    image: ghcr.io/humanitylabs-org/mautrix-slack@sha256:167df19c4fdd62077f4acc475f0cd9111dfbb5ae4bcf961fffb3a4d0c9df219e
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
@@ -507,7 +525,7 @@ services:
       retries: 10
     restart: unless-stopped
   line:
-    image: ${MESSENGER_LINE_IMAGE:-ghcr.io/humanitylabs-org/wizard-line-bridge:sha-b1c581236bc09568bf781ab54b0d88da7576343e@sha256:b5a2e988bd87d28531834c10accc47911d48bdca5073a94c9316381e3cf24804}
+    image: ${MESSENGER_LINE_IMAGE:-ghcr.io/humanitylabs-org/wizard-line-bridge:sha-098d1c03508f40dfe721302bc39b9c396c2a386d@sha256:098f56d783c19396943cbd4cdc6d7454dd2b3b57e569f7b81a0d95bc9ca87826}
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
@@ -517,7 +535,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/matrix-line -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp /data/data && rm -rf /data/tmp/*; exec /usr/bin/matrix-line -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -548,7 +566,7 @@ services:
       retries: 10
     restart: unless-stopped
   instagram:
-    image: dock.mau.dev/mautrix/meta@sha256:cfba25bf06e97412c5ea60e3c237b6e07b17a8681d2d1c2f7c97db2608fa664d
+    image: ghcr.io/humanitylabs-org/mautrix-meta@sha256:cfba25bf06e97412c5ea60e3c237b6e07b17a8681d2d1c2f7c97db2608fa664d
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
@@ -589,7 +607,7 @@ services:
       retries: 10
     restart: unless-stopped
   facebook:
-    image: dock.mau.dev/mautrix/meta@sha256:ddb17fb65f52e2166ed73643f47b95a4638521150f7434087f4e0423680b0b1e
+    image: ghcr.io/humanitylabs-org/mautrix-meta@sha256:ddb17fb65f52e2166ed73643f47b95a4638521150f7434087f4e0423680b0b1e
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
@@ -630,7 +648,7 @@ services:
       retries: 10
     restart: unless-stopped
   twitter:
-    image: dock.mau.dev/mautrix/twitter@sha256:7f70378b4bd00530f790c9282ff844cefd7900be955c998012b30ebbebc158cd
+    image: ghcr.io/humanitylabs-org/mautrix-twitter@sha256:7f70378b4bd00530f790c9282ff844cefd7900be955c998012b30ebbebc158cd
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
@@ -671,7 +689,7 @@ services:
       retries: 10
     restart: unless-stopped
   linkedin:
-    image: dock.mau.dev/mautrix/linkedin@sha256:db88d8c2c4a0397d00777f856771a7d3174ee4ec0436a1fd5f56330cb91cb6b0
+    image: ghcr.io/humanitylabs-org/mautrix-linkedin@sha256:db88d8c2c4a0397d00777f856771a7d3174ee4ec0436a1fd5f56330cb91cb6b0
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
@@ -712,7 +730,7 @@ services:
       retries: 10
     restart: unless-stopped
   gmessages:
-    image: dock.mau.dev/mautrix/gmessages@sha256:afeca2d14a01fac919c8fb94b04bf812db78e29425ceafe042508d7aea9e50a8
+    image: ghcr.io/humanitylabs-org/mautrix-gmessages@sha256:afeca2d14a01fac919c8fb94b04bf812db78e29425ceafe042508d7aea9e50a8
     user: 1000:1000
     environment:
       TMPDIR: /data/tmp
