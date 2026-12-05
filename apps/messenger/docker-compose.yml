@@ -1,6 +1,6 @@
 services:
   unified-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-d1ffa8920b88c988140b76c0c17d7db4db639b7f@sha256:a59d5cb274e6241c8332fe46df8db682d88c568297351167403b3a874f51882d}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
     user: 0:0
     entrypoint:
       - python3
@@ -30,11 +30,12 @@ services:
     labels:
       runtipi.managed: "false"
   messenger:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-d1ffa8920b88c988140b76c0c17d7db4db639b7f@sha256:a59d5cb274e6241c8332fe46df8db682d88c568297351167403b3a874f51882d}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
     read_only: true
     cap_drop:
       - ALL
     user: 1000:1000
+    init: true
     security_opt:
       - no-new-privileges:true
     pids_limit: 256
@@ -51,7 +52,7 @@ services:
       MESSENGER_PORT: "8765"
       MESSENGER_AGENT_INBOX_TOKEN: ${MESSENGER_AGENT_INBOX_TOKEN:-}
       MESSENGER_AGENT_SERVICE: ${MESSENGER_AGENT_SERVICE:-http://wizard-agent-service:8787}
-      MESSENGER_VERSION: 0.2.0-unified.16.195
+      MESSENGER_VERSION: 0.2.0-unified.16.196
       UNIFIED_ENABLED: "1"
       CONNECTORS_ENABLED: "1"
       MESSENGER_CONNECTOR_SENDER_MODE: local-owner
@@ -70,7 +71,7 @@ services:
       unified-init:
         condition: service_completed_successfully
       matrix:
-        condition: service_healthy
+        condition: service_started
       connector-init:
         condition: service_completed_successfully
     networks:
@@ -201,7 +202,7 @@ services:
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   call-auth:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-d1ffa8920b88c988140b76c0c17d7db4db639b7f@sha256:a59d5cb274e6241c8332fe46df8db682d88c568297351167403b3a874f51882d}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -249,7 +250,7 @@ services:
     stop_grace_period: 10s
     restart: unless-stopped
   call-tunnel:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-d1ffa8920b88c988140b76c0c17d7db4db639b7f@sha256:a59d5cb274e6241c8332fe46df8db682d88c568297351167403b3a874f51882d}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -291,6 +292,7 @@ services:
   telegram:
     image: ${TELEGRAM_IMAGE:-ghcr.io/humanitylabs-org/wizard-telegram-bridge:sha-029841d2aa3bc7995e8bb2260b14246101f0b95e@sha256:4eac98c972a3dd306380a9b6ba9e94e7f317a2814948c788afb3128bbcba6bca}
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -330,11 +332,12 @@ services:
       retries: 10
     restart: unless-stopped
   translation:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-d1ffa8920b88c988140b76c0c17d7db4db639b7f@sha256:a59d5cb274e6241c8332fe46df8db682d88c568297351167403b3a874f51882d}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
     entrypoint:
       - python3
       - /app/translation.py
     user: 1000:1000
+    init: true
     read_only: true
     cap_drop:
       - ALL
@@ -370,7 +373,7 @@ services:
       retries: 3
     restart: unless-stopped
   connector-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-d1ffa8920b88c988140b76c0c17d7db4db639b7f@sha256:a59d5cb274e6241c8332fe46df8db682d88c568297351167403b3a874f51882d}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
     user: 0:0
     entrypoint:
       - python3
@@ -404,6 +407,7 @@ services:
   whatsapp:
     image: ghcr.io/humanitylabs-org/mautrix-whatsapp@sha256:c807054cb015d0f5c90d20d85aac216d062b4a6f4ae834b931fd5e7f03e27391
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -445,6 +449,7 @@ services:
   signal:
     image: ghcr.io/humanitylabs-org/mautrix-signal@sha256:39afa721aa69472b2e91c75bd7d81a739e47f7e480fc0ff5ac8247af28eb2d0a
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -486,6 +491,7 @@ services:
   slack:
     image: ghcr.io/humanitylabs-org/mautrix-slack@sha256:167df19c4fdd62077f4acc475f0cd9111dfbb5ae4bcf961fffb3a4d0c9df219e
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -527,6 +533,7 @@ services:
   line:
     image: ${MESSENGER_LINE_IMAGE:-ghcr.io/humanitylabs-org/wizard-line-bridge:sha-098d1c03508f40dfe721302bc39b9c396c2a386d@sha256:098f56d783c19396943cbd4cdc6d7454dd2b3b57e569f7b81a0d95bc9ca87826}
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -568,6 +575,7 @@ services:
   instagram:
     image: ghcr.io/humanitylabs-org/mautrix-meta@sha256:cfba25bf06e97412c5ea60e3c237b6e07b17a8681d2d1c2f7c97db2608fa664d
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -609,6 +617,7 @@ services:
   facebook:
     image: ghcr.io/humanitylabs-org/mautrix-meta@sha256:ddb17fb65f52e2166ed73643f47b95a4638521150f7434087f4e0423680b0b1e
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -650,6 +659,7 @@ services:
   twitter:
     image: ghcr.io/humanitylabs-org/mautrix-twitter@sha256:7f70378b4bd00530f790c9282ff844cefd7900be955c998012b30ebbebc158cd
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -691,6 +701,7 @@ services:
   linkedin:
     image: ghcr.io/humanitylabs-org/mautrix-linkedin@sha256:db88d8c2c4a0397d00777f856771a7d3174ee4ec0436a1fd5f56330cb91cb6b0
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -732,6 +743,7 @@ services:
   gmessages:
     image: ghcr.io/humanitylabs-org/mautrix-gmessages@sha256:afeca2d14a01fac919c8fb94b04bf812db78e29425ceafe042508d7aea9e50a8
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -773,6 +785,7 @@ services:
   dots:
     image: ghcr.io/humanitylabs-org/wizard-dots-bridge:sha-9217753b7699ec3f259b00cdc56c79c63f61cc5f@sha256:ef02327c496a707e7aea242cc012673708a70b56664948f6c8352c75850cc326
     user: 1000:1000
+    init: true
     environment:
       TMPDIR: /data/tmp
       WIZARD_GRANTS_FILE: /wizard/grants.json

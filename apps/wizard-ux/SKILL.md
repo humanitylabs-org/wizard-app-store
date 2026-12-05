@@ -183,11 +183,12 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Archive stays archived**: Back on your send or an agent post.
 - **Big phone bar icons**: Phone.
 - **Bottom app bar on desktop**: Apps bar at the bottom on any width.
-- **Calm offline card**: Offline card: one path, one next step, Check again.
+- **Calm offline card**: Offline card: one next step, Check again.
 - **Centred top dock**: Desktop: dock top centre.
 - **Chat tabs at the bottom**: Phone.
 - **Chats + Messenger view**: Desktop: Chats left, Messenger right. Where: Settings › Appearance › Shell view › Chats + Messenger.
 - **Chats and Messenger as a matched pair**: Both chat apps share one look.
+- **Chats left, Apps right**: Chats left, Apps right (wide).
 - **Chats on its own home-screen icon**: Chats gets its own phone icon.
 - **Chats sized like TG style**: TG sizes and bubbles.
 - **Check for updates**: Looks for a WizardOS update now.
@@ -209,11 +210,11 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Preview apps your agent builds**: Agent-built apps preview by their chat.
 - **Private agent ready ahead**: Private agent builds behind Welcome.
 - **Private first setup**: New installs start private with Tinfoil.
-- **Repair the agent's Wizard connection**: Failing app tools: `wizard link` restores the token.
+- **Repair the agent's Wizard connection**: Failing tools: `wizard link` fixes the token.
 - **Reply buttons on the folded reply**: Quick replies under a folded reply.
 - **Send and go**: On desktop, sending opens a fresh chat.
 - **Settings pages and Home cards**: Plain Settings pages; Home has pinned cards.
-- **Share feature counts**: Sends features tried, thumbs and a random box id.
+- **Share feature counts**: Shares tried switches, thumbs, a random id.
 - **Short answer first**: One-line answer first; tap for all.
 - **Short app names in the bar**: Bar: short names.
 - **Smart inbox: only what needs you**: Inbox: only what blocks you.
@@ -221,7 +222,7 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Summary or full reply**: Summary card or full reply, never both.
 - **Tags only once you add one**: Tags tab once you add a tag.
 - **Tell the team about failed updates**: A failed update files a bug.
-- **Tidier Try new features**: Sections, jump bar, pick-one rows, own menu item.
+- **Tidier Try new features**: Sections, jump bar, pick-one rows.
 - **Twin chats**: Twin chat headers, no X.
 - **Why a reply failed**: Failed replies say why.
 - **Working chats wait in Sent**: A working chat waits in Sent, not Inbox.
