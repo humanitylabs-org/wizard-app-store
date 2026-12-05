@@ -16,6 +16,10 @@ permissions:
 env:
   BOX_HERMES_BASE: nousresearch/hermes-agent:v2026.9.24@sha256:fca358f12efd65bfaaca05884166f15c0e2788375ca30d77061ac1ebc96452b7
   BOX_HERMES_TAG: v2026.9.24-wizard3
+  # Next engine (wizard-app-manager#1235): Hermes v0.23.6 runs the startup media sweep off the event loop.
+  # Published as its own tag; nothing installs it until the recipe and the Hermes lock name it.
+  NEXT_HERMES_BASE: nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+  NEXT_HERMES_TAG: v0.23.6-wizard1
 jobs:
   ai-accounts:
     runs-on: ubuntu-24.04
@@ -48,6 +52,15 @@ jobs:
           docker rmi -f wizard-hermes-agent:test
           TMPDIR="$RUNNER_TEMP" HERMES_IMAGE=wizard-hermes-agent:box-test HERMES_OFFICIAL_IMAGE="$BOX_HERMES_BASE" python3 scripts/smoke-ai-accounts.py
           python3 scripts/check-holographic-memory.py wizard-hermes-agent:box-test
+      - name: Build Hermes Agent Wizard image on the next Hermes (v0.23.6)
+        run: |
+          docker rmi -f wizard-hermes-agent:box-test
+          docker build --build-arg BASE_IMAGE="$NEXT_HERMES_BASE" --build-arg HOLOGRAPHIC_VERSION=0.33.4 -t wizard-hermes-agent:next-test images/hermes-agent
+      - name: Same checks on the next engine
+        run: |
+          TMPDIR="$RUNNER_TEMP" HERMES_IMAGE=wizard-hermes-agent:next-test HERMES_OFFICIAL_IMAGE="$NEXT_HERMES_BASE" python3 scripts/smoke-ai-accounts.py
+          python3 scripts/check-holographic-memory.py wizard-hermes-agent:next-test
+          docker rmi -f wizard-hermes-agent:next-test
       - uses: docker/setup-qemu-action@v3
         if: github.event_name != 'pull_request'  # a pull request runs every check; only main publishes
       - uses: docker/setup-buildx-action@v3
@@ -92,13 +105,28 @@ jobs:
           push: true
           provenance: false
           tags: ghcr.io/humanitylabs-org/hermes-agent:${{ env.BOX_HERMES_TAG }}
+      - name: Publish tested Hermes Agent Wizard build on the next Hermes (amd64 and arm64)
+        if: github.event_name != 'pull_request'  # a pull request runs every check; only main publishes
+        uses: docker/build-push-action@v6
+        with:
+          context: images/hermes-agent
+          build-args: |
+            BASE_IMAGE=${{ env.NEXT_HERMES_BASE }}
+            HOLOGRAPHIC_VERSION=0.33.4
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          tags: ghcr.io/humanitylabs-org/hermes-agent:${{ env.NEXT_HERMES_TAG }}
       - name: Published images pass the same checks
         if: github.event_name != 'pull_request'  # a pull request runs every check; only main publishes
         run: |
           docker pull ghcr.io/humanitylabs-org/wizard-ai-accounts:0.2.0
           SKIP_BUILD=1 AI_ACCOUNTS_IMAGE=ghcr.io/humanitylabs-org/wizard-ai-accounts:0.2.0 sh images/wizard-ai-accounts/test-container.sh
           P=/opt/hermes/plugins/model-providers/claude-subscription-directsdk-experimental/plugin.yaml
-          for img in ghcr.io/humanitylabs-org/hermes-agent:v0.23.3-wizard3 ghcr.io/humanitylabs-org/hermes-agent:$BOX_HERMES_TAG; do
+          for img in ghcr.io/humanitylabs-org/hermes-agent:v0.23.3-wizard3 ghcr.io/humanitylabs-org/hermes-agent:$BOX_HERMES_TAG ghcr.io/humanitylabs-org/hermes-agent:$NEXT_HERMES_TAG; do
             docker pull "$img"
             docker run --rm --entrypoint sh "$img" -c \
               "claude --version | grep -q '^2.1.296 ' && grep -qx 'version: 0.4.1' $P"
@@ -107,6 +135,8 @@ jobs:
           done
           docker run --rm --user 1000:1000 --entrypoint sh ghcr.io/humanitylabs-org/hermes-agent:v0.23.3-wizard3 -c \
             'test -r /opt/hermes/install-stamp.json && hermes --version | grep -q "v0.23.3"'
+          docker run --rm --user 1000:1000 --entrypoint sh ghcr.io/humanitylabs-org/hermes-agent:$NEXT_HERMES_TAG -c \
+            'test -r /opt/hermes/install-stamp.json && hermes --version | grep -q "v0.23.6"'
           docker run --rm --user 1000:1000 --entrypoint sh ghcr.io/humanitylabs-org/hermes-agent:$BOX_HERMES_TAG -c \
             'hermes --version | grep -q "v0.21.5 (2026.9.24)"'
           docker buildx imagetools inspect ghcr.io/humanitylabs-org/hermes-agent:$BOX_HERMES_TAG

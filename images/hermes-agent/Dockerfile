@@ -9,12 +9,15 @@
 # BASE_IMAGE is the official Hermes image this build extends (pinned by digest). The default is the
 # legacy store's engine; ai-accounts.yml also builds the App Manager boxes' engine (v2026.9.24) from it.
 ARG BASE_IMAGE=nousresearch/hermes-agent:v0.23.3@sha256:3e9fe4c6ef36490f43aa0d0d80f9df64e9c92a576eee3042f1a97c8813c05355
+# HOLOGRAPHIC_VERSION follows the base's own catalog pin (0.30.0 for v0.23.3, 0.33.4 for v0.23.6).
+ARG HOLOGRAPHIC_VERSION=0.30.0
 FROM python:3.12-slim-bookworm@sha256:34386ef0cb081344d7ec1c103ba398e6e9f64e9ab3a1509accc92a4e24a07258 AS addons
 ARG TARGETARCH
+ARG HOLOGRAPHIC_VERSION
 COPY fetch-claude-code.py fetch-directsdk-plugin.py fetch-holographic-plugin.py /
 RUN python3 /fetch-claude-code.py "$TARGETARCH" /out/claude \
  && python3 /fetch-directsdk-plugin.py /out/claude-subscription-directsdk-experimental \
- && python3 /fetch-holographic-plugin.py /out/holographic
+ && python3 /fetch-holographic-plugin.py /out/holographic "$HOLOGRAPHIC_VERSION"
 
 FROM ${BASE_IMAGE}
 ARG BASE_IMAGE
