@@ -1,6 +1,6 @@
 services:
   unified-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-c993825d61851b34e1f9b4daed21654d4a003279@sha256:db4951d4d16d171a3927f508f5e7d9cf82fa288cefc27d32e6aa3907d0bbccb4}
     user: 0:0
     entrypoint:
       - python3
@@ -30,7 +30,7 @@ services:
     labels:
       runtipi.managed: "false"
   messenger:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-c993825d61851b34e1f9b4daed21654d4a003279@sha256:db4951d4d16d171a3927f508f5e7d9cf82fa288cefc27d32e6aa3907d0bbccb4}
     read_only: true
     cap_drop:
       - ALL
@@ -52,7 +52,7 @@ services:
       MESSENGER_PORT: "8765"
       MESSENGER_AGENT_INBOX_TOKEN: ${MESSENGER_AGENT_INBOX_TOKEN:-}
       MESSENGER_AGENT_SERVICE: ${MESSENGER_AGENT_SERVICE:-http://wizard-agent-service:8787}
-      MESSENGER_VERSION: 0.2.0-unified.16.196
+      MESSENGER_VERSION: 0.2.0-unified.16.197
       UNIFIED_ENABLED: "1"
       CONNECTORS_ENABLED: "1"
       MESSENGER_CONNECTOR_SENDER_MODE: local-owner
@@ -202,7 +202,7 @@ services:
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   call-auth:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-c993825d61851b34e1f9b4daed21654d4a003279@sha256:db4951d4d16d171a3927f508f5e7d9cf82fa288cefc27d32e6aa3907d0bbccb4}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -250,7 +250,7 @@ services:
     stop_grace_period: 10s
     restart: unless-stopped
   call-tunnel:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-c993825d61851b34e1f9b4daed21654d4a003279@sha256:db4951d4d16d171a3927f508f5e7d9cf82fa288cefc27d32e6aa3907d0bbccb4}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -332,7 +332,7 @@ services:
       retries: 10
     restart: unless-stopped
   translation:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-c993825d61851b34e1f9b4daed21654d4a003279@sha256:db4951d4d16d171a3927f508f5e7d9cf82fa288cefc27d32e6aa3907d0bbccb4}
     entrypoint:
       - python3
       - /app/translation.py
@@ -373,7 +373,7 @@ services:
       retries: 3
     restart: unless-stopped
   connector-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-6ac2b1df8ceef325c67305568f8fc617f6bcefac@sha256:670e1bf8a1f401360a537dfbcc4928e648c23181b4aeebdbbd8be2ead799c239}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-c993825d61851b34e1f9b4daed21654d4a003279@sha256:db4951d4d16d171a3927f508f5e7d9cf82fa288cefc27d32e6aa3907d0bbccb4}
     user: 0:0
     entrypoint:
       - python3
@@ -531,7 +531,7 @@ services:
       retries: 10
     restart: unless-stopped
   line:
-    image: ${MESSENGER_LINE_IMAGE:-ghcr.io/humanitylabs-org/wizard-line-bridge:sha-098d1c03508f40dfe721302bc39b9c396c2a386d@sha256:098f56d783c19396943cbd4cdc6d7454dd2b3b57e569f7b81a0d95bc9ca87826}
+    image: ${MESSENGER_LINE_IMAGE:-ghcr.io/humanitylabs-org/wizard-line-bridge:sha-8c83de733a4e296eee4be0f0be33ea21724f9c18@sha256:0fe1deb0e8fc651450b44417de7f6c2bcdb655a35fb4f1f61d16ec8e341d90a7}
     user: 1000:1000
     init: true
     environment:
