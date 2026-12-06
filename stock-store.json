@@ -6,13 +6,13 @@
     "commit": "63df40f03ebbb80040932328835be596f7974c6a"
   },
   "release": {
-    "version": "0.3.661",
+    "version": "0.3.662",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "fee3694204277678d545c9be43da3ab0aa999ece",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:e874f404a63fed3c6812075cd02cdd2862b094b384068228bcd2ac5e870ed9f5"
+        "commit": "2ecd9dc6556a62e4f8350cdac85ed0e7ae1c76c3",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:d72d3d97c5e27b19d0f578494549dcc79351fa88a46705f198fe6252b3ffaa31"
       },
       {
         "id": "wizard-agent-service",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "76dcb90a8234e694ecc61a3db5ca3b228a12b8c9",
-      "version": "0.2.0-unified.16.200",
-      "tipi_version": 508
+      "commit": "9adc6226e17030af1210079315276705df981e6d",
+      "version": "0.2.0-unified.16.202",
+      "tipi_version": 512
     },
     {
       "id": "wizard-microsoft",
@@ -309,9 +309,9 @@
     {
       "id": "wizard-music",
       "repo": "humanitylabs-org/wizard-music",
-      "commit": "5b4c426f44eb191fe1c05440a53404a0c8938141",
-      "version": "0.2.0-test.39",
-      "tipi_version": 123
+      "commit": "35e1cf98bd3661f7e8219ae56523fffafee9279f",
+      "version": "0.2.0-test.40",
+      "tipi_version": 126
     },
     {
       "id": "news",
@@ -498,9 +498,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "fee3694204277678d545c9be43da3ab0aa999ece",
+      "commit": "2ecd9dc6556a62e4f8350cdac85ed0e7ae1c76c3",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 23
+      "tipi_version": 24
     },
     {
       "id": "wizardos-tracker",
