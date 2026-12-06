@@ -90,7 +90,7 @@ Chats & app screens: how Chats behaves and looks, which Chats app is the default
 - After actions on your phone: after sending, archiving, snoozing or marking unread on the phone, Stay on this chat or go Back to chats list. Desktop chats stay open.
 - Reply style: a note that each agent keeps its own reply style; tell the agent how you like replies and it remembers.
 - Working threads › Sort Working: the order of the Working section in Chats, the same on phone and desktop.
-- Notifications › Notifications in Chats: alerts from Notifications and from apps with an inbox show as yellow threads in Chats (Open, Done, Snooze, Resolve this). On for everyone; switch off to keep them out.
+- Notifications in Chats: alerts from Notifications and apps with an inbox show as yellow threads in Chats (Open, Done, Snooze, Resolve this). Off keeps them out.
 - Default Chats: which Chats app shows your chats: Wizard Chats (built in) or another Chats app installed from the Store; you confirm before it switches.
   - Store: opens the Store to get another Chats app
 - Temporary chats › Offer Incognito: lets you start text-only chats that are never saved, on a private agent that supports them. Off by default. (only when a private agent supports Incognito).
@@ -196,7 +196,6 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Desktop keys refresh**: ⌥ keys on chat columns.
 - **Dock position and pinned chats**: Desktop: dock edge, pinned chats. Where: Settings › Appearance › Dock position.
 - **Double-tap Chats for Inbox**: Back to Inbox, at the top.
-- **Filled phone bar**: Phone.
 - **Hide the bottom bar in an open chat**: Chat fills the phone.
 - **Inbox as catch-up cards**: Cards, summaries open.
 - **Inbox: the 3 things that matter now**: Hourly ping, urgent only between.
@@ -235,6 +234,7 @@ Switches that are ordinary settings or views, not tester switches:
 - **Open the holding app**: Update banner opens it. Where: Settings › Try new features › Open the holding app.
 
 No longer switches (owners and old chats may still name them):
+- **Filled phone bar**: on for all.
 - **Send some answers**: on for all.
 - **Chat header**: on for all.
 - **Messenger in Recent**: on for all.
@@ -254,6 +254,7 @@ No longer switches (owners and old chats may still name them):
 - **Links in Apps**: on for all: a phone chat link opens in Apps; Back returns to the chat.
 - **Reply shortcuts**: on for all.
 - **Didn't need me tap**: on for all: a vote chip under a chat's last reply.
+- **Inbox and Sent tabs**: on for all.
 - **One menu on the bar**: on for all: Messenger, Apps and AI chats share one menu.
 - **Menu points at its slot**: on for all.
 - **Load apps when their desk is shown**: on for all.
