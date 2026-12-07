@@ -2,10 +2,10 @@ name: Build Claude (AI connection app)
 on:
   push:
     branches: [main]
-    paths: ['images/wizard-claude/**', '__tests__/claude.test.ts', 'tests/claude-pool-accounts.py', 'tests/claude-auto-order.py', 'tests/claude-auto-order-ui.cjs', 'tests/claude-use-first-continue.py', 'tests/claude-use-first-continue-ui.cjs', 'tests/claude-use-first-fixture.py', 'tests/connection-signin-reliability.py', 'tests/claude-signin-expiry.py', 'tests/claude-one-year-signin.py', '.github/workflows/claude.yml']
+    paths: ['images/wizard-claude/**', '__tests__/claude.test.ts', 'tests/claude-pool-accounts.py', 'tests/claude-auto-order.py', 'tests/claude-auto-order-ui.cjs', 'tests/claude-use-first-continue.py', 'tests/claude-use-first-continue-ui.cjs', 'tests/claude-use-first-fixture.py', 'tests/connection-signin-reliability.py', 'tests/claude-signin-expiry.py', 'tests/claude-one-year-signin.py', 'tests/provider-pool-opaque-sheets.cjs', '.github/workflows/claude.yml']
   pull_request:
     branches: [main]
-    paths: ['images/wizard-claude/**', '__tests__/claude.test.ts', 'tests/claude-pool-accounts.py', 'tests/claude-auto-order.py', 'tests/claude-auto-order-ui.cjs', 'tests/claude-use-first-continue.py', 'tests/claude-use-first-continue-ui.cjs', 'tests/claude-use-first-fixture.py', 'tests/connection-signin-reliability.py', 'tests/claude-signin-expiry.py', 'tests/claude-one-year-signin.py', '.github/workflows/claude.yml']
+    paths: ['images/wizard-claude/**', '__tests__/claude.test.ts', 'tests/claude-pool-accounts.py', 'tests/claude-auto-order.py', 'tests/claude-auto-order-ui.cjs', 'tests/claude-use-first-continue.py', 'tests/claude-use-first-continue-ui.cjs', 'tests/claude-use-first-fixture.py', 'tests/connection-signin-reliability.py', 'tests/claude-signin-expiry.py', 'tests/claude-one-year-signin.py', 'tests/provider-pool-opaque-sheets.cjs', '.github/workflows/claude.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +35,11 @@ jobs:
         run: python3 -I images/wizard-claude/test-usage.py
       - name: Purchased credits balance
         run: python3 -I images/wizard-claude/test-credits.py
+      - name: Account sheets and their close buttons are opaque, hosted (Nebula + light) and standalone (wizard-app-store#101)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.55.1
+          npx playwright install --with-deps chromium
+          node tests/provider-pool-opaque-sheets.cjs
       # Use the publisher's docker-container BuildKit driver for pre-publish smoke.
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
@@ -53,8 +58,8 @@ jobs:
       - name: Refuse to overwrite an already published tag
         if: github.event_name != 'pull_request'
         run: |
-          if docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-claude:0.2.33 >/dev/null 2>&1; then
-            echo "wizard-claude:0.2.33 is already published; bump the tag in this workflow and server.py" >&2; exit 1
+          if docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-claude:0.2.34 >/dev/null 2>&1; then
+            echo "wizard-claude:0.2.34 is already published; bump the tag in this workflow and server.py" >&2; exit 1
           fi
       - name: Publish tested Claude (amd64 and arm64)
         if: github.event_name != 'pull_request'
@@ -67,11 +72,11 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           provenance: false
-          tags: ghcr.io/humanitylabs-org/wizard-claude:0.2.33
+          tags: ghcr.io/humanitylabs-org/wizard-claude:0.2.34
       - name: Published image passes the same checks
         if: github.event_name != 'pull_request'
         run: |
-          docker pull ghcr.io/humanitylabs-org/wizard-claude:0.2.33
-          SKIP_BUILD=1 WIZARD_CLAUDE_IMAGE=ghcr.io/humanitylabs-org/wizard-claude:0.2.33 sh images/wizard-claude/test-container.sh
-          docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-claude:0.2.33 | grep -q linux/arm64
-# Publishes only after store, unit and container checks pass. Never re-push 0.2.33: bump the tag.
+          docker pull ghcr.io/humanitylabs-org/wizard-claude:0.2.34
+          SKIP_BUILD=1 WIZARD_CLAUDE_IMAGE=ghcr.io/humanitylabs-org/wizard-claude:0.2.34 sh images/wizard-claude/test-container.sh
+          docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-claude:0.2.34 | grep -q linux/arm64
+# Publishes only after store, unit and container checks pass. Never re-push 0.2.34: bump the tag.
