@@ -31,10 +31,16 @@
 .wz-more > summary { cursor: pointer; padding: 8px; list-style: none; font-weight: 650; color: var(--ink-2); }
 .wz-more > summary::-webkit-details-marker { display: none; }
 
+/* A floating panel that carries text is never see-through (James, 28 Oct 2026; wizard-app-store#101). Hosted, the shell
+ * sends a transparent canvas and translucent --wz-overlay/--wz-surface, so the sheet keeps its tint on a solid panel:
+ * the shell's --wz-panel, else the skin's base, else a solid floor for the colour scheme. */
+:root { --app-panel: var(--wz-panel, var(--wz-base, #05030c)); --app-panel-floor: #05030c; }
+html[data-color-scheme="light"] { --app-panel-floor: #f6f3ec; }
+
 /* ---------- the one pop-up (rule 4): bottom sheet when narrow, centred card when wide. Behaviour: style/sheet.js ---------- */
-.wz-sheet { color: var(--ink); background: var(--wz-overlay); border: 1px solid var(--line-2); border-radius: var(--r); padding: var(--wz-space-4); width: min(520px, calc(100% - 24px)); max-width: none; max-height: 85%; overflow: auto; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.wz-sheet { color: var(--ink); background: linear-gradient(var(--wz-overlay), var(--wz-overlay)), linear-gradient(var(--app-panel), var(--app-panel)), var(--app-panel-floor); border: 1px solid var(--line-2); border-radius: var(--r); padding: var(--wz-space-4); width: min(520px, calc(100% - 24px)); max-width: none; max-height: 85%; overflow: auto; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .wz-sheet::backdrop { background: color-mix(in srgb, var(--wz-base) 74%, transparent); }
-.wz-sheet-x { position: sticky; top: 0; float: right; width: 36px; height: 36px; margin: -6px -6px 0 8px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: var(--fill); font-size: 18px; line-height: 1; z-index: 1; }
+.wz-sheet-x { position: sticky; top: 0; float: right; width: 36px; height: 36px; margin: -6px -6px 0 8px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: linear-gradient(var(--fill), var(--fill)), linear-gradient(var(--wz-overlay), var(--wz-overlay)), linear-gradient(var(--app-panel), var(--app-panel)), var(--app-panel-floor); font-size: 18px; line-height: 1; z-index: 1; }
 .wz-sheet-grip { display: none; }
 .wz-sheet > h2 { margin: 0 0 var(--wz-space-3); font-size: 17px; font-weight: 700; }
 @media (max-width: 599px) {

@@ -2,10 +2,10 @@ name: Build ChatGPT (AI connection app)
 on:
   push:
     branches: [main]
-    paths: ['images/wizard-chatgpt/**', '__tests__/chatgpt.test.ts', 'tests/connection-signin-reliability.py', 'tests/chatgpt-app-login/**', 'tests/chatgpt-dashboard-unreachable.py', '.github/workflows/chatgpt.yml']
+    paths: ['images/wizard-chatgpt/**', '__tests__/chatgpt.test.ts', 'tests/connection-signin-reliability.py', 'tests/chatgpt-app-login/**', 'tests/chatgpt-dashboard-unreachable.py', 'tests/provider-pool-opaque-sheets.cjs', '.github/workflows/chatgpt.yml']
   pull_request:
     branches: [main]
-    paths: ['images/wizard-chatgpt/**', '__tests__/chatgpt.test.ts', 'tests/connection-signin-reliability.py', 'tests/chatgpt-app-login/**', 'tests/chatgpt-dashboard-unreachable.py', '.github/workflows/chatgpt.yml']
+    paths: ['images/wizard-chatgpt/**', '__tests__/chatgpt.test.ts', 'tests/connection-signin-reliability.py', 'tests/chatgpt-app-login/**', 'tests/chatgpt-dashboard-unreachable.py', 'tests/provider-pool-opaque-sheets.cjs', '.github/workflows/chatgpt.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,11 @@ jobs:
           python3 -I tests/chatgpt-app-login/test_pool_app_login.py -v
       - name: Status answers in under a second when the agent dashboard can't be reached (chatgpt-connection#24)
         run: python3 -I tests/chatgpt-dashboard-unreachable.py -v
+      - name: Account sheets and their close buttons are opaque, hosted (Nebula + light) and standalone (wizard-app-store#101)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.55.1
+          npx playwright install --with-deps chromium
+          node tests/provider-pool-opaque-sheets.cjs
       # Use the publisher's docker-container BuildKit driver for pre-publish smoke.
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
@@ -47,8 +52,8 @@ jobs:
       - name: Refuse to overwrite an already published tag
         if: github.event_name != 'pull_request'
         run: |
-          if docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.28 >/dev/null 2>&1; then
-            echo "wizard-chatgpt:0.2.28 is already published; bump the tag in this workflow and server.py" >&2; exit 1
+          if docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.29 >/dev/null 2>&1; then
+            echo "wizard-chatgpt:0.2.29 is already published; bump the tag in this workflow and server.py" >&2; exit 1
           fi
       - name: Publish tested ChatGPT (amd64 and arm64)
         if: github.event_name != 'pull_request'
@@ -58,11 +63,11 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           provenance: false
-          tags: ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.28
+          tags: ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.29
       - name: Published image passes the same checks
         if: github.event_name != 'pull_request'
         run: |
-          docker pull ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.28
-          SKIP_BUILD=1 WIZARD_CHATGPT_IMAGE=ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.28 sh images/wizard-chatgpt/test-container.sh
-          docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.28 | grep -q linux/arm64
-# Publishes only after store, unit and container checks pass. Never re-push 0.2.28: bump the tag.
+          docker pull ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.29
+          SKIP_BUILD=1 WIZARD_CHATGPT_IMAGE=ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.29 sh images/wizard-chatgpt/test-container.sh
+          docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-chatgpt:0.2.29 | grep -q linux/arm64
+# Publishes only after store, unit and container checks pass. Never re-push 0.2.29: bump the tag.
