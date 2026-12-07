@@ -10,8 +10,8 @@
     "utilities"
   ],
   "description": "Empty-by-default recorder backend with notes, native capture, audio upload, HTTP API, MCP and shared transcription.",
-  "tipi_version": 35,
-  "version": "0.2.15",
+  "tipi_version": 41,
+  "version": "0.2.18",
   "source": "https://github.com/humanitylabs-org/wizard-recorder",
   "exposable": false,
   "supported_architectures": [
@@ -85,6 +85,14 @@
       "env_variable": "MIZEL_LIVE_SUMMARY_MODEL",
       "required": false,
       "default": "deepseek-v4-1-flash"
+    },
+    {
+      "type": "text",
+      "label": "Recording summary model (optional)",
+      "env_variable": "MEETINGS_SUMMARY_MODEL",
+      "required": false,
+      "default": "glm-5-3",
+      "hint": "Model for the summary of a finished recording when Short plain summaries is on: glm-5-3 (default), kimi-k3-1-pro or deepseek-v4-1-flash."
     },
     {
       "type": "text",

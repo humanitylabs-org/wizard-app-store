@@ -11,8 +11,8 @@
   "categories": [
     "utilities"
   ],
-  "tipi_version": 63,
-  "version": "0.3.18",
+  "tipi_version": 66,
+  "version": "0.3.19",
   "exposable": false,
   "supported_architectures": [
     "amd64",

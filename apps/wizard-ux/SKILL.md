@@ -182,7 +182,6 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Archive and Snooze at the top**: In an open chat's top right.
 - **Archive stays archived**: Back on your send or an agent post.
 - **Big phone bar icons**: Phone.
-- **Bigger tag pictures in Agents**: Phone: 48 px.
 - **Bottom app bar on desktop**: Any width.
 - **Calm offline card**: One next step, Check again.
 - **Centred top dock**: Desktop: dock top centre.
@@ -198,6 +197,7 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Dock position and pinned chats**: Dock edge, pinned chats. Where: Settings › Appearance › Dock position.
 - **Double-tap Chats for Inbox**: Back to Inbox, at the top.
 - **Hide the bottom bar in an open chat**: Chat fills the phone.
+- **Icons for every tag**: No emoji in row circles.
 - **Inbox as catch-up cards**: Cards, summaries open.
 - **Inbox: the 3 things that matter now**: Hourly ping, urgent only between.
 - **Links wait for a tap**: Desktop: links wait on a card.
@@ -205,18 +205,19 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Message menu on long-press**: Hold a message: Copy, Share, Reply.
 - **Messenger on every new Wizard**: New Wizards get Messenger.
 - **No agent name on chats when you have one agent**: One agent: no name.
-- **Now playing**: Bars on a playing app's icon; tap to pause.
+- **Now playing**: Playing app's icon: bars; tap pauses.
+- **Old AI in Welcome**: Importer step: Welcome, Mac setup.
 - **One quiet phone notification**: Android: no Ready line.
 - **One Stop button**: Running chat: Stop only in the box.
 - **One-tap Snooze · bottom of Ready**: Snooze parks a thread at Ready's bottom.
 - **Preview apps your agent builds**: Agent-built apps preview by their chat.
 - **Private agent ready ahead**: Private agent builds behind Welcome.
 - **Private first setup**: New installs start private with Tinfoil.
-- **Repair the agent's Wizard connection**: Failing tools: `wizard link` fixes the token.
+- **Repair the agent's Wizard connection**: `wizard link` fixes failing tools.
 - **Reply buttons on the folded reply**: Quick replies under a folded reply.
 - **Send and go**: On desktop, sending opens a fresh chat.
-- **Settings pages and Home cards**: Plain Settings pages; Home has pinned cards.
-- **Share feature counts**: Shares tried switches, thumbs, a random id.
+- **Settings pages and Home cards**: Plain Settings pages, pinned cards.
+- **Share feature counts**: Shares tried switches, thumbs, an id.
 - **Short answer first**: One-line answer first; tap for all.
 - **Short app names in the bar**: Bar: short names.
 - **Smart inbox: only what needs you**: Inbox: only what blocks you.
@@ -227,12 +228,12 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Tidier Try new features**: Sections, jump bar, pick-one rows.
 - **Twin chats**: Twin chat headers, no X.
 - **Why a reply failed**: Failed replies say why.
-- **Working chats wait in Sent**: A working chat waits in Sent, not Inbox.
+- **Working chats wait in Sent**: Working chats wait in Sent.
 - **Zoom in on pictures**: Zoom buttons.
 
 Switches that are ordinary settings or views, not tester switches:
 - **Notifications in Chats**: Chats is the inbox: Notifications’ alerts and every app with an inbox feed are yellow threads in Chats, labelled with their app; several from one app fold into one row. They open in the chat window with Open, Done, Snooze and Resolve this (the rest from that app listed under, with Done all); done ones under Archive. Where: Settings › Chats & app screens › Notifications › Notifications in Chats (on for everyone).
-- **Different shell view - AI apps**: AI apps view: chats left, chat centred, apps right. Where: desktop: Settings › Appearance › Shell view › AI apps (Desks is the other choice). (desktop only).
+- **Different shell view - AI apps**: Chats left, chat centre, apps right. Where: desktop: Settings › Appearance › Shell view › AI apps (Desks is the other choice). (desktop only).
 - **Open the holding app**: Update banner opens it. Where: Settings › Try new features › Open the holding app.
 
 No longer switches (owners and old chats may still name them):
