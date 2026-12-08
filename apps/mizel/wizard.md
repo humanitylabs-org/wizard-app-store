@@ -9,7 +9,7 @@ tags: [audio, productivity]
 privacy: private
 # Private app: recordings and transcripts are not readable by public agents.
 personal_data: reads your recordings and meeting transcripts   # holds the owner's personal data (wizard-os spec/WIZARD_MD.md "Personal data"); a label only
-version: 0.2.18
+version: 0.2.20
 summary: Record meetings, upload audio, keep notes and search transcripts using the shared transcriber.
 icon: icon.png
 license: MIT
@@ -32,7 +32,7 @@ view:
   port: 8080
 provides: [meeting-recording, meeting-transcripts, ready-extension]   # ready-extension: the shell sends due Private-agent meetings (issue 29)
 system: false
-uses: [transcription]   # the App Manager links this app to the box's Transcription app, which answers as `transcriber` (issue 20)
+uses: [transcription, notifications]   # links to the Transcription app (`transcriber`, issue 20) and the Notifications app (`notifications`: a recording still unsent after 10 minutes, issue 51)
 needs: [mic]
 agent_binding:
   required: false
