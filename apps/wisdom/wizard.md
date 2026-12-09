@@ -10,7 +10,7 @@ home_screen:
   offline: true                        # a pinned Wisdom opens offline; route and reading place live in the wisdom- WizOffline replica
   position_keys: ["wisdom:*:pos:*"]    # per-chapter reading place (wisdom.js posKey), kept per pin
   route_state: wisdom                  # history.state.wisdom: Wisdom restores its own route at boot
-version: 0.4.0-private.45
+version: 0.4.0-private.46
 summary: Deep reader for imported collections, with highlights, glosses, documented API and MCP.
 license: MIT
 source: .
@@ -37,12 +37,6 @@ requires:
       tested_on: claude-sonnet-5
       swap: ask
       abilities: [text, streaming, web_search]
-    look-up:
-      label: Look up a word
-      tier: fast
-      tested_on: claude-haiku-4-5
-      swap: ask
-      abilities: [text, streaming]
     chapter-authoring:
       label: Write a chapter
       tier: frontier

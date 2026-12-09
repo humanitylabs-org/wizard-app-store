@@ -1,6 +1,6 @@
 services:
   wisdom:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wisdom-wisdom-c0c4c179627b-bf59b45a@sha256:c04af377f124a1338226742ee4805d9bdebfbf70e57dea19ad2d49f8c9cdd73b
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wisdom-wisdom-429883ae3c5e-820c02f6@sha256:dba2d9fefb52f4c5ca3087838759a37850ec0c1010acbaa5a91c3c4738f28d34
     working_dir: /app
     command:
       - python

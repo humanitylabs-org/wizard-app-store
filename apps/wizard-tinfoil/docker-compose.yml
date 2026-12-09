@@ -1,6 +1,6 @@
 services:
   wizard-tinfoil:
-    image: ghcr.io/humanitylabs-org/wizard-tinfoil:0.3.22@sha256:4585de14b55a0ef1110cf9f0cbabb62524b97165ef0e40c200e26be3b62ef90f
+    image: ghcr.io/humanitylabs-org/wizard-tinfoil:0.3.23@sha256:ac4584fa6ec37903d9878968e47306a031752f8492cdcbc2db1bd0b4c15978ad
     user: 1000:1000
     read_only: true
     cap_drop:
