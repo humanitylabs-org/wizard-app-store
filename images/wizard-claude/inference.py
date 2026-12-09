@@ -174,9 +174,104 @@ def kill(child):
             pass
 
 
+AGENT_INFER = "/api/plugins/wizard-os/infer/claude"
+
+
+def agent_run(data):
+    """A Claude sign-in added through the agent's account pool lives only in Hermes (wizard-app-store#104), so this
+    app has no token for it. The wizard-os plugin answers the same request with the account the agent itself uses
+    (POST /infer/claude); this relays its delta/done stream. The dashboard login is this app's own install login."""
+    import http.cookiejar
+    import urllib.error
+    import urllib.request
+    from pool_client import agent_url
+    origin = agent_url("claude")
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
+                                         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    login = json.dumps({"provider": "basic", "username": os.environ.get("WIZARD_CLAUDE_HERMES_USER", "hermes"),
+                        "password": os.environ.get("WIZARD_CLAUDE_HERMES_PASSWORD", "")}).encode()
+    payload = {k: data[k] for k in ("model", "messages") if k in data}
+    payload.update(system=data.get("system", ""), max_tokens=data.get("max_tokens", 8192), stream=True)
+    deadline = time.monotonic() + TIMEOUT_S
+    stage = "login"
+    try:
+        with opener.open(urllib.request.Request(origin + "/auth/password-login", data=login, method="POST",
+                                                headers={"Content-Type": "application/json"}), timeout=15) as r:
+            r.read()
+        stage = "infer"
+        response = opener.open(urllib.request.Request(origin + AGENT_INFER, data=json.dumps(payload).encode(), method="POST",
+                                                      headers={"Content-Type": "application/json", "Accept": "text/event-stream"}),
+                               timeout=TIMEOUT_S)
+    except urllib.error.HTTPError as e:
+        try:
+            code = (json.loads(e.read(MAX_BODY)).get("error") or {}).get("code")
+        except (ValueError, TypeError, AttributeError, OSError):
+            code = None
+        finally:
+            e.close()
+        if stage == "login":
+            raise Fault("unreachable", "Your agent did not accept this app's login.", 503) from None
+        if e.code == 404:
+            raise Fault("signed_out", "Connect Claude first; this agent can't lend its Claude sign-in to one-off calls yet.", 401) from None
+        code = code if code in CODES else {401: "signed_out", 429: "limit", 503: "unreachable"}.get(e.code, "provider_error")
+        raise Fault(code, "Your agent's Claude sign-in did not answer.", e.code if e.code in (400, 401, 403, 413, 429, 503) else 502) from None
+    except (OSError, ValueError):
+        raise Fault("unreachable", "Can't reach your agent for its Claude sign-in.", 503) from None
+    with response:
+        if response.headers.get_content_type() != "text/event-stream":
+            raise Fault(message="Agent did not stream.")
+        kind, total, texts = "", 0, []
+        while True:
+            if time.monotonic() >= deadline:
+                raise Fault("unreachable", "Claude inference timed out.")
+            try:
+                raw = response.readline(MAX_BODY + 1)
+            except OSError:
+                raise Fault("unreachable", "Agent stream failed.") from None
+            total += len(raw)
+            if not raw or total > 4 * 1024 * 1024:
+                raise Fault("limit" if raw else "provider_error", "Agent stream ended without a completed answer.")
+            line = raw.decode("utf-8", "replace").rstrip("\r\n")
+            if line.startswith("event:"):
+                kind = line[6:].strip()
+            elif line.startswith("data:"):
+                try:
+                    event = json.loads(line[5:])
+                except ValueError:
+                    raise Fault(message="Malformed agent stream.") from None
+                if not isinstance(event, dict):
+                    raise Fault(message="Malformed agent stream.")
+                if kind == "delta" and isinstance(event.get("text"), str):
+                    texts.append(event["text"])
+                    if sum(len(t.encode()) for t in texts) > data.get("max_tokens", 8192) * 8:
+                        raise Fault("limit", "Visible output exceeded its limit.")
+                    yield {"type": "delta", "text": event["text"]}
+                elif kind == "done":
+                    model, usage = event.get("model"), event.get("usage")
+                    snapshot = isinstance(model, str) and (model == data["model"] or model in SNAPSHOTS.get(data["model"], set())
+                                                           or (model.startswith(data["model"] + "-") and model[len(data["model"]) + 1:].isdigit()))
+                    if event.get("ok") is not True or not snapshot or not isinstance(usage, dict) or type(usage.get("output_tokens")) is not int:
+                        raise Fault(message="Effective model or completion differs from the approved request.")
+                    if usage["output_tokens"] > data.get("max_tokens", 8192):
+                        raise Fault("limit", "Output token limit exceeded.")
+                    yield {"type": "done", "model": data["model"], "usage": usage}
+                    return
+                else:
+                    code = (event.get("error") or {}).get("code") if kind == "error" else None
+                    raise Fault(code if code in CODES else "provider_error", "Claude did not complete inference.")
+
+
 def run(data, cli, directory, work):
     """Yield provisional text; done requires the CLI's successful effective-model result."""
-    token = credential(directory)
+    try:
+        token = credential(directory)
+    except Fault as e:
+        # No sign-in of this app's own: the agent's pool sign-in answers (text only; web search needs the CLI).
+        if (e.code != "signed_out" or not os.environ.get("WIZARD_CLAUDE_HERMES_PASSWORD")
+                or "web_search" in data.get("abilities", [])):
+            raise
+        yield from agent_run(data)
+        return
     fast = data["model"] == "claude-haiku-4-5" and "web_search" not in data.get("abilities", [])
     work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="infer-", dir=work) as root:
