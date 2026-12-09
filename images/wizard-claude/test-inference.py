@@ -174,6 +174,83 @@ class InferenceTests(unittest.TestCase):
             self.assertEqual(err.exception.code, 401)
             err.exception.close()
 
+    def agent(self, frames=None, status=200, missing=False):
+        """A stand-in agent dashboard with the wizard-os plugin's POST /infer/claude (wizard-app-store#104)."""
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        seen = []
+
+        class Dash(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                seen.append((self.path, body, self.headers.get('Cookie')))
+                if self.path == '/auth/password-login':
+                    ok = body.get('password') == 'dash-only'
+                    self.send_response(200 if ok else 401)
+                    if ok:
+                        self.send_header('Set-Cookie', 'session=1; Path=/')
+                    self.send_header('Content-Length', '0')
+                    return self.end_headers()
+                if missing or status != 200:
+                    data = json.dumps({'ok': False, 'error': {'code': 'signed_out'}}).encode()
+                    self.send_response(404 if missing else status)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Content-Length', str(len(data)))
+                    self.end_headers()
+                    return self.wfile.write(data)
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/event-stream')
+                self.end_headers()
+                for kind, value in frames:
+                    self.wfile.write(('event: ' + kind + '\ndata: ' + json.dumps(value) + '\n\n').encode())
+        dash = ThreadingHTTPServer(('127.0.0.1', 0), Dash)
+        threading.Thread(target=dash.serve_forever, daemon=True).start()
+        self.addCleanup(dash.server_close)
+        self.addCleanup(dash.shutdown)
+        os.environ.pop('CLAUDE_CODE_OAUTH_TOKEN', None)  # no sign-in of the app's own: only the agent's pool
+        os.environ.update(WIZARD_CLAUDE_HERMES_URL=f'http://127.0.0.1:{dash.server_port}', WIZARD_CLAUDE_HERMES_PASSWORD='dash-only')
+        return seen
+
+    def test_pool_only_sign_in_answers_through_the_agent(self):
+        seen = self.agent([('delta', {'text': 'A '}), ('delta', {'text': 'sign.'}),
+                           ('done', {'ok': True, 'model': 'claude-haiku-4-5-20251001', 'usage': {'input_tokens': 3, 'output_tokens': 2}})])
+        status, text = self.call({'model': 'claude-haiku-4-5', 'system': 'Be brief.', 'messages': [{'role': 'user', 'content': 'hello'}]})
+        self.assertEqual(status, 200)
+        self.assertEqual([json.loads(v.split('\n')[0]) for v in text.split('data: ')[1:]], [
+            {'type': 'delta', 'text': 'A '}, {'type': 'delta', 'text': 'sign.'},
+            {'type': 'done', 'model': 'claude-haiku-4-5', 'usage': {'input_tokens': 3, 'output_tokens': 2}}])
+        (login, _, _), (path, body, cookie) = seen
+        self.assertEqual((login, path, cookie), ('/auth/password-login', '/api/plugins/wizard-os/infer/claude', 'session=1'))
+        self.assertEqual(body, {'model': 'claude-haiku-4-5', 'system': 'Be brief.', 'max_tokens': 8192, 'stream': True,
+                                'messages': [{'role': 'user', 'content': 'hello'}]})
+        self.assertFalse((self.root / 'work').exists())  # the CLI never ran
+
+    def test_agent_errors_keep_their_codes(self):
+        self.agent([('delta', {'text': 'A '}), ('error', {'ok': False, 'error': {'code': 'limit'}})])
+        status, text = self.call()
+        self.assertEqual(status, 200)
+        self.assertIn('"code": "limit"', text.split('event: error')[1])
+        self.agent([('done', {'ok': True, 'model': 'claude-opus-5-5', 'usage': {'output_tokens': 1}})])
+        self.assertIn('"code": "provider_error"', self.call()[1])  # another model answered: never a success
+
+    def test_agent_without_a_pool_sign_in_or_route_still_says_signed_out(self):
+        self.agent(status=401)
+        status, text = self.call()
+        self.assertEqual((status, json.loads(text)['code']), (401, 'signed_out'))
+        self.agent(missing=True)  # an older agent plugin without /infer/claude
+        status, text = self.call()
+        self.assertEqual((status, json.loads(text)['code']), (401, 'signed_out'))
+
+    def test_web_search_and_no_agent_login_keep_the_old_answer(self):
+        seen = self.agent([])
+        status, text = self.call({'model': 'claude-haiku-4-5', 'abilities': ['web_search'], 'messages': [{'role': 'user', 'content': 'x'}]})
+        self.assertEqual((status, json.loads(text)['code']), (401, 'signed_out'))
+        os.environ.pop('WIZARD_CLAUDE_HERMES_PASSWORD')
+        self.assertEqual(self.call()[0], 401)
+        self.assertEqual(seen, [])
+
     def test_discovery_additive(self):
         old = {'contract': 'wizard.ai-connection/1', 'provider': 'claude', 'name': 'Claude', 'status': 'connected',
                'plan': 'Pro', 'account': 'fake@example.test', 'usage': None, 'error': None}
