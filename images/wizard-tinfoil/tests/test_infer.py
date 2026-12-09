@@ -1,5 +1,6 @@
 """POST /api/infer: stateless fast-model calls for AI Look up (wizard-agent-service#885). Transport doubles only."""
 import importlib.util
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -14,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('infer_server', ROOT / 'app/server.py')
 s = importlib.util.module_from_spec(spec); spec.loader.exec_module(s)
 KEY = 'synthetic-test-key-not-a-real-secret'
+GRANT = 'g' * 64
+OTHER = 'o' * 64
 MODELS = ['deepseek-v4-1-flash', 'glm-5-3', 'kimi-k3', 'nomic-embed-text']
 
 
@@ -31,6 +34,9 @@ class InferTests(unittest.TestCase):
         cls.http = s.ThreadingHTTPServer(('127.0.0.1', 0), s.Handler)
         cls.port = cls.http.server_address[1]; cls.base = f'http://127.0.0.1:{cls.port}'
         s.HOSTS.add(f'127.0.0.1:{cls.port}'); s.ORIGINS.add(cls.base)
+        s.GRANTS_FILE = str(Path(cls.temp.name) / 'grants.json')
+        Path(s.GRANTS_FILE).write_text(json.dumps({'incoming': [{'from': 'host:agent-service', 'sha256': hashlib.sha256(GRANT.encode()).hexdigest()},
+                                                                {'from': 'wisdom', 'sha256': hashlib.sha256(OTHER.encode()).hexdigest()}]}))
         threading.Thread(target=cls.http.serve_forever, daemon=True).start()
 
     @classmethod
@@ -40,7 +46,7 @@ class InferTests(unittest.TestCase):
         s.atomic('connection.json', {'key': KEY, 'models': MODELS, 'verifiedAt': 't', 'agent': 'registered'})
 
     def post(self, body, headers=None):
-        h = {'Content-Type': 'application/json', 'Accept': 'text/event-stream'}; h.update(headers or {})
+        h = {'Content-Type': 'application/json', 'Accept': 'text/event-stream', 'X-Wizard-Grant': GRANT}; h.update(headers or {})
         req = urllib.request.Request(self.base + '/api/infer', data=json.dumps(body).encode(), headers=h)
         try:
             with urllib.request.urlopen(req, timeout=5) as r: return r.status, r.headers.get('Content-Type'), r.read().decode()
@@ -80,8 +86,15 @@ class InferTests(unittest.TestCase):
 
     def test_box_only(self):
         with patch.object(s, 'worker', side_effect=AssertionError('must not run')):
-            for header in ({'Origin': self.base}, {'Tailscale-User-Login': 'a@b.c'}, {'X-Forwarded-For': '1.2.3.4'}, {'Host': 'evil.invalid'}):
+            for header in ({'X-Wizard-Grant': ''}, {'X-Wizard-Grant': OTHER}, {'X-Wizard-Grant': 'x' * 64}, {'Origin': self.base}, {'Tailscale-User-Login': 'a@b.c'}, {'X-Forwarded-For': '1.2.3.4'}, {'Host': 'evil.invalid'}):
                 self.assertEqual(self.post(self.ask(), header)[0], 403, header)
+
+    def test_no_grants_file_refuses(self):
+        saved = s.GRANTS_FILE; s.GRANTS_FILE = str(Path(self.temp.name) / 'missing.json')
+        try:
+            with patch.object(s, 'worker', side_effect=AssertionError('must not run')):
+                self.assertEqual(self.post(self.ask())[0], 403)
+        finally: s.GRANTS_FILE = saved
 
     def test_not_connected_reads_signed_out(self):
         (s.DATA / 'connection.json').unlink()

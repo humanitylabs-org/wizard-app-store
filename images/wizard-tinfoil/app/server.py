@@ -421,6 +421,18 @@ def web_asset(path):
     return path.startswith('/') and name!='index.html' and '/' not in name and not name.startswith('.') and Path(name).suffix in TYPES and (ROOT/'web'/name).is_file()
 
 INFER_FIELDS = {'model','system','messages','max_tokens','stream','abilities'}
+# Who may spend the owner's Tinfoil credit on /api/infer: the Agent Service gateway (its per-app grant key, wizard-os
+# spec/PERMISSIONS.md layer 2: the App Manager writes a `host:agent-service` row with the key's SHA-256 into this app's
+# grants file) or the Connection Router. Re-read on every call, so a revoke takes effect at once; no file = refused.
+GRANTS_FILE = os.environ.get('WIZARD_GRANTS_FILE') or '/wizard/grants.json'
+INFER_CALLERS = ('host:agent-service', 'wizard-connection-router')
+def infer_caller_ok(token):
+    if not token or len(token) > 256: return False
+    try: rows = json.loads(Path(GRANTS_FILE).read_text()).get('incoming')
+    except Exception: return False
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    return isinstance(rows, list) and any(isinstance(r, dict) and r.get('from') in INFER_CALLERS and isinstance(r.get('sha256'), str)
+                                          and hmac.compare_digest(r['sha256'], digest) for r in rows)
 def infer_payload(body, models):
     """The chat-completions body for a valid /api/infer request (fast model only, small and stateless), else None."""
     fast, msgs, system = fast_model(models), body.get('messages'), body.get('system', '')
@@ -465,8 +477,9 @@ class Handler(BaseHTTPRequestHandler):
             if any(k.lower() in {'tailscale-user-login','x-forwarded-for','forwarded','x-real-ip'} or k.lower().startswith('cf-') for k in self.headers): self.send(403,{'error':'Box-only endpoint.'}); return True
         if path.startswith('/api/') and networked(self.headers) and not owner_ok(self.headers): self.send(403,{'error':'Open Tinfoil from your Wizard as its owner.'}); return True
         if path=='/api/infer':
-            # Box-only, like the Claude and ChatGPT apps' /api/infer: never a browser (no Origin), only the fast model.
+            # Box-only, never a browser (no Origin), and only for a granted caller (the Agent Service gateway's key).
             if origin: self.send(403,{'type':'error','code':'provider_error','message':'Inference is box-only.'}); return True
+            if not infer_caller_ok(self.headers.get('X-Wizard-Grant','')): self.send(403,{'type':'error','code':'provider_error','message':'Unknown caller grant.'}); return True
             return False
         if write and path.startswith('/api/') and (origin not in ORIGINS or self.headers.get('X-Wizard-Request')!='1'): self.send(403,{'error':'Use the trusted connection page.'}); return True
         if path.startswith('/v1/'):
