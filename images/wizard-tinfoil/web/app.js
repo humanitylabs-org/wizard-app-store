@@ -59,7 +59,7 @@ function credit(s){
   m.querySelector('b').style.setProperty('--v',pct+'%');
 }
 function details(s){
-  const v=s.verification||{},facts=[['Status',s.status||'unknown'],['Key checked by Tinfoil',s.credentialVerified?'yes':'not yet'],['Agent model',s.chatIntegration||''],['Enclave check',v.mode||''],['SDK',v.sdk||''],['Last verified',v.lastVerifiedAt?new Date(v.lastVerifiedAt).toLocaleString():''],['Models',(s.models||[]).join(', ')],['Contract',s.contract||'']].filter(([,x])=>x);
+  const v=s.verification||{},facts=[['Status',s.status||'unknown'],['Key checked by Tinfoil',s.credentialVerified?'yes':'not yet'],['Agent model',s.chatIntegration||''],['Enclave check',v.mode||''],['SDK',v.sdk||''],['Last verified',v.lastVerifiedAt?new Date(v.lastVerifiedAt).toLocaleString():''],['Models',(s.models||[]).map(m=>m&&m.id||m).join(', ')],['Contract',s.contract||'']].filter(([,x])=>x);
   el('details').replaceChildren(...facts.flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d];}));
 }
 // Apps the owner let use Tinfoil from their own page (e.g. Search AI overviews). Remove revokes that app's token.

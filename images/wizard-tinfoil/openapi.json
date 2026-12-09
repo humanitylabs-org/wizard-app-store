@@ -7,7 +7,7 @@
   "paths": {
     "/api/connection": {
       "get": {
-        "description": "Box-only wizard.ai-connection/1 status, no secret. No provider I/O; cached last successful verification.",
+        "description": "Box-only wizard.ai-connection/2 (models: [{id, label, tier, abilities}], the fast one tier fast) status, no secret. No provider I/O; cached last successful verification.",
         "responses": {
           "200": {
             "description": "Successful sanitized result"
@@ -227,6 +227,31 @@
           },
           "400": {
             "description": "Invalid agent id"
+          }
+        }
+      }
+    },
+    "/api/infer": {
+      "post": {
+        "description": "Box-only (no Origin, no proxy headers) wizard.ai-connection/2 one-off inference for AI Look up: {model (the fast model), system?, messages: [{role: user|assistant, content}] (1-16), max_tokens? (<=1024), stream? (true), abilities? (text|streaming)}. No agent, memory, persona or tools. Answers text/event-stream `event: delta {type, text}` then `event: done {type, model, text}`; errors are JSON {type: 'error', code: signed_out|unreachable|provider_error, message}.",
+        "responses": {
+          "200": {
+            "description": "SSE answer"
+          },
+          "400": {
+            "description": "Invalid request or model"
+          },
+          "401": {
+            "description": "Tinfoil not connected (signed_out)"
+          },
+          "403": {
+            "description": "Not box-only"
+          },
+          "502": {
+            "description": "Provider failed"
+          },
+          "504": {
+            "description": "Provider timed out"
           }
         }
       }

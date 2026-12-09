@@ -60,6 +60,13 @@ KIMI = re.compile(r'^kimi-k(\d+)(?:[.-](\d+))?(-pro)?$')
 REGISTERED = 3
 MODEL_REFRESH = int(os.environ.get('WIZARD_TINFOIL_MODEL_REFRESH','21600'))  # re-read Tinfoil's catalogue every 6 h
 def chat_models(models): return [m for m in models if not any(x in m for x in NOT_CHAT)]
+# The fast private model one-off calls use (AI Look up, wizard-agent-service#885): the first of these Tinfoil serves.
+FAST = ('deepseek-v4-1-flash', 'gpt-oss-120b', 'llama3-3-70b')
+def fast_model(models): return next((m for m in FAST if m in chat_models(models)), None)
+def model_rows(models):
+    """wizard.ai-connection/2 model list: each chat model with its tier; the fast one is tier 'fast'."""
+    fast = fast_model(models)
+    return [{'id':m,'label':m,'tier':'fast' if m == fast else 'standard','abilities':['text','streaming']} for m in chat_models(models)]
 def kimi_version(m):
     k = KIMI.match(m); return (int(k[1]), int(k[2] or 0), bool(k[3])) if k else None
 def ranked(models):
@@ -380,7 +387,7 @@ def connected(s):
 def status():
     # Atomic replace makes this a safe snapshot; never wait behind network verification.
     s = stored()
-    return {'keyVerified':bool(s and s.get('verifiedAt')),'agentReady':(s or {}).get('agent') in ('registered','private_agent'),'privateModels':list((s or {}).get('picked') or []),'progress':PROGRESS['step'],'contract':'wizard.ai-connection/1','provider':'tinfoil','name':'Tinfoil','status':'connected' if connected(s) else 'not_connected','credentialStored':bool(s),'credentialVerified':connected(s),'plan':None,'account':None,'usage':usage(),'error':connection_error(s),**billing_status(),'models':s['models'] if s else [],'verification':{'mode':'official-sdk-attestation','sdk':'tinfoil==0.14.0','lastVerifiedAt':s['verifiedAt'] if s else None},'chatIntegration':(s or {}).get('agent','not_registered'),'apiKeyHint':hint((s or {}).get('key')),'apps':sorted(app_tokens())}
+    return {'keyVerified':bool(s and s.get('verifiedAt')),'agentReady':(s or {}).get('agent') in ('registered','private_agent'),'privateModels':list((s or {}).get('picked') or []),'progress':PROGRESS['step'],'contract':'wizard.ai-connection/2','provider':'tinfoil','name':'Tinfoil','status':'connected' if connected(s) else 'not_connected','credentialStored':bool(s),'credentialVerified':connected(s),'plan':None,'account':None,'usage':usage(),'error':connection_error(s),**billing_status(),'models':model_rows(s['models']) if s else [],'verification':{'mode':'official-sdk-attestation','sdk':'tinfoil==0.14.0','lastVerifiedAt':s['verifiedAt'] if s else None},'chatIntegration':(s or {}).get('agent','not_registered'),'apiKeyHint':hint((s or {}).get('key')),'apps':sorted(app_tokens())}
 
 def worker(action, key, payload=None):
     # Kill on timeout; no upstream exception/headers/body may reach logs or clients.
@@ -413,6 +420,29 @@ def web_asset(path):
     name=path[1:]
     return path.startswith('/') and name!='index.html' and '/' not in name and not name.startswith('.') and Path(name).suffix in TYPES and (ROOT/'web'/name).is_file()
 
+INFER_FIELDS = {'model','system','messages','max_tokens','stream','abilities'}
+def infer_payload(body, models):
+    """The chat-completions body for a valid /api/infer request (fast model only, small and stateless), else None."""
+    fast, msgs, system = fast_model(models), body.get('messages'), body.get('system', '')
+    if (set(body)-INFER_FIELDS or not fast or body.get('model')!=fast or not isinstance(system,str) or len(system)>4000
+            or body.get('stream',True) is not True
+            or not isinstance(body.get('abilities',[]),list) or any(a not in ('text','streaming') for a in body.get('abilities',[]))
+            or not isinstance(msgs,list) or not 1<=len(msgs)<=16
+            or any(not isinstance(m,dict) or set(m)!={'role','content'} or m['role'] not in ('user','assistant')
+                   or not isinstance(m['content'],str) or len(m['content'])>8000 for m in msgs)
+            or type(body.get('max_tokens',512)) is not int or not 1<=body.get('max_tokens',512)<=1024): return None
+    return {'model':fast,'messages':([{'role':'system','content':system}] if system else [])+msgs,'max_tokens':body.get('max_tokens',512),'stream':True}
+
+def infer_text(sse):
+    """The answer text in a chat-completions SSE body (content only, never reasoning)."""
+    out=[]
+    for line in sse.splitlines():
+        if not line.startswith('data: ') or line=='data: [DONE]': continue
+        for choice in json.loads(line[6:]).get('choices') or []:
+            piece=(choice.get('delta') or {}).get('content')
+            if isinstance(piece,str): out.append(piece)
+    return ''.join(out).strip()
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
     def send(self,code,obj=None,kind='application/json'):
@@ -431,20 +461,37 @@ class Handler(BaseHTTPRequestHandler):
         # cross-site with Origin null. Those public files (never the page itself, the API or a write) still load.
         if self.command in ('GET','HEAD') and web_asset(path) and origin in ('','null'): return False
         if origin and origin not in ORIGINS or self.headers.get('Sec-Fetch-Site')=='cross-site': self.send(403,{'error':'Cross-site request refused.'}); return True
-        if path=='/mcp' or path=='/api/connection' or path.startswith(('/v1/','/api/private-clients')):
+        if path in ('/mcp','/api/connection','/api/infer') or path.startswith(('/v1/','/api/private-clients')):
             if any(k.lower() in {'tailscale-user-login','x-forwarded-for','forwarded','x-real-ip'} or k.lower().startswith('cf-') for k in self.headers): self.send(403,{'error':'Box-only endpoint.'}); return True
         if path.startswith('/api/') and networked(self.headers) and not owner_ok(self.headers): self.send(403,{'error':'Open Tinfoil from your Wizard as its owner.'}); return True
+        if path=='/api/infer':
+            # Box-only, like the Claude and ChatGPT apps' /api/infer: never a browser (no Origin), only the fast model.
+            if origin: self.send(403,{'type':'error','code':'provider_error','message':'Inference is box-only.'}); return True
+            return False
         if write and path.startswith('/api/') and (origin not in ORIGINS or self.headers.get('X-Wizard-Request')!='1'): self.send(403,{'error':'Use the trusted connection page.'}); return True
         if path.startswith('/v1/'):
             if origin or not bearer_ok(self.headers.get('Authorization','')): self.send(401,{'error':'Local gateway credential required.'}); return True
         return False
+    def infer(self, body):
+        """POST /api/infer (wizard.ai-connection/2): one stateless call to the fast private model through the official SDK.
+        No agent, memory, persona or tools; answers SSE delta/done, or an error {type:'error', code}."""
+        s=stored()
+        if not s or not s.get('verifiedAt'): return self.send(401,{'type':'error','code':'signed_out','message':'Tinfoil is not connected.'})
+        payload=infer_payload(body,s.get('models') or [])
+        if payload is None: return self.send(400,{'type':'error','code':'provider_error','message':'Invalid inference request or model.'})
+        try: text=infer_text(worker('infer',s['key'],payload)['sse'])
+        except subprocess.TimeoutExpired: return self.send(504,{'type':'error','code':'unreachable','message':'Tinfoil took too long.'})
+        except Exception: return self.send(502,{'type':'error','code':'provider_error','message':'Tinfoil inference failed.'})
+        if not text: return self.send(502,{'type':'error','code':'provider_error','message':'Tinfoil returned no text.'})
+        events=[{'type':'delta','text':text},{'type':'done','model':payload['model'],'text':text}]
+        self.send(200,''.join('event: '+e['type']+'\ndata: '+json.dumps(e)+'\n\n' for e in events).encode(),'text/event-stream')
     def do_HEAD(self): self.do_GET()
     def do_GET(self):
         path=urlsplit(self.path).path
         if self.refused(path): return
         if path=='/healthz': return self.send(200,{'ok':True,'app':'wizard-tinfoil','version':'0.3.6'})
         if path in ('/api/connection', '/api/status'): return self.send(200,status())
-        if path=='/v1/models': return self.send(200,{'object':'list','data':[{'id':x,'object':'model','owned_by':'tinfoil'} for x in status()['models']]})
+        if path=='/v1/models': return self.send(200,{'object':'list','data':[{'id':x,'object':'model','owned_by':'tinfoil'} for x in (stored() or {}).get('models') or []]})
         if path=='/openapi.json': return self.send(200,(ROOT/'openapi.json').read_bytes())
         name='index.html' if path=='/' else path[1:]
         if '/' not in name and not name.startswith('.') and Path(name).suffix in TYPES and (ROOT/'web'/name).is_file(): return self.send(200,(ROOT/'web'/name).read_bytes(),TYPES[Path(name).suffix])
@@ -524,6 +571,8 @@ class Handler(BaseHTTPRequestHandler):
                     # Removing connection.json immediately disables all inference.
 
                 return self.send(200,status())
+            if path=='/api/infer':
+                return self.infer(body)
             if path=='/v1/chat/completions':
                 s=stored()
                 if not s: return self.send(409,{'error':'Tinfoil is not connected.'})
