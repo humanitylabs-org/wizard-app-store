@@ -54,10 +54,12 @@ Open Settings: desktop, the cog at the bottom left under the chats list (Desks v
 Search settings: the box at the top of the Settings list. Typing keeps only the pages that mention the words and marks them on the open page, scrolled to the first; Esc clears it, Enter opens the first page.
 
 ### System › Your network
-Your network: the computers and devices this Wizard runs on, from the apps that report them. (only when an installed app adds something here; with Machines on Home on, Settings › System holds network, AI, security and storage).
+Your network: the computers and devices this Wizard runs on, from the apps that report them. (only when an installed app adds something here).
 
 ### System › AI
 AI: the AI accounts and models this Wizard uses, from the installed AI connectors. (only when an installed app adds something here).
+- Setup: Private first setup (new installs start with Tinfoil). Off by default.
+  - Setup: Private first setup, off
 
 ### System › Network & security
 Network & security: how this Wizard is protected, e.g. disk encryption. (only when this Wizard reports it).
@@ -77,8 +79,10 @@ Appearance: the skin (look), colors, mode, background, desktop view, window opac
   - Desks: the classic desktop: a top bar, desks of windows
   - AI apps: chats in a sidebar on the left, the chat in the middle, apps on the right (like the ChatGPT and Claude apps); the standard desktop view
 - Windows › Window opacity: a slider for how see-through every window and app is, on this device; Use skin default puts it back.
-- Home: a switch for Machines on Home, shown here only when it is on for everyone.
+- Desktop: Bottom app bar on desktop (the narrow layout at any width), Chats left, Apps right, and Send and go. All off.
+  - Desktop: three switches, off by default
 - Advanced › Import skin JSON: apply a skin file (up to 8 KB) on this device.
+- Text size: Small to Larger, this device.
 
 ### Try new features
 Try new features: the feature switches (see below). (only on the For testers channel, when there are switches).
@@ -90,6 +94,8 @@ Chats & app screens: how Chats behaves and looks, which Chats app is the default
 - After actions on your phone: after sending, archiving, snoozing or marking unread on the phone, Stay on this chat or go Back to chats list. Desktop chats stay open.
 - Reply style: a note that each agent keeps its own reply style; tell the agent how you like replies and it remembers.
 - Working threads › Sort Working: the order of the Working section in Chats, the same on phone and desktop.
+- Inbox: the 3 things that matter now (ranked; pings at most hourly, never 03:00-08:30) and Smart inbox: only what needs you (the rest waits in Sent). Replies: Short answer first. All off.
+  - Inbox: the 3 things that matter now, off by default
 - Notifications in Chats: alerts from Notifications and apps with an inbox show as yellow threads in Chats (Open, Done, Snooze, Resolve this). Off keeps them out.
 - Default Chats: which Chats app shows your chats: Wizard Chats (built in) or another Chats app installed from the Store; you confirm before it switches.
   - Store: opens the Store to get another Chats app
@@ -140,13 +146,16 @@ Schedules: jobs the agent runs on a timer (e.g. a daily summary), with their nex
 
 ### About & updates
 About & updates: update WizardOS (Automatic or Ask me), the release channel (For everyone or For testers), versions, connection status, and Gestures & help.
-- WizardOS (server): version and status. Updates: Automatic installs at night; Ask me waits. Channel: For everyone (tested 3 days) or For testers (every release). A ready update shows Install. Wizard for Mac: version, Check for updates, Update and restart.
+- WizardOS (server): version and status, and Check for updates (looks now, not the ~10 min cache). Updates: Automatic installs at night; Ask me waits. Channel: For everyone (tested 3 days) or For testers (every release). A ready update shows Install. Wizard for Mac: version, Check for updates, Update and restart.
   - Apps: every installed app with its version and the newest, Update now, Retry, Hold, and Automatic / Ask me for app updates (Automatic checks and updates apps every hour)
   - WizardOS (server) {version}: the installed server version
   - Automatic: updates install overnight, never during a chat
   - Ask me: nothing installs until you tap Install
   - For testers: every new release as soon as it's out; shows Try new features
   - For everyone: releases testers have used for about 3 days
+  - Check for updates: looks right now instead of waiting for the ~10 min cache
+- Tell the team about failed updates: when an app or WizardOS update fails, your Wizard files a bug for the team (or adds to the open one) with the versions and the error, and the notification says the team was told. Off by default.
+  - Updates: Tell the team about failed updates, off by default
 - Wizard: this device's connection and address; interface and server update apart. Technical details: interface revision. Gestures & help: How Wizard works (phone), keys guide (desktop). Android adds Recording, Reply notifications, app version.
   - Connected: this device's connection to your Wizard
   - Recording: Android: recording keeps going with the screen off
@@ -154,12 +163,6 @@ About & updates: update WizardOS (Automatic or Ask me), the release channel (For
   - Phone app (Android) {version}: Android: the app's version; tap to update it
 - Which build of WizardOS this is, for test builds: the commit it was built from and how far it is behind main. (test builds).
 - Connection › Change Wizard: connect the phone app to another Wizard (scan its QR code or type its address). (Android app).
-- Turn off device access.
-- AI accounts left; models.
-- Disk, CPU and memory bars.
-- Network load and devices.
-- Backup status.
-- Which cards are on Home.
 
 ### Phone
 Phone: things only the Android app can do: Wizard Everywhere (floating orb), side button, voice typing, Wizard ID, Downloads, the orb switcher. (Android app only).
@@ -173,77 +176,51 @@ Phone: things only the Android app can do: Wizard Everywhere (floating orb), sid
 
 Settings › Try new features lists unfinished features A to Z, each 'by <author>'. Only on the For testers channel; on For everyone they stay hidden, off. The same switches are in the WizardOS Tracker app (Try it). Choices follow the owner to every device.
 
-- **AI and Humans bar**: Phone: no titles.
-- **AI Chats**: A one-row Chats header.
-- **Alerts as equal cards**: One at a time; Done opens the next.
-- **App cards and widgets on Home**: Pin app cards or widgets to Home.
-- **App chats: own quick actions**: Each app's own actions in its new chats.
-- **App Store button in the Apps menu**: All apps + App Store row.
-- **Archive and Snooze at the top**: In an open chat's top right.
-- **Big phone bar icons**: Phone.
-- **Bottom app bar on desktop**: Any width.
-- **Bottom bar in apps on their own icon**: Places, orb, AI Chats.
-- **Calm offline card**: One next step, Check again.
-- **Centred top dock**: Desktop: dock top centre.
-- **Chat tabs at the bottom**: Phone.
-- **Chats + Messenger view**: Desktop: Chats left, Messenger right. Where: Settings › Appearance › Shell view › Chats + Messenger.
 - **Chats and Messenger as a matched pair**: Both chat apps share one look.
-- **Chats left, Apps right**: Wide.
-- **Chats on its own home-screen icon**: Chats gets its own phone icon.
-- **Chats right of the orb**: Phone.
 - **Chats sized like TG style**: TG sizes and bubbles.
-- **Check for updates**: Looks for a WizardOS update now.
-- **Clear status marks in Chats**: One clear mark per chat row.
-- **Desktop keys refresh**: ⌥ keys on chat columns.
-- **Dock position and pinned chats**: Dock edge, pins. Where: Settings › Appearance › Dock position.
-- **Double-tap Home for Settings**: Double-tap Home opens Settings.
-- **Full collapsed Apps sidebar**: Wide.
-- **Hide the bottom bar in an open chat**: Chat fills the phone.
-- **Hold cards within thumb reach**: Main rows lowest.
-- **Inbox as catch-up cards**: Cards, summaries open.
-- **Inbox: the 3 things that matter now**: Hourly ping, urgent only between.
-- **Links wait for a tap**: Desktop: links wait on a card.
-- **Machines on Home**: Status strip on Home.
-- **Message menu on long-press**: Hold a message: Copy, Share, Reply.
-- **Messenger on every new Wizard**: New Wizards get Messenger.
-- **No agent name on chats when you have one agent**: One agent: no name.
+- **Ignored offers stop asking**: Ignored offers lapse.
 - **Notifications like a Mac**: macOS cards top right; iOS banners.
-- **Now playing**: Playing app's icon: bars; tap pauses.
-- **One app frame**: Every app's header.
-- **One quiet phone notification**: Android: no Ready line.
-- **One-tap Snooze · bottom of Ready**: Snooze parks it at Ready's bottom.
-- **Orb shows Home and AI chats icons**: Orb wears Home or AI chats' icon.
-- **Preview apps your agent builds**: Agent-built apps preview in chat.
-- **Private first setup**: New installs start private with Tinfoil.
-- **Reply buttons on the folded reply**: Quick replies under a folded reply.
-- **Search Try new features**: Search field on this page.
-- **Send and go**: On desktop, sending opens a fresh chat.
-- **Settings pages and Home cards**: Plain Settings pages, pinned cards.
-- **Share feature counts**: Shares tried switches, thumbs, an id.
-- **Short answer first**: One-line answer first; tap for all.
-- **Short app names in app lists**: Apps' own short names.
-- **Smaller chat bubbles in the phone bar**: Bar bubbles.
-- **Smart inbox: only what needs you**: Inbox: only what blocks you.
-- **Subject avatars in Chats**: Each chat shows a subject emoji.
-- **Summary or full reply**: Summary card or full reply.
-- **Tags only once you add one**: Tags tab once you add a tag.
-- **Tell me when Hermes is behind**: Notice, Update to the tested Hermes.
-- **Tell the team about failed updates**: A failed update files a bug.
-- **Tidier Try new features**: Sections, jump bar, pick-one rows.
-- **Twin chats**: Twin chat headers, no X.
-- **Working chats wait in Sent**: Working chats wait in Sent.
-- **Zoom in on pictures**: Zoom buttons.
+- **Wizard switcher always at top left**: Phone.
 
 Switches that are ordinary settings or views, not tester switches:
 - **Notifications in Chats**: Alerts, app feeds: yellow threads by app (Open, Done, Snooze, Resolve this), done in Archive. Where: Settings › Chats & app screens › Notifications › Notifications in Chats (on for everyone).
 - **Different shell view - AI apps**: Chats left, chat centre, apps right. Where: desktop: Settings › Appearance › Shell view › AI apps (Desks is the other choice). (desktop only).
-- **Open the holding app**: Update banner opens it. Where: Settings › Try new features › Open the holding app.
+- **Send and go**: On desktop, sending opens a fresh chat. Where: Settings › Appearance › Desktop.
+- **Short answer first**: One-line answer first; tap for all. Where: Settings › Chats & app screens › Replies.
+- **Tell the team about failed updates**: A failed update files a bug. Where: Settings › About & updates › Updates › Tell the team about failed updates.
+- **Private first setup**: New installs start private with Tinfoil. Where: Settings › AI › Setup.
+- **Bottom app bar on desktop**: Any width. Where: Settings › Appearance › Bottom app bar on desktop.
+- **Chats left, Apps right**: Wide. Where: Settings › Appearance › Desktop.
+- **Share feature counts**: Shares tried switches, thumbs, an id. Where: Settings › Privacy › Feature counts.
+- **Smart inbox: only what needs you**: Inbox: only what blocks you. Where: Settings › Chats & app screens › Smart inbox: only what needs you.
+- **Inbox: the 3 things that matter now**: Hourly ping, urgent only between. Where: Settings › Chats & app screens › Inbox: the 3 things that matter now.
 
 No longer switches (owners and old chats may still name them):
+- **Bigger text and Text size**: on for all.
+- **Summary or full reply**: on for all.
+- **Calm offline card**: on for all.
+- **Now playing**: on for all: bars on a playing app's icon; tap pauses.
+- **One-tap Snooze**: on for all: Snooze parks a chat at the bottom of its list.
+- **One app frame**: on for all.
+- **App Store in Apps menu**: on for all.
+- **Search Try new features**: on for all: a search field at the top of that page.
+- **Alerts as equal cards**: on for all.
+- **Big phone bar icons**: on for all.
+- **Tell me when Hermes is behind**: on for all.
+- **Desktop keys refresh**: on for all.
+- **Zoom buttons**: on for all.
+- **Preview apps your agent builds**: on for all.
+- **Clear status marks in Chats**: on for all.
+- **Subject avatars in Chats**: on for all.
+- **No agent name, one agent**: on for all.
+- **Reply buttons under a folded reply**: on for all.
 - **Bar tab reads AI chats**: on for all.
+- **Tidier Try new features**: on for all.
 - **Archive stays archived**: on for all.
+- **Tags tab once you add one**: on for all.
 - **Repair the agent's Wizard connection**: on for all: `wizard link` restores a stale token; `wizard doctor` checks it.
 - **Bar: short names**: on for all.
+- **Hold cards within thumb reach**: on for all: Folders on top, Inbox/Sent at the bottom; a held card stays open.
 - **Agent does Google setup**: on for all.
 - **Filled phone bar**: on for all.
 - **Send some answers**: on for all.
@@ -269,6 +246,7 @@ No longer switches (owners and old chats may still name them):
 - **Reply shortcuts**: on for all.
 - **Didn't need me tap**: on for all: a vote chip under the last reply.
 - **Inbox and Sent tabs**: on for all.
+- **Short app names in app lists**: on for all.
 - **One menu on the bar**: on for all: Messenger, Apps and AI Chats share one menu.
 - **Menu points at its slot**: on for all.
 - **Load apps when their desk is shown**: on for all.
@@ -279,7 +257,9 @@ No longer switches (owners and old chats may still name them):
 - **Automatic chat tags**: on for all: chats tagged by topic; a channel's What goes here… edits it.
 - **Slim chat rows**: on for all.
 - **Catch me up clears Sent**: on for all, any age.
+- **Open the holding app**: on for everyone: the update banner opens an app holding unsaved work.
 - **Archive on top**: removed: Archive is always the last Chats section.
+- **AI Chats**: removed: Chats keeps today's header, title and Inbox dropdown.
 - **Side button opens the Agent chat**: removed: the side button starts a new Wizard chat.
 - **Phone media player**: on for all: Music and Podcasts play through the phone's lock-screen player.
 - **Chat replies as Chats notifications**: on for all: Android chat replies come under Chats.
@@ -298,6 +278,9 @@ No longer switches (owners and old chats may still name them):
 - **Channels in Chats**: on for all: Chats has Inbox, Tags (your channels) and Sent; a tag shows its chats as posts.
 - **Why a reply failed**: on for all: Chats › Errors and the thread say why a reply failed.
 - **Thread tracker**: retired: Needs you now shows on the reply that needs the owner (Mark done) and in Inbox.
+- **Working chats wait in Sent**: on for all: it waits in Sent › Working with its spinner; Inbox has no Working section.
+- **Check for updates**: on for all.
+- **One quiet phone notification**: on for all: no Ready line, push is the Messenger Unread line.
 - **Stop write loops**: on for all: an identical save within 10 s is not resent, and over 20 saves a minute to one place pauses.
 - **Apps in Updates**: on for all: Settings › About & updates › Apps.
 - **Shorter app updates**: on for all: an app update stops the app once, for seconds.
@@ -310,6 +293,7 @@ No longer switches (owners and old chats may still name them):
 - **Phone recovery mode**: on for all: Android, after a frozen start.
 - **Plain plus on New chat**: on for all.
 - **Swipe pop-ups away**: on for all.
+- **Links wait for a tap**: on for all: desktop, a reply's link waits on a card at the right edge until you tap Open.
 
 ## How do I…
 

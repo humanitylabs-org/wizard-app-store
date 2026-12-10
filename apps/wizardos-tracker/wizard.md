@@ -5,7 +5,7 @@ renamed_from: [board, wizard-os-tracker]
 name: WizardOS Tracker
 type: view
 category: app
-version: 0.68.0
+version: 0.68.1
 summary: "The WizardOS team's build line: goals, features and bugs on GitHub. Install, sign in with GitHub, done."
 tags: [developer, productivity]
 license: GPL-3.0-only
@@ -166,6 +166,8 @@ Try it (0.14.0, Miguel): the **Try it** switch on a Human review row is the chan
 **0.36.5** (Miguel, 16 Nov) **Approve a core idea while it is still being sorted.** A Report or request idea about WizardOS sits under Waiting for approval from the start, but while the builder was still sorting it (label triage) its card had no Approve button, only Mark done. It now shows Approve / Decline there too for James or Miguel; once approved it says 'Approved · the builder files it in the right place, then starts', and the label carries over when the builder moves it.
 
 **0.36.6** (James, 17 Nov) **Building is back on Core features, and one way to finish a check.** The Core strip shows Build queue (approved, waiting for the builder) and **Building** (the builder is on it) as two stages again, so you can see whether the builder is working (its stats: approved → the builder starts, and the builder starts → handed off). In an item's sheet, the confirm popover (e.g. Works) stays inside the sheet at every panel width instead of running past its left edge (wizardos-tracker#102). An open bug or feature waiting for its check now has one finishing action, **Works**, which tags it Checked by you and closes it; Mark done is no longer shown next to it there (it stays for goals and items with no check question), and Works' confirm says it closes (wizardos-tracker#103).
+
+**0.68.1** (Oscar for Miguel, 10 Dec) **The Claude allowance row judges the builder's whole account pool.** It read 'new features are on hold' from 85% used on the account in use (new-max at 91%) while b-max and oscar-max had room and the builder kept picking features: the builder keeps no feature reserve and moves to the next account at 95%. With two or more accounts the row is now the limit only when every account is at 95% (everything waits for the earliest reset), tight when at this pace the pool runs out before the next reset or every account is 85% used, and otherwise fine, naming each account's use ('Room left on all 3 accounts; the builder moves on at 95%. Used: oscar-max 5%, b-max 74%, new-max 91% (in use).'). One account: the limit at 95%, tight from 85%; nothing says on hold before the builder really stops.
 
 **0.68.0** (Oscar for Miguel, 7 Dec) **An app's feature filed in a core repo is its filer's to decide.** Clips Pipeline and Calendar features filed by Miguel or Nolan live in wizard-os but switch an app, so they sat in James's show-and-tell queue. A core-repo feature whose switch is an app's (`Switch: clips-pipeline:edit-progress`, `Switch: wizard-calendar:reminders`) is now decided by the person who filed it, like any app feature. Shell switches still go to James: `wizard/...`, `miguel/...` and other shell tweak ids, and shell namespaces such as `tg-style:...`. An idea is James's only when one of its pieces is a core feature without an app switch.
 
