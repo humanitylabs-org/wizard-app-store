@@ -5,7 +5,7 @@ name: Morning Report
 short_name: Morning
 type: service
 category: app
-version: 0.10.18
+version: 0.10.20
 summary: Read your daily morning reports, newest first, with an unread badge for new editions.
 license: MIT
 source: https://github.com/oscarhenrycollins/morning-report

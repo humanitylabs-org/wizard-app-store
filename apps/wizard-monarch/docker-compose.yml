@@ -1,6 +1,6 @@
 services:
   wizard-monarch:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-monarch-wizard-monarch-e21e5a00f632-2c39b412@sha256:e136a185db82807326cf9459ffdc88e491ac7b6bc8963631f59ffb67d515ebf5
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-monarch-wizard-monarch-80d5bf073267-bde189bd@sha256:36d0313aa9eec17c469ea24e75f251cf882b5ca5576de17187483d0fdb9338c8
     working_dir: /app
     command:
       - python

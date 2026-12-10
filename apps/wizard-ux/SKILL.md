@@ -146,7 +146,7 @@ Schedules: jobs the agent runs on a timer (e.g. a daily summary), with their nex
 
 ### About & updates
 About & updates: update WizardOS (Automatic or Ask me), the release channel (For everyone or For testers), versions, connection status, and Gestures & help.
-- WizardOS (server): version and status, and Check for updates (looks now, not the ~10 min cache). Updates: Automatic installs at night; Ask me waits. Channel: For everyone (tested 3 days) or For testers (every release). A ready update shows Install. Wizard for Mac: version, Check for updates, Update and restart.
+- WizardOS (server): version and status, and Check for updates (looks now). Updates: Automatic installs at night; Ask me waits. Channel: For everyone (tested 3 days) or For testers (every release). A ready update shows Install. Wizard for Mac: version, Check for updates, Update and restart.
   - Apps: every installed app with its version and the newest, Update now, Retry, Hold, and Automatic / Ask me for app updates (Automatic checks and updates apps every hour)
   - WizardOS (server) {version}: the installed server version
   - Automatic: updates install overnight, never during a chat
@@ -176,9 +176,11 @@ Phone: things only the Android app can do: Wizard Everywhere (floating orb), sid
 
 Settings › Try new features lists unfinished features A to Z, each 'by <author>'. Only on the For testers channel; on For everyone they stay hidden, off. The same switches are in the WizardOS Tracker app (Try it). Choices follow the owner to every device.
 
+- **Chat actions that fit the moment**: Archive for now while work runs.
 - **Chats and Messenger as a matched pair**: Both chat apps share one look.
 - **Chats sized like TG style**: TG sizes and bubbles.
 - **Ignored offers stop asking**: Ignored offers lapse.
+- **Install button on apps your agent builds**: Install on build replies.
 - **Notifications like a Mac**: macOS cards top right; iOS banners.
 - **Wizard switcher always at top left**: Phone.
 
@@ -196,8 +198,9 @@ Switches that are ordinary settings or views, not tester switches:
 - **Inbox: the 3 things that matter now**: Hourly ping, urgent only between. Where: Settings › Chats & app screens › Inbox: the 3 things that matter now.
 
 No longer switches (owners and old chats may still name them):
+- **App icons open in Wizard**: on for all.
 - **Bigger text and Text size**: on for all.
-- **Summary or full reply**: on for all.
+- **Summary or full reply**: opt-in now.
 - **Calm offline card**: on for all.
 - **Now playing**: on for all: bars on a playing app's icon; tap pauses.
 - **One-tap Snooze**: on for all: Snooze parks a chat at the bottom of its list.
