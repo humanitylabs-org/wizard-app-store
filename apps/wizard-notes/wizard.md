@@ -6,7 +6,7 @@ type: service
 category: app
 privacy: private
 personal_data: reads your notes   # holds the owner's personal data (wizard-os spec/WIZARD_MD.md "Personal data"); a label only
-version: 0.1.0-alpha.25
+version: 0.1.0-alpha.26
 summary: A private Markdown vault with nested folders, linked thoughts and fast full-text search.
 license: MIT
 source: https://github.com/humanitylabs-org/wizard-notes

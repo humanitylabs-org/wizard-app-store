@@ -4,7 +4,7 @@ id: wizard-health
 name: Health
 type: view
 category: app
-version: 0.19.4
+version: 0.20.0
 summary: Your recovery, sleep and activity from your wearables, each in one plain sentence, every day as a square like a GitHub graph.
 tags: [data]
 license: MIT
@@ -53,5 +53,7 @@ Each gets one card for the selected day, filled with that day's colour: a big nu
 In a wide window all three sit in one row, Activity (the one to act on) half the width and Recovery and Sleep a quarter each; all three move together. In a narrow window (a phone) you see one at a time and pick Activity or Recovery & sleep in a bar at the bottom (it opens on Activity, which says how much more to do today), within reach of your thumb; the squares are big enough to tap, about the last three months fit the screen and older weeks scroll sideways.
 
 A dot in the corner shows how fresh your sources are and opens them.
+
+**Blood results** (switch *Blood results*, off by default): drop in a lab report (a PDF is read in Health; a photo or a scan is read by your Wizard when you tap *Ask Wizard to read it*), paste report text or type one value. Every read row waits for you to check it and tap Save. Health keeps one unit per marker (g/dL or g/L, mg/dL or mmol/L, /mm³ or 10³/µL all line up), shows your **biological age** (Levine PhenoAge from nine markers) next to your real age, each marker with a one-line meaning, its latest value, a small trend and the same green / yellow / red, and a **What to ask the lab for** list (CBC with differential, CMP, hs-CRP, fasting about 8 hours; HbA1c, lipids or ApoB, vitamin D and TSH if you can). Agents: `health_blood_results`, `health_biological_age`, `health_blood_lab_list`, `health_blood_report`, `health_blood_add`.
 
 Health reads every connector app that fills the `health-data` spot (contract `wizard.health-data/1`, see `docs/health-data-contract.md`): WHOOP, Oura, Fitbit, Polar, Withings or any other, with no change to Health. Sources lists each one (connected, behind, or not set up with a **Set up** link to its own app). With two or more connected you pick the **main** source; each day uses its numbers, and anything it missed that day comes from another wearable with a small "from Oura" note. Activity targets follow each wearable's own scale. A wearable that gives no recovery score shows "No score from …", never a made-up one. Connecting happens in each connector's own app; Health never asks for a wearable's keys. It keeps its own copy of the days it has read, so the screen and your agent stay fast, and other apps (such as a morning report) can read the daily summary at `GET /api/summary`. The Morning Report reads its Health section from `GET /api/report` (shared report-section format), which says when you woke (`woke_at`, straight from your wearable) and whether last night is final yet (about 30 minutes after you wake), so the report can turn final as soon as you are up. Agents ask the same with `health_wake`.

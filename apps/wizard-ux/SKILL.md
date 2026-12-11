@@ -183,9 +183,10 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Install button on apps your agent builds**: Install on build replies.
 - **Notifications like a Mac**: macOS cards top right; iOS banners.
 - **Wizard switcher always at top left**: Phone.
+- **Working chats in Inbox**: At its bottom.
 
 Switches that are ordinary settings or views, not tester switches:
-- **Notifications in Chats**: Alerts, app feeds: yellow threads by app (Open, Done, Snooze, Resolve this), done in Archive. Where: Settings › Chats & app screens › Notifications › Notifications in Chats (on for everyone).
+- **Notifications in Chats**: Alerts and app feeds as yellow threads. Where: Settings › Chats & app screens › Notifications › Notifications in Chats (on for everyone).
 - **Different shell view - AI apps**: Chats left, chat centre, apps right. Where: desktop: Settings › Appearance › Shell view › AI apps (Desks is the other choice). (desktop only).
 - **Send and go**: On desktop, sending opens a fresh chat. Where: Settings › Appearance › Desktop.
 - **Short answer first**: One-line answer first; tap for all. Where: Settings › Chats & app screens › Replies.
