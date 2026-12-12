@@ -6,13 +6,13 @@
     "commit": "e66a6afc5cda82770ba41ec44e1b695d2fc1bb84"
   },
   "release": {
-    "version": "0.3.782",
+    "version": "0.3.786",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "e9ddc2aee801f249b358022b9d1695f04499db42",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:2e65a1df904b6cc47847a3185e31ab175108f926f3aa405cfa7af74347ae93c1"
+        "commit": "3d260f3ede1a09898f4d370e6fcbc00192013265",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:8ec6ef1ef98bf435dbc8a59002aaad5d2eeecb14f28b3b3cc0564550c0433e23"
       },
       {
         "id": "wizard-agent-service",
@@ -498,9 +498,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "e9ddc2aee801f249b358022b9d1695f04499db42",
+      "commit": "3d260f3ede1a09898f4d370e6fcbc00192013265",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 34
+      "tipi_version": 35
     },
     {
       "id": "wizardos-tracker",

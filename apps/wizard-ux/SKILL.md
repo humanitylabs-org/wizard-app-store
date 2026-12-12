@@ -180,9 +180,7 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Chat actions that fit the moment**: Archive for now while work runs.
 - **Ignored offers stop asking**: Ignored offers lapse.
 - **Install button on apps your agent builds**: Install on build replies.
-- **Muted-neon outline icons in AI chats**: Outline row icons.
 - **Notifications like a Mac**: macOS cards top right; iOS banners.
-- **Smaller phone bar icons**: Phone.
 - **Wizard switcher always at top left**: Phone.
 - **Working chats in Inbox**: At its bottom.
 
@@ -200,6 +198,7 @@ Switches that are ordinary settings or views, not tester switches:
 - **Inbox: the 3 things that matter now**: Hourly ping, urgent only between. Where: Settings › Chats & app screens › Inbox: the 3 things that matter now.
 
 No longer switches (owners and old chats may still name them):
+- **Muted-neon outline icons in AI chats**: on for all.
 - **App icons open in Wizard**: on for all.
 - **Bigger text and Text size**: on for all.
 - **Summary or full reply**: opt-in now.
@@ -211,6 +210,7 @@ No longer switches (owners and old chats may still name them):
 - **Search Try new features**: on for all: a search field at the top of that page.
 - **Alerts as equal cards**: on for all.
 - **Big phone bar icons**: on for all.
+- **Smaller phone bar icons**: on for all.
 - **Tell me when Hermes is behind**: on for all.
 - **Desktop keys refresh**: on for all.
 - **Zoom buttons**: on for all.
