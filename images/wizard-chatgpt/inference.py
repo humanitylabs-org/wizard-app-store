@@ -81,7 +81,7 @@ def body(handler):
 
 def validate(data, models):
     allowed = {"model", "system", "messages", "max_tokens", "stream", "abilities"}
-    m = next((m for m in models if m["id"] == data.get("model")), None)
+    m = next((m for m in models if m["id"] == data.get("model") and "realtime_voice" not in m["abilities"]), None)
     messages = data.get("messages")
     abilities = data.get("abilities", [])
     if (set(data) - allowed or m is None or not isinstance(data.get("system", ""), str)
@@ -113,6 +113,14 @@ from urllib.request import HTTPRedirectHandler, Request
 
 MODELS_PATH = "/api/plugins/wizard-os/models/chatgpt"
 INFER_PATH = "/api/plugins/wizard-os/infer/chatgpt"
+REALTIME_PATH = "/api/plugins/wizard-os/realtime/chatgpt/calls"
+# Realtime voice models the wizard-os plugin opens calls for (wizard-agent-service hermes-plugin CHATGPT_INFERENCE.md).
+# Listed for the router only as `realtime_voice`; /api/infer never accepts them (humanitylabs-org/wizard-thai#4).
+REALTIME_MODELS = (
+    {"id": "gpt-realtime", "label": "GPT Realtime (voice)", "tier": "standard", "abilities": ["realtime_voice"]},
+    {"id": "gpt-realtime-mini", "label": "GPT Realtime mini (voice)", "tier": "fast", "abilities": ["realtime_voice"]},
+)
+SDP_MAX = 60000
 REQUIRED = "Hermes plugin wizard-os >=0.4.0 required"
 
 
@@ -136,12 +144,14 @@ def models(hermes):
                     or not isinstance(m.get("abilities"), list) or any(a not in ("text", "streaming") for a in m["abilities"])):
                 raise ValueError()
             seen.add(m["id"])
-        return rows
+        return rows + [dict(m, abilities=list(m["abilities"])) for m in REALTIME_MODELS if m["id"] not in seen]
     except (ValueError, TypeError):
         raise Fault(message="Invalid plugin model catalogue.") from None
 
 
-def upstream(hermes, url, data):
+def post(hermes, url, path, payload, accept):
+    """POST JSON to a wizard-os plugin route with the dashboard session. Never forwards the caller's grants, cookies,
+    Authorization or identity hints; never replays a POST; maps refusals to the typed codes."""
     if not hermes.configured():
         raise Fault("unreachable", "Hermes dashboard is not configured.", 503)
     with hermes.lock:
@@ -151,11 +161,8 @@ def upstream(hermes, url, data):
             except Exception:
                 raise Fault("unreachable", "Hermes dashboard login failed.", 503) from None
         opener = hermes.opener
-    # Never forward the caller's grants, cookies, Authorization or identity hints.
-    payload = {k: v for k, v in data.items() if k != "abilities"}
-    payload["stream"] = True
-    req = Request(url + INFER_PATH, data=json.dumps(payload).encode(), method="POST",
-                  headers={"Content-Type": "application/json", "Accept": "text/event-stream"})
+    req = Request(url + path, data=json.dumps(payload).encode(), method="POST",
+                  headers={"Content-Type": "application/json", "Accept": accept})
     try:
         return opener.open(req, timeout=120)
     except HTTPError as e:
@@ -171,11 +178,17 @@ def upstream(hermes, url, data):
         finally:
             e.close()
         if status == 401:
-            # Do not replay an inference POST. A later request can renew the dashboard session.
+            # Do not replay a POST. A later request can renew the dashboard session.
             with hermes.lock:
                 hermes.opener = None
         code = code if code in CODES else {401: "signed_out", 429: "limit", 503: "unreachable"}.get(status, "provider_error")
         raise Fault(code, "Hermes inference rejected the request.", status if status in (400, 401, 403, 413, 415, 429, 503) else 502) from None
+
+
+def upstream(hermes, url, data):
+    payload = {k: v for k, v in data.items() if k != "abilities"}
+    payload["stream"] = True
+    return post(hermes, url, INFER_PATH, payload, "text/event-stream")
 
 
 def relay(handler, response, model, lines=None):
@@ -321,6 +334,43 @@ def handle(handler, hermes, url):
             emit(handler, e.payload())
         else:
             handler.json(e.status, e.payload())
+    finally:
+        if acquired:
+            SLOTS.release()
+
+
+def realtime(handler, hermes, url):
+    """Router-only POST /api/realtime/calls: {model, sdp, session} -> {sdp, call_id}. The wizard-os plugin opens the
+    call with the Hermes-held ChatGPT login; only the SDP answer and the call id come back (humanitylabs-org/wizard-thai#4)."""
+    acquired = False
+    try:
+        admit(handler.headers)
+        handler.connection.settimeout(10)
+        data = body(handler)
+        sdp = data.get("sdp")
+        if (set(data) != {"model", "sdp", "session"} or data["model"] not in {m["id"] for m in REALTIME_MODELS}
+                or not isinstance(sdp, str) or not sdp.startswith("v=0") or len(sdp) > SDP_MAX
+                or not isinstance(data["session"], dict)):
+            raise Fault(message="Invalid realtime call contract or unsupported model.", status=400)
+        if not SLOTS.acquire(blocking=False):
+            raise Fault("limit", "Inference capacity busy.", 429)
+        acquired = True
+        with post(hermes, url, REALTIME_PATH, data, "application/json") as response:
+            answer = json.loads(response.read(MAX_BODY + 1))
+        if (not isinstance(answer, dict) or not isinstance(answer.get("sdp"), str) or not answer["sdp"].startswith("v=0")
+                or not isinstance(answer.get("call_id"), str) or not answer["call_id"]):
+            raise Fault(message="Malformed plugin answer.")
+        handler.json(201, {"sdp": answer["sdp"], "call_id": answer["call_id"]})
+    except Fault as e:
+        handler.json(e.status, e.payload())
+    except (BrokenPipeError, ConnectionResetError):
+        pass
+    except OSError:
+        e = Fault("unreachable", "Hermes connection failed.", 503)
+        handler.json(e.status, e.payload())
+    except (ValueError, TypeError, AttributeError, UnicodeError):
+        e = Fault(message="Malformed plugin answer.")
+        handler.json(e.status, e.payload())
     finally:
         if acquired:
             SLOTS.release()
