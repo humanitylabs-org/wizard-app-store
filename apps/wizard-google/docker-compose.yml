@@ -1,6 +1,6 @@
 services:
   wizard-google:
-    image: ghcr.io/humanitylabs-org/wizard-google:sha-ceb295b65ab42ad086762a413ed99c8f9cc1c9f2@sha256:db89bbcc8e4ff075f33f6debba8918c5ff1ee9c886b73675aafb5b7ec140f6c6
+    image: ghcr.io/humanitylabs-org/wizard-google:sha-09b1c5e2711902d94c857e7cd8f9f4848e271e94@sha256:fc4193ab18cec0433613579811012d704c4bfd3d6828d4d6c05d84b1c30109fd
     user: 0:0
     read_only: true
     cap_drop:

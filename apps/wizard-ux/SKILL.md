@@ -15,8 +15,8 @@ Every screen, Settings page and feature switch of the Wizard interface (the phon
 
 ## Screens
 
-- **Home**: The start screen: Working, Ready, the Resources bars, your apps. Desktop: AI apps view: close the open chat (✕, Esc or ⌥`) to get the empty Home: message box, orb, pinned apps; Desks view: the house at the left of the top bar (⌥`). Phone: Home in the bottom bar (Home, Chats, orb, Messenger, Apps). Hold the Messenger tile to pin another app there; a sideways swipe on the Apps tile flips between your last two apps.
-- **Chats**: Agent chats: Working, Inbox, Snoozed, Archived. The title names the view (Inbox and its count, Tags, Sent; tap to switch); Search, Filter (sort in Filter). + New chat. Hold or right-click a chat: Pin, Rename, Mark unread, Snooze, Archive/Restore. Desktop: AI apps view: the chats sidebar on the left (search ⌥K, + New chat ⌥N); Desks view: the Inbox count in the top bar (⌥I). Phone: Chats in the bottom bar, or hold the orb and say 'chats'.
+- **Home**: The start screen: Working, Ready, Resources bars, your apps. Desktop: AI apps view: close the open chat (✕, Esc or ⌥`) for the empty Home: message box, orb, pinned apps; Desks view: the house at the left of the top bar (⌥`). Phone: Home in the bottom bar (Home, Chats, orb, Messenger, Apps). Hold the Messenger tile to pin another app there; a sideways swipe on the Apps tile flips between your last two apps.
+- **Chats**: Agent chats: Inbox and Sent tabs (Archived under Sent); Search, Filter (sorts too). + New chat. Hold or right-click a chat: Pin, Rename, Mark unread, Snooze, Archive/Restore. Desktop: AI apps view: the chats sidebar on the left (search ⌥K, + New chat ⌥N); Desks view: the Inbox count in the top bar (⌥I). Phone: Chats in the bottom bar, or hold the orb and say 'chats'.
 - **Work**: Chats opened at a section (a link to Working, Ready, Archive …).
 - **Chats › Errors**: Chats whose last reply failed, with Retry (and why, with Why a reply failed on).
 - **Chats › Working**: Chats where the agent is still working; order set in Settings › Chats & app screens › Working threads.
@@ -100,7 +100,7 @@ Chats & app screens: how Chats behaves and looks, which Chats app is the default
 - Default Chats: which Chats app shows your chats: Wizard Chats (built in) or another Chats app installed from the Store; you confirm before it switches.
   - Store: opens the Store to get another Chats app
 - Temporary chats › Offer Incognito: lets you start text-only chats that are never saved, on a private agent that supports them. Off by default. (only when a private agent supports Incognito).
-- Celebrate long tasks: a note when a long task ends. On by default.
+- Names the chat, opens it on tap.
 - Your app screens: apps whose screen you (or the agent) changed; Use original goes back to the app's own screen and keeps your version's files. (only when an app has your own screen).
 - Workspace sync › Same workspaces on every device: the same desks and apps on all your devices (layout and current desk stay per device), plus Recently closed desks with Reopen. (when the box supports it).
 
@@ -120,7 +120,7 @@ Voice & typing: speech-to-text, which microphone the phone uses, the text select
 - Microphone: which mic the phone records with: Phone mic only, Any connected mic, or a specific Bluetooth/USB/headset mic when it is connected. (Android app).
 
 ### Phones & devices
-Phones & devices: connect your phone to this Wizard (over Tailscale, with a QR code), see the devices that can reach it, and turn device access off. (owner only).
+Phones & devices (Devices with its switch): connect a phone over Tailscale (QR code), see devices that reach it, turn access off. (owner only).
 - Device access: connect a phone or other device (scan the Wizard app's QR). Your devices: those on your Tailscale account (remove them on Tailscale's site). Turn off device access leaves Tailscale (asks; chats stay).
   - Remove a device: opens Tailscale's device list in the browser
   - Turn off device access: asks to confirm, then every device loses access until you connect one again
@@ -177,10 +177,15 @@ Phone: things only the Android app can do: Wizard Everywhere (floating orb), sid
 
 Settings › Try new features lists unfinished features A to Z, each 'by <author>'. Only on the For testers channel; on For everyone they stay hidden, off. The same switches are in the WizardOS Tracker app (Try it). Choices follow the owner to every device.
 
+- **Alerts look like alerts**: Labels alerts.
 - **Chat actions that fit the moment**: Archive for now while work runs.
+- **Cool glowing tag icons in AI chats**: Tag symbols, cool tints.
+- **Devices page in Settings**: Phones, last seen, Unpair, Pair another.
+- **First-time tips**: Once-only tips.
 - **Ignored offers stop asking**: Ignored offers lapse.
 - **Install button on apps your agent builds**: Install on build replies.
 - **Notifications like a Mac**: macOS cards top right; iOS banners.
+- **Sent's running count**: Running chats.
 - **Wizard switcher always at top left**: Phone.
 - **Working chats in Inbox**: At its bottom.
 
@@ -198,16 +203,19 @@ Switches that are ordinary settings or views, not tester switches:
 - **Inbox: the 3 things that matter now**: Hourly ping, urgent only between. Where: Settings › Chats & app screens › Inbox: the 3 things that matter now.
 
 No longer switches (owners and old chats may still name them):
+- **Long-task done note**: on for all.
+- **Resources looks like the folder menu**: on for all.
+- **Messages tile opens the app's filters**: on for all.
 - **Muted-neon outline icons in AI chats**: on for all.
 - **App icons open in Wizard**: on for all.
 - **Bigger text and Text size**: on for all.
 - **Summary or full reply**: opt-in now.
 - **Calm offline card**: on for all.
-- **Now playing**: on for all: bars on a playing app's icon; tap pauses.
-- **One-tap Snooze**: on for all: Snooze parks a chat at the bottom of its list.
+- **Now playing**: on for all.
+- **One-tap Snooze**: on for all.
 - **One app frame**: on for all.
 - **App Store in Apps menu**: on for all.
-- **Search Try new features**: on for all: a search field at the top of that page.
+- **Search Try new features**: on for all.
 - **Alerts as equal cards**: on for all.
 - **Big phone bar icons**: on for all.
 - **Smaller phone bar icons**: on for all.
@@ -292,7 +300,7 @@ No longer switches (owners and old chats may still name them):
 - **Wizard for Mac in About & updates**: on for all: in Wizard for Mac, About & updates has a Wizard for Mac group.
 - **Reply to Telegram and Slack chats**: on for all: reply in Chats to a Telegram or Slack chat via that app.
 - **Models from your connectors**: removed: the model menu in Chats lists the models of every AI connection you connected.
-- **One UI icon count**: on for all: the Android Messenger icon, widget and Unread notification show the exact unread count (999+ max).
+- **One UI icon count**: on for all.
 - **Instant home-screen apps**: on for all: Android home-screen app icons open at once on their last screen, without Connecting.
 - **Instant phone notifications**: on for all: Android app notifications arrive within seconds, even locked.
 - **Phone recovery mode**: on for all: Android, after a frozen start.
@@ -307,7 +315,7 @@ No longer switches (owners and old chats may still name them):
 - **Make Wizard update automatically?** Settings › About & updates › Updates › Automatic (installs overnight, never during a chat). For apps: Settings › About & updates › Apps › Automatic (checks and updates apps every hour).
 - **Is my Mac app (Wizard for Mac) up to date?** Wizard for Mac only: Settings › About & updates › Wizard for Mac shows its version; Check for updates, Update and restart (a ready one), Download (a full release).
 - **Update now?** When an update is ready, the card at the top of Settings shows Install (or Install now); tap it. 'Interface updated · Reload' just reloads the screen.
-- **Use Wizard on my phone?** Settings › Phones & devices: scan the QR code with the Wizard phone app (needs Tailscale; the page walks you through it).
+- **Use Wizard on my phone?** Settings › Phones & devices: scan its QR code with the Wizard phone app (needs Tailscale).
 - **Change the look?** Settings › Appearance › Skins; + New skin to make your own.
 - **Switch the desktop layout?** Settings › Appearance › Shell view: AI apps (standard) or Desks.
 - **Get alerts in Chats or as badges?** Settings › Notifications, per app; Notifications in Chats (Settings › Chats & app screens) must be on for Chats.

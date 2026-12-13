@@ -5,7 +5,7 @@ renamed_from: [money]
 name: Finances
 type: view
 category: app
-version: 0.16.18
+version: 0.16.19
 summary: Review transactions, set categories and rules, and see spending and net worth over your bank connection.
 personal_data: reads your bank accounts and spending   # holds the owner's personal data (wizard-os spec/WIZARD_MD.md "Personal data"); a label only
 tags: [finance]
@@ -49,6 +49,8 @@ A simple money app over your bank connection. Review new transactions with one t
 Add manual accounts for things no bank sees, like a cold-storage Bitcoin wallet (enter the BTC amount; it's valued at the live price). Bring over past history from another money app once, and every row says where it came from.
 
 Finances reads from a bank-connection app on your box: SimpleFIN by default, or Monarch or Teller if you have those. It never changes the bank's data. Your reviews, categories, names, notes and rules live in Finances' own database, so a fresh sync never overwrites them, and switching connections keeps each connection's edits.
+
+Crypto wallets: with the "Crypto wallets" switch on, a manual account can be a public 0x wallet address instead of a number. Finances reads its coins and tokens on Ethereum, Base, Arbitrum, Optimism, Polygon, Linea, Gnosis, BNB, Avalanche, Scroll, zkSync and Unichain over public networks (no keys, no sign-in), values them in dollars on every sync and counts them in net worth.
 
 No bank connection yet? With the "Use Finances without a bank" switch on, import a CSV, OFX or QFX file downloaded from any bank's website (columns are remembered per bank, and importing again skips what's already there), or add spending by hand. Those transactions get the same review, categories, rules and monthly spending.
 

@@ -2,7 +2,7 @@
 wizard: 0.2
 id: wizard-music
 name: Music
-version: 0.2.0-test.40
+version: 0.2.0-test.43
 type: service
 category: app
 voice_names: [music, songs, music player, wizard music]
@@ -37,7 +37,7 @@ voice_routes:
     open: "?view=identify&listen=1"
     rest_param: q
 needs: []
-uses: [music-source]
+uses: [music-source, web-search]
 # More like this stations (wizard-music#90, on for everyone): the one AI need, reached through the
 # Connection Router (wizard-os spec/CONNECTION_ROUTER.md). Optional: without it a station is plain radio.
 requires:
