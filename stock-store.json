@@ -6,13 +6,13 @@
     "commit": "e66a6afc5cda82770ba41ec44e1b695d2fc1bb84"
   },
   "release": {
-    "version": "0.3.786",
+    "version": "0.3.789",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "3d260f3ede1a09898f4d370e6fcbc00192013265",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:8ec6ef1ef98bf435dbc8a59002aaad5d2eeecb14f28b3b3cc0564550c0433e23"
+        "commit": "04a0a6c2aa7d4b565609b2bd4142e06a44bd5c9a",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:3c8d2986040056535ad8eaacb69d19de10d2154f73a4b7c762475d36916a4882"
       },
       {
         "id": "wizard-agent-service",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "98dc05978d386431074c27dad9c77684cad996d4",
-      "version": "0.2.0-unified.16.238",
-      "tipi_version": 585
+      "commit": "053906ce18e32a67d420d3926ce41e0f172a6f62",
+      "version": "0.2.0-unified.16.242",
+      "tipi_version": 593
     },
     {
       "id": "wizard-microsoft",
@@ -358,9 +358,9 @@
     {
       "id": "wizard-podcasts",
       "repo": "humanitylabs-org/wizard-podcasts",
-      "commit": "3ca38d496c8d87b8d512a68834c3d8de909e4692",
-      "version": "0.5.17",
-      "tipi_version": 44
+      "commit": "2c485df47cef8d4cdff97761f7f939e057af1382",
+      "version": "0.5.18",
+      "tipi_version": 45
     },
     {
       "id": "wizard-polar",
@@ -498,9 +498,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "3d260f3ede1a09898f4d370e6fcbc00192013265",
+      "commit": "04a0a6c2aa7d4b565609b2bd4142e06a44bd5c9a",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 35
+      "tipi_version": 36
     },
     {
       "id": "wizardos-tracker",
