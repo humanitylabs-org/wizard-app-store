@@ -144,6 +144,10 @@ def models(hermes):
                     or not isinstance(m.get("abilities"), list) or any(a not in ("text", "streaming") for a in m["abilities"])):
                 raise ValueError()
             seen.add(m["id"])
+        # Realtime voice models carry only `realtime_voice`, which the Connection Router (wizard-connection-router
+        # #22, 0.1.12+) routes exclusively to needs that declare it: a text need is never offered, approved or
+        # auto-routed to one, so /api/infer refusing them below never surfaces as a broken text route. The legacy store
+        # router image (images/wizard-connection-router) is not paired with this engine: no store app pins it.
         return rows + [dict(m, abilities=list(m["abilities"])) for m in REALTIME_MODELS if m["id"] not in seen]
     except (ValueError, TypeError):
         raise Fault(message="Invalid plugin model catalogue.") from None
