@@ -178,7 +178,7 @@ CORE_0_21_TESTS = (
 
 def plugin_tests(tmp: Path):
     text = (ROOT / "images/hermes-agent/fetch-directsdk-plugin.py").read_text()
-    pin = {k: text.split(f'{k} = "', 1)[1].split('"', 1)[0] for k in ("REPO", "COMMIT", "SUBDIR")}
+    pin = {k: text.split(f'{k} = "', 1)[1].split('"', 1)[0] for k in ("REPO", "COMMIT")}
     commit = pin["COMMIT"]
     tgz = tmp / "plugin.tgz"
     url = f"https://codeload.github.com/{pin['REPO']}/tar.gz/{commit}"
@@ -186,7 +186,7 @@ def plugin_tests(tmp: Path):
     os.chmod(tmp, 0o755)
     # Hermes v0.23+ ships no uv or pip to the runtime user (its venv is sealed): put pytest in a throwaway
     # folder with a scratch venv of the image's own Python, then run the tests on the sealed Hermes venv.
-    script = ("set -e; mkdir -p /tmp/p /tmp/home /tmp/hh && tar xzf /w/plugin.tgz -C /tmp/p --strip-components=2 --wildcards '*/" + pin["SUBDIR"] + "/*' && cd /tmp/p && "
+    script = ("set -e; mkdir -p /tmp/p /tmp/home /tmp/hh && tar xzf /w/plugin.tgz -C /tmp/p --strip-components=1 && cd /tmp/p && "
               "export HOME=/tmp/home && if [ -x /usr/local/bin/python3 ]; then /usr/local/bin/python3 -m venv /tmp/pipvenv && "
               "/tmp/pipvenv/bin/python -m pip install -q --disable-pip-version-check --target /tmp/pt pytest==8.4.2; "
               # Hermes v2026.9.24 (the boxes' locked engine) has no /usr/local Python but ships uv.

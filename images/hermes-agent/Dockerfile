@@ -48,5 +48,5 @@ ENV CLAUDE_CODE_VERSION=2.1.296 \
     CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND=/usr/local/bin/claude \
     CLAUDE_SUBSCRIPTION_DIRECTSDK_CONFIG_DIR=/claude
 LABEL org.opencontainers.image.source="https://github.com/humanitylabs-org/wizard-app-store" \
-      org.opencontainers.image.description="Official Hermes Agent (${BASE_IMAGE}) plus pinned Claude Code, the official Claude Subscription DirectSDK plugin 0.4.1, with holographic memory built in" \
+      org.opencontainers.image.description="Official Hermes Agent (${BASE_IMAGE}) plus pinned Claude Code, the official Claude Subscription DirectSDK plugin 0.3.0, with holographic memory built in" \
       org.opencontainers.image.base.name="docker.io/${BASE_IMAGE}"
