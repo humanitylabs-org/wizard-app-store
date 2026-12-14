@@ -923,8 +923,8 @@ class Handler(*((app_login.GatewayMixin,) if app_login is not None else ()), own
         return self.send(404, {'error': 'not found'})
 
     def do_POST(self):
-        if urlsplit(self.path).path == '/api/infer':
-            # Preserve main's router grants, isolated providers and SSE contract.
+        if urlsplit(self.path).path in ('/api/infer', '/api/realtime/calls'):
+            # Preserve main's router grants, isolated providers and SSE contract (realtime: ChatGPT only, wizard-thai#4).
             return owner.Handler.do_POST(self)
         path = urlsplit(self.path).path
         if path.startswith(LEGACY_PREFIX + '/'):

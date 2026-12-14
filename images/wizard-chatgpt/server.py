@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inference
 from pool_client import reachable
 
-VERSION = "0.2.29"
+VERSION = "0.2.30"
 CONTRACT = "wizard.ai-connection/2"
 APP = Path(__file__).resolve().parent
 BIND = os.environ.get("WIZARD_CHATGPT_BIND", "0.0.0.0")
@@ -366,6 +366,7 @@ def card(host: str) -> dict:
             "usage": "from the agent's dashboard (Wizard OS plugin route) when present",
             "ai_calls": True,
             "inference_api": "router-only /api/infer (Hermes wizard-os >=0.4.0)",
+            "realtime_api": "router-only /api/realtime/calls (Hermes wizard-os with /realtime/chatgpt/calls)",
             "secrets_exposed": False,
         },
     }
@@ -453,6 +454,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/infer":
             return inference.handle(self, Hermes, HERMES_URL)
+        if path == "/api/realtime/calls":
+            return inference.realtime(self, Hermes, HERMES_URL)
         if not self.authorized(path):
             return
         origin = self.headers.get("Origin")

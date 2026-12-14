@@ -33,6 +33,17 @@ class Plugin(legacy.Stub):
     def route(self, method):
         if self.path == inference.MODELS_PATH and self.mode == 'no-models':
             return self.reply(404, {})
+        if self.path == inference.REALTIME_PATH and method == 'POST':
+            if not self.authed():
+                return self.reply(401, {})
+            body = self.body()
+            self.bodies.append(body)
+            self.headers_seen.append(dict(self.headers))
+            if self.mode == 'absent':
+                return self.reply(404, {'secret': 'not-returned'})
+            if self.mode == 'malformed':
+                return self.reply(200, {'sdp': 'nope', 'call_id': 'rtc_1'})
+            return self.reply(200, {'sdp': 'v=0 answer', 'call_id': 'rtc_1', 'secret': 'not-returned'})
         if self.path != inference.INFER_PATH:
             return super().route(method)
         if not self.authed():
@@ -186,6 +197,43 @@ class InferenceTests(unittest.TestCase):
                 urlopen(request)
             self.assertEqual(err.exception.code, 401)
             err.exception.close()
+
+    def realtime(self, data=None, headers=None):
+        if data is None:
+            data = {'model': 'gpt-realtime', 'sdp': 'v=0 offer', 'session': {'type': 'realtime', 'instructions': 'x'}}
+        req = Request(self.base + '/api/realtime/calls', data=json.dumps(data).encode(),
+                      headers={'Content-Type': 'application/json', **(headers or {})})
+        try:
+            res = urlopen(req, timeout=10)
+        except HTTPError as e:
+            res = e
+        with res:
+            return res.status, json.loads(res.read())
+
+    def test_realtime_call(self):
+        """wizard-thai#4: the router opens a voice call; only the SDP answer and call id come back."""
+        status, answer = self.realtime(headers={'X-Wizard-Grant': 'caller-secret', 'Authorization': 'not-forwarded'})
+        self.assertEqual((status, answer), (201, {'sdp': 'v=0 answer', 'call_id': 'rtc_1'}))
+        self.assertEqual(Plugin.bodies, [{'model': 'gpt-realtime', 'sdp': 'v=0 offer', 'session': {'type': 'realtime', 'instructions': 'x'}}])
+        headers = {k.lower(): v for k, v in Plugin.headers_seen[0].items()}
+        self.assertFalse({'authorization', 'x-wizard-grant', 'origin'} & headers.keys())
+
+    def test_realtime_contract(self):
+        good = {'model': 'gpt-realtime', 'sdp': 'v=0 offer', 'session': {}}
+        for update in ({'model': 'gpt-6.1-sol'}, {'sdp': 'offer'}, {'sdp': 'v=0' + 'x' * 60000}, {'session': 'x'}, {'extra': 1}):
+            self.assertEqual(self.realtime({**good, **update})[0], 400)
+        self.assertEqual(Plugin.bodies, [])
+        # A voice model is listed for the router but never accepted for text inference.
+        rows = inference.models(server.Hermes)
+        self.assertIn({'id': 'gpt-realtime', 'label': 'GPT Realtime (voice)', 'tier': 'standard', 'abilities': ['realtime_voice']}, rows)
+        self.assertEqual(self.call({'model': 'gpt-realtime', 'messages': [{'role': 'user', 'content': 'hi'}]})[0], 400)
+        Plugin.mode = 'absent'
+        status, answer = self.realtime()
+        self.assertEqual((status, answer['message']), (502, inference.REQUIRED))
+        Plugin.mode = 'malformed'
+        self.assertEqual(self.realtime()[0], 502)
+        with patch.object(inference, 'SLOTS', threading.BoundedSemaphore(0)):
+            self.assertEqual(self.realtime()[0], 429)
 
     def test_dashboard_redirect_refused(self):
         self.assertIsNone(inference.NoRedirect().redirect_request(None, None, 302, '', {}, 'http://elsewhere'))
