@@ -169,7 +169,9 @@ def replay_fixture(tmp: Path):
     if ":v2026.9.24@" in official_image():
         return ""
     workflow = (ROOT / ".github/workflows/ai-accounts.yml").read_text()
-    locked = re.search(r"^  BOX_HERMES_BASE: (\S+)", workflow, re.M)[1]
+    match = re.search(r"^  BOX_HERMES_BASE: (\S+)", workflow, re.M)
+    assert match, "Missing locked Hermes base"
+    locked = match[1]
     script = """
 import json
 from agent.context_compressor import ContextCompressor
@@ -212,10 +214,37 @@ def plugin_tests(tmp: Path):
     tgz = tmp / "plugin.tgz"
     url = f"https://codeload.github.com/{pin['REPO']}/tar.gz/{commit}"
     tgz.write_bytes(urllib.request.urlopen(url, timeout=120).read())
+    if ":v2026.9.24@" not in official_image():
+        # 0.23 imports user providers from a per-home, fingerprinted snapshot rather
+        # than in place. Require that exact path AND byte parity with the installation.
+        import tarfile
+        with tarfile.open(tgz) as archive:
+            discovery = archive.extractfile(f"{pin['REPO'].split('/')[-1]}-{commit}/tests/test_directsdk_discovery.py")
+            assert discovery
+            source = discovery.read().decode()
+        expected = '(Path(os.environ["HERMES_HOME"]) / "plugins" / PLUGIN_NAME).resolve()'
+        assert source.count(expected) == 1
+        source = source.replace(expected, "installed_snapshot()") + """
+
+def installed_snapshot():
+    import providers
+    from providers import plugin_reload
+    home = Path(os.environ["HERMES_HOME"])
+    installed = home / 'plugins' / PLUGIN_NAME
+    base = providers._user_module_name(installed, providers._bound_home_layer()[2])
+    name = base + '_' + plugin_reload.tree_fingerprint(installed)
+    snapshot = plugin_reload._snapshot_root / name / PLUGIN_NAME
+    for file in installed.glob('*.py'):
+        assert (snapshot / file.name).read_bytes() == file.read_bytes()
+    assert (snapshot / 'plugin.yaml').read_bytes() == (installed / 'plugin.yaml').read_bytes()
+    return snapshot.resolve()
+"""
+        (tmp / "test_directsdk_discovery.py").write_text(source)
     os.chmod(tmp, 0o755)
     # Hermes v0.23+ ships no uv or pip to the runtime user (its venv is sealed): put pytest in a throwaway
     # folder with a scratch venv of the image's own Python, then run the tests on the sealed Hermes venv.
     script = ("set -e; mkdir -p /tmp/p /tmp/home /tmp/hh && tar xzf /w/plugin.tgz -C /tmp/p --strip-components=1 && cd /tmp/p && "
+              "if [ -f /w/test_directsdk_discovery.py ]; then cp /w/test_directsdk_discovery.py tests/; fi && "
               "export HOME=/tmp/home && if [ -x /usr/local/bin/python3 ]; then /usr/local/bin/python3 -m venv /tmp/pipvenv && "
               "/tmp/pipvenv/bin/python -m pip install -q --disable-pip-version-check --target /tmp/pt pytest==8.4.2; "
               # Hermes v2026.9.24 (the boxes' locked engine) has no /usr/local Python but ships uv.
