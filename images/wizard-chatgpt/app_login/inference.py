@@ -185,7 +185,7 @@ def stream_lines(response):
 
 def handle_owned(handler, connection):
     """Connection Router /2 ingress, translated directly to the app-owned Codex stream."""
-    from codex import Fault as CodexFault
+    from .codex import Fault as CodexFault  # package-relative: the image runs it as app_login.inference
     started = acquired = False
     try:
         admit(handler.headers)

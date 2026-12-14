@@ -356,6 +356,8 @@ def connection(result):
         answer['models'] = (app_login_state() or {}).get('models') or []
         if answer['models']:
             answer.pop('models_error', None)
+            # Its realtime voice models too: /api/realtime/calls opens them with that sign-in (wizard-thai#4).
+            answer['models'] += [dict(m, abilities=list(m['abilities'])) for m in getattr(owner.inference, 'REALTIME_MODELS', ())]
     return answer
 
 
