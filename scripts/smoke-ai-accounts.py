@@ -194,9 +194,10 @@ def plugin_tests(tmp: Path):
               + TEST_ENV + "PYTHONPATH=/tmp/pt HERMES_AGENT_REPO=/opt/hermes "
               "/opt/hermes/.venv/bin/python -m pytest -q -p no:cacheprovider "
               + " ".join(f"--deselect {t}" for t in (CORE_0_21_TESTS if ":v2026.9.24@" in official_image() else ()))
-              + " 2>&1 | tail -1")
+              + " --tb=short 2>&1")  # Preserve pytest's exit status and failed test names.
     out = run("docker", "run", "--rm", "--user", "1000:1000", "-v", f"{tmp}:/w:ro", "--entrypoint", "sh", HERMES, "-c",
               script, timeout=600)
+    out = out.splitlines()[-1]
     assert " passed" in out and "failed" not in out and "error" not in out, out
     report["plugin_unit_tests"] = {"commit": commit, "result": out}
 
