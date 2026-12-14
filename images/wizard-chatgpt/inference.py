@@ -5,6 +5,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import threading
 import time
 
@@ -109,6 +110,7 @@ def emit(handler, event):
 
 
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request
 
 MODELS_PATH = "/api/plugins/wizard-os/models/chatgpt"
@@ -343,9 +345,38 @@ def handle(handler, hermes, url):
             SLOTS.release()
 
 
-def realtime(handler, hermes, url):
+HELD_REALTIME_PATH = "/codex/realtime/calls"
+CALL_ID = re.compile(r"[A-Za-z0-9_-]{1,200}")
+
+
+def held_call(connection, data):
+    """Open the call at ChatGPT with the app-held sign-in (server.held_signin), in the shape Codex uses for a ChatGPT
+    sign-in (openai/codex codex-api realtime_call.rs: JSON {sdp, session} to backend-api/codex/realtime/calls, the call
+    id is the last segment of Location). Only the SDP answer and the call id come back; never the token or an
+    upstream error body."""
+    session = {**data["session"], "type": "realtime", "model": data["model"]}
+    try:
+        response = connection.open("POST", HELD_REALTIME_PATH, {"sdp": data["sdp"], "session": session},
+                                   {"Accept": "application/sdp"}, timeout=30)
+    except Exception as e:  # codex.Fault: a typed, secret-free refusal
+        code, status = getattr(e, "code", None), getattr(e, "status", None)
+        raise Fault(code if code in CODES else "provider_error", "ChatGPT did not open the call.",
+                    status if status in (400, 401, 403, 429, 503) else 502) from None
+    with response:
+        kind = response.headers.get_content_type()
+        location = urlsplit(response.headers.get("Location", "")).path.rstrip("/")
+        answer = response.read(SDP_MAX + 1).decode("utf-8")
+    call_id = location.rsplit("/", 1)[-1]
+    if (kind != "application/sdp" or not answer.startswith("v=0") or len(answer) > SDP_MAX
+            or "/realtime/calls/" not in location + "/" or not CALL_ID.fullmatch(call_id)):
+        raise Fault(message="Malformed ChatGPT answer.")
+    return {"sdp": answer, "call_id": call_id}
+
+
+def realtime(handler, hermes, url, held=None):
     """Router-only POST /api/realtime/calls: {model, sdp, session} -> {sdp, call_id}. The wizard-os plugin opens the
-    call with the Hermes-held ChatGPT login; only the SDP answer and the call id come back (humanitylabs-org/wizard-thai#4)."""
+    call with the Hermes-held ChatGPT login, or, when the agent's dashboard can't be reached, the app-held sign-in
+    does (`held`, held_call); only the SDP answer and the call id come back (humanitylabs-org/wizard-thai#4)."""
     acquired = False
     try:
         admit(handler.headers)
@@ -359,6 +390,8 @@ def realtime(handler, hermes, url):
         if not SLOTS.acquire(blocking=False):
             raise Fault("limit", "Inference capacity busy.", 429)
         acquired = True
+        if held is not None:
+            return handler.json(201, held_call(held, data))
         with post(hermes, url, REALTIME_PATH, data, "application/json") as response:
             answer = json.loads(response.read(MAX_BODY + 1))
         if (not isinstance(answer, dict) or not isinstance(answer.get("sdp"), str) or not answer["sdp"].startswith("v=0")

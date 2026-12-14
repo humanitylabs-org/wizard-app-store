@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 import urllib.error
 import urllib.request
 
@@ -72,8 +73,13 @@ class FakeChatGPT(BaseHTTPRequestHandler):
             return self.reply(200, {'access_token': jwt({'exp': time.time() + 3600, 'https://api.openai.com/auth': {'chatgpt_account_id': 'acct-1'}}),
                                     'refresh_token': 'FAKE-ROTATED-%d' % self.state['refreshes']})
         if self.path == '/backend-api/codex/responses':
-            sse = b'event: response.output_text.delta\ndata: {"delta":"hi"}\n\nevent: response.completed\ndata: {}\n\n'
+            done = json.dumps({'type': 'response.completed', 'response': {'model': json.loads(body).get('model'), 'usage': {}}})
+            sse = b'data: {"type":"response.output_text.delta","delta":"hi"}\n\ndata: ' + done.encode() + b'\n\n'
             return self.reply(200, sse, 'text/event-stream', {'x-codex-primary-used-percent': '12'})
+        if self.path == '/backend-api/codex/realtime/calls':
+            self.state['realtime'] = {'accept': self.headers.get('Accept'), 'account': self.headers.get('ChatGPT-Account-ID'),
+                                      'auth': self.headers.get('Authorization'), 'body': json.loads(body)}
+            return self.reply(201, b'v=0 answer', 'application/sdp', {'Location': '/v1/realtime/calls/rtc_test1'})
         if self.path == '/backend-api/codex/images/generations':
             return self.reply(200, {'data': [{'b64_json': 'iVBORw0KGgo='}]}, headers={'x-codex-imagegen-request-id': 'img-1'})
         self.reply(404, {'error': 'nope'})
@@ -161,6 +167,35 @@ class AppLoginPoolTests(unittest.TestCase):
         # No new sign-in: the saved chain was used as is (nothing refreshed, nothing rewritten).
         self.assertEqual(FakeChatGPT.state['refreshes'], 0)
         self.assertEqual(json.loads((self.data / 'connection.json').read_text())['refresh_token'], 'FAKE-REFRESH-0')
+
+    def test_router_calls_use_the_app_held_sign_in_when_the_agent_dashboard_is_missing(self):
+        # wizard-thai#4: Hermes runs on the host (alongside box), so there is no hermes-agent:9119. The models this
+        # connection lists (realtime voice included) are the ones its router calls can open, with this sign-in.
+        out = json.loads(self.call('/api/connection')[1])
+        self.assertIn({'id': 'gpt-realtime', 'label': 'GPT Realtime (voice)', 'tier': 'standard', 'abilities': ['realtime_voice']}, out['models'])
+        self.assertIn(GATED, [m['id'] for m in out['models']])
+        code, raw, _ = self.call('/api/realtime/calls', {'model': 'gpt-realtime', 'sdp': 'v=0 offer', 'session': {'instructions': 'x'}},
+                                 {'X-Wizard-Grant': 'router-grant'})
+        self.assertEqual((code, json.loads(raw)), (201, {'sdp': 'v=0 answer', 'call_id': 'rtc_test1'}))
+        seen = FakeChatGPT.state['realtime']
+        self.assertEqual(seen['body'], {'sdp': 'v=0 offer', 'session': {'instructions': 'x', 'type': 'realtime', 'model': 'gpt-realtime'}})
+        self.assertEqual((seen['auth'], seen['account'], seen['accept']), ('Bearer ' + self.access, 'acct-1', 'application/sdp'))
+        self.assertNotIn(self.access, raw.decode())
+        code, raw, _ = self.call('/api/infer', {'model': 'gpt-5.5', 'messages': [{'role': 'user', 'content': 'hi'}]})
+        self.assertEqual(code, 200, raw)
+        self.assertIn(b'"type": "delta", "text": "hi"', raw)
+        self.assertIn(b'"type": "done"', raw)
+        # Browsers and unknown contracts are refused before anything reaches ChatGPT.
+        self.assertEqual(self.call('/api/realtime/calls', {'model': 'gpt-realtime', 'sdp': 'v=0 offer', 'session': {}},
+                                   {'Origin': 'http://evil.example'})[0], 403)
+        self.assertEqual(self.call('/api/realtime/calls', {'model': 'gpt-5.5', 'sdp': 'v=0 offer', 'session': {}})[0], 400)
+
+    def test_a_reachable_agent_dashboard_keeps_the_router_calls(self):
+        with mock.patch.object(pool.owner.Hermes, 'configured', return_value=True), mock.patch.object(pool.owner, 'reachable', return_value=True):
+            self.assertIsNone(pool.owner.held_signin())
+        self.assertIsNotNone(pool.owner.held_signin())
+        (self.data / 'connection.json').write_text(json.dumps({'status': 'expired'}))
+        self.assertIsNone(pool.owner.held_signin())
 
     def test_agent_rows_follow_and_the_gateway_bearer_row_folds_in(self):
         self.agent_rows = [

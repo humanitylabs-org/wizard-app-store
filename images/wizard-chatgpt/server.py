@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inference
 from pool_client import reachable
 
-VERSION = "0.2.30"
+VERSION = "0.2.31"
 CONTRACT = "wizard.ai-connection/2"
 APP = Path(__file__).resolve().parent
 BIND = os.environ.get("WIZARD_CHATGPT_BIND", "0.0.0.0")
@@ -132,6 +132,23 @@ class Hermes:
             except (OSError, ValueError):
                 raise HermesError(NO_AGENT, "unreachable") from None
         raise HermesError("Hermes Agent did not accept this app's dashboard login.")
+
+
+def held_signin():
+    """The ChatGPT 0.3.0 app-held sign-in, when it serves the router's calls itself: only while the agent's dashboard
+    can't be reached (Hermes runs on the host of an alongside box, so there is no hermes-agent:9119) and that sign-in is
+    connected. /api/connection already lists its models then; without this the router's calls went to the missing
+    dashboard (humanitylabs-org/wizard-thai#4). Never used while the agent can answer."""
+    if Hermes.configured() and reachable(HERMES_URL):
+        return None
+    try:
+        from app_login import server as held
+        if not held.enabled():
+            return None
+        connection = held.owner()
+        return connection if connection.stored().get("status") == "connected" else None
+    except Exception:  # no 0.3.0 sign-in here, or it is unreadable: the router gets the usual typed error
+        return None
 
 
 def _label(status: dict) -> str | None:
@@ -366,7 +383,7 @@ def card(host: str) -> dict:
             "usage": "from the agent's dashboard (Wizard OS plugin route) when present",
             "ai_calls": True,
             "inference_api": "router-only /api/infer (Hermes wizard-os >=0.4.0)",
-            "realtime_api": "router-only /api/realtime/calls (Hermes wizard-os with /realtime/chatgpt/calls)",
+            "realtime_api": "router-only /api/realtime/calls (Hermes wizard-os with /realtime/chatgpt/calls, or the app-held sign-in when the agent dashboard is missing)",
             "secrets_exposed": False,
         },
     }
@@ -453,9 +470,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = urlsplit(self.path).path
         if path == "/api/infer":
+            held = held_signin()
+            if held is not None:
+                from app_login import inference as held_inference
+                return held_inference.handle_owned(self, held)
             return inference.handle(self, Hermes, HERMES_URL)
         if path == "/api/realtime/calls":
-            return inference.realtime(self, Hermes, HERMES_URL)
+            return inference.realtime(self, Hermes, HERMES_URL, held_signin())
         if not self.authorized(path):
             return
         origin = self.headers.get("Origin")
