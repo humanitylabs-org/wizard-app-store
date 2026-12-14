@@ -2,7 +2,7 @@
 
 The self-improving AI agent by [Nous Research](https://github.com/NousResearch/hermes-agent), packaged for Runtipi with its native dashboard.
 
-**Wizard build (v0.23.3-wizard3).** The official `nousresearch/hermes-agent:v0.23.3` image, pinned by digest, with these add-ons and nothing else changed:
+**Wizard build (v0.23.3-wizard4).** The official `nousresearch/hermes-agent:v0.23.3` image, pinned by digest, with these add-ons and nothing else changed:
 
 - **Claude Code 2.1.296**, Anthropic's official CLI (integrity-checked, auto-update off).
 - **Claude Subscription DirectSDK (Experimental)**, NousResearch's official provider plugin (MIT, version 0.3.0 from NousResearch/hermes-plugin-claude-subscription-directsdk, pinned commit `ef73726`), built into Hermes' provider folder.
