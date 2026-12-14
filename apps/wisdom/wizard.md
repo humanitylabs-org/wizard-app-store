@@ -10,7 +10,7 @@ home_screen:
   offline: true                        # a pinned Wisdom opens offline; route and reading place live in the wisdom- WizOffline replica
   position_keys: ["wisdom:*:pos:*"]    # per-chapter reading place (wisdom.js posKey), kept per pin
   route_state: wisdom                  # history.state.wisdom: Wisdom restores its own route at boot
-version: 0.4.0-private.46
+version: 0.4.0-private.47
 summary: Deep reader for imported collections, with highlights, glosses, documented API and MCP.
 license: MIT
 source: .
@@ -32,12 +32,14 @@ skill: skill/SKILL.md
 requires:
   models:
     ask-ai:
+      owner_asks: true  # runs only for a request the owner made himself (DECISIONS #118)
       label: Ask AI about a passage or chapter
       tier: standard
       tested_on: claude-sonnet-5
       swap: ask
       abilities: [text, streaming, web_search]
     chapter-authoring:
+      owner_asks: true  # runs only for a request the owner made himself (DECISIONS #118)
       label: Write a chapter
       tier: frontier
       tested_on: claude-opus-5-5
@@ -59,6 +61,12 @@ health: /healthz
 switches:
   contract: wizard.app-switches/1
   path: /api/switches
+# Direct calls to a model provider (wizard-os spec/WIZARD_MD.md rule 18, DECISIONS #118): tools/author_chapter.py
+# runs only for a chapter request the owner types (owner-side authoring helper), never in the background.
+cloud_hosts:
+  api.anthropic.com:
+    sends: the chapter request and the source passages you ask it to author from
+    owner_asks: true
 ---
 
 # Wisdom

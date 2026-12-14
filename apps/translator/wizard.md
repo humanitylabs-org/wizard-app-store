@@ -4,7 +4,7 @@ id: translator
 name: Translator
 type: service
 category: app
-version: 0.2.0
+version: 0.2.1
 summary: Translate Thai, English and more with a private AI model, or offline on your phone.
 license: MIT
 icon: icon.png
@@ -40,6 +40,12 @@ health: /healthz
 switches:
   contract: wizard.app-switches/1
   path: /api/switches
+# Direct calls to a model provider (wizard-os spec/WIZARD_MD.md rule 18, DECISIONS #118): only the bakeoff/ developer
+# scripts call Tinfoil, run by hand with test prompts; they are not in the app image, and the app itself calls no cloud.
+cloud_hosts:
+  inference.tinfoil.sh:
+    sends: test prompts from the bakeoff/ developer scripts, only when a developer runs them by hand
+    owner_asks: true
 ---
 
 # Translator

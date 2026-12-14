@@ -4,7 +4,7 @@ id: wizard-tinfoil
 name: Tinfoil
 type: external
 category: system
-version: 0.3.23
+version: 0.3.24
 summary: Private AI. Connect your Tinfoil API key and your agent gets a private, enclave-verified model.
 tags: [security]
 license: MIT
@@ -43,6 +43,13 @@ icon: icon.png
 switches:
   contract: wizard.app-switches/1
   path: /api/switches
+# Direct calls to a model provider (wizard-os spec/WIZARD_MD.md rule 18, DECISIONS #118): this app IS the Tinfoil
+# connection. The relay forwards only what a private agent or a granted box service (Look up) sends it, never on
+# its own.
+cloud_hosts:
+  inference.tinfoil.sh:
+    sends: what a private agent or a feature you turned on sends to Tinfoil's attested enclave
+    owner_route: true
 ---
 
 # Tinfoil

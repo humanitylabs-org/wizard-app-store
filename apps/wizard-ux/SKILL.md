@@ -178,16 +178,21 @@ Phone: things only the Android app can do: Wizard Everywhere (floating orb), sid
 Settings › Try new features lists unfinished features A to Z, each 'by <author>'. Only on the For testers channel; on For everyone they stay hidden, off. The same switches are in the WizardOS Tracker app (Try it). Choices follow the owner to every device.
 
 - **Alerts look like alerts**: Labels alerts.
+- **Approved phone navigation**: Approved bar.
 - **Chat actions that fit the moment**: Archive for now while work runs.
 - **Cool glowing tag icons in AI chats**: Tag symbols, cool tints.
-- **Devices page in Settings**: Phones, last seen, Unpair, Pair another.
+- **Devices page in Settings**: Paired phones.
 - **First-time tips**: Once-only tips.
 - **Ignored offers stop asking**: Ignored offers lapse.
+- **Inbox counts unread chats**: Unread only.
 - **Install button on apps your agent builds**: Install on build replies.
 - **Notifications like a Mac**: macOS cards top right; iOS banners.
 - **Sent's running count**: Running chats.
+- **Settings gear in the Apps column**: Gear.
+- **Voice calls in apps**: Live voice calls in apps.
 - **Wizard switcher always at top left**: Phone.
 - **Working chats in Inbox**: At its bottom.
+- **Working clock in chats**: Counting clock.
 
 Switches that are ordinary settings or views, not tester switches:
 - **Notifications in Chats**: Alerts and app feeds as yellow threads. Where: Settings › Chats & app screens › Notifications › Notifications in Chats (on for everyone).
@@ -198,7 +203,7 @@ Switches that are ordinary settings or views, not tester switches:
 - **Private first setup**: New installs start private with Tinfoil. Where: Settings › AI › Setup.
 - **Bottom app bar on desktop**: Any width. Where: Settings › Appearance › Bottom app bar on desktop.
 - **Chats left, Apps right**: Wide. Where: Settings › Appearance › Desktop.
-- **Share feature counts**: Shares tried switches, thumbs, an id. Where: Settings › Privacy › Feature counts.
+- **Share feature counts**: Shares tried switches. Where: Settings › Privacy › Feature counts.
 - **Smart inbox: only what needs you**: Inbox: only what blocks you. Where: Settings › Chats & app screens › Smart inbox: only what needs you.
 - **Inbox: the 3 things that matter now**: Hourly ping, urgent only between. Where: Settings › Chats & app screens › Inbox: the 3 things that matter now.
 
@@ -283,30 +288,30 @@ No longer switches (owners and old chats may still name them):
 - **Reply buttons**: on for all: a tap answers.
 - **Five-choice first chat**: on for all: a first chat opens with five choices to tap.
 - **Backup health in Resources**: on for all: Home › Resources › Health.
-- **Ask before sharing feature counts**: on for all: Share feature counts stays off until you tap Share on a prompt naming what is sent.
-- **Add an app: search the App Store too**: on for all: typing in Add an app on the AI apps desktop also lists App Store apps you lack.
+- **Ask before sharing feature counts**: on for all: Share feature counts waits for your Share tap.
+- **Add an app: search the App Store too**: on for all: Add an app on the desktop also lists App Store apps.
 - **Result reader**: on for all: a private model files how each finished background task ended in the inbox.
 - **Install sheet recommends private AI**: on for all: installing a personal-data app with no private agent recommends private AI.
-- **Agent access under the browser boundary**: on for all: Connected accounts' Agent access shows and changes which agents use each account app.
-- **Channels in Chats**: on for all: Chats has Inbox, Tags (your channels) and Sent; a tag shows its chats as posts.
+- **Agent access under the browser boundary**: on for all: Connected accounts' Agent access sets which agents use each account app.
+- **Channels in Chats**: on for all: Chats has Inbox, Tags and Sent; a tag shows chats as posts.
 - **Why a reply failed**: on for all: Chats › Errors and the thread say why a reply failed.
 - **Thread tracker**: retired: Needs you now shows on the reply that needs the owner (Mark done) and in Inbox.
-- **Working chats wait in Sent**: on for all: it waits in Sent › Working with its spinner; Inbox has no Working section.
+- **Working chats wait in Sent**: on for all: waits in Sent › Working with its spinner.
 - **Check for updates**: on for all.
 - **One quiet phone notification**: on for all: no Ready line, push is the Messenger Unread line.
-- **Stop write loops**: on for all: an identical save within 10 s is not resent, and over 20 saves a minute to one place pauses.
+- **Stop write loops**: on for all: an identical save within 10 s is not resent; over 20 a minute pauses.
 - **Apps in Updates**: on for all: Settings › About & updates › Apps.
 - **Shorter app updates**: on for all: an app update stops the app once, for seconds.
 - **Wizard for Mac in About & updates**: on for all: in Wizard for Mac, About & updates has a Wizard for Mac group.
 - **Reply to Telegram and Slack chats**: on for all: reply in Chats to a Telegram or Slack chat via that app.
 - **Models from your connectors**: removed: the model menu in Chats lists the models of every AI connection you connected.
 - **One UI icon count**: on for all.
-- **Instant home-screen apps**: on for all: Android home-screen app icons open at once on their last screen, without Connecting.
+- **Instant home-screen apps**: on for all: Android home-screen icons open at once on their last screen.
 - **Instant phone notifications**: on for all: Android app notifications arrive within seconds, even locked.
 - **Phone recovery mode**: on for all: Android, after a frozen start.
 - **Plain plus on New chat**: on for all.
 - **Swipe pop-ups away**: on for all.
-- **Links wait for a tap**: on for all: desktop, a reply's link waits on a card at the right edge until you tap Open.
+- **Links wait for a tap**: on for all: desktop, a link waits on a card until you tap Open.
 
 ## How do I…
 

@@ -11,7 +11,7 @@ services:
     mem_limit: 256m
     environment:
       WIZARD_APP: hermes-agent
-      APP_VERSION: v0.23.6-wizard1
+      APP_VERSION: v0.23.6-wizard2
       FRONT_PORT: "9119"
       UPSTREAM_HOST: hermes-agent-engine
       UPSTREAM_PORT: "9119"
@@ -262,7 +262,7 @@ services:
     ports:
       - 127.0.0.1:${APP_PORT}:9119
   hermes-agent-engine:
-    image: ghcr.io/humanitylabs-org/hermes-agent:v0.23.6-wizard1@sha256:950e283a56a76cc5084f73b5c2b6691114db7dc95fa8ba185b2e3f526cd4389b
+    image: ghcr.io/humanitylabs-org/hermes-agent:v0.23.6-wizard2@sha256:27451d40cef43d90e9859325ddefda2eb5d5ea8eb4b7358042de7104cd6689fc
     command:
       - gateway
       - run

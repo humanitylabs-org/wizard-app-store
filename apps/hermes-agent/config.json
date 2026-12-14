@@ -10,8 +10,8 @@
     "ai"
   ],
   "description": "Vanilla Hermes Agent with its official dashboard and persistent data.",
-  "tipi_version": 10,
-  "version": "v0.23.6-wizard1",
+  "tipi_version": 11,
+  "version": "v0.23.6-wizard2",
   "source": "https://github.com/NousResearch/hermes-agent",
   "website": "https://hermes-agent.nousresearch.com",
   "exposable": false,
@@ -20,7 +20,7 @@
     "arm64"
   ],
   "created_at": 1791168277431,
-  "updated_at": 1791565129098,
+  "updated_at": 1797229819173,
   "dynamic_config": true,
   "min_tipi_version": "4.8.0",
   "uid": 1000,

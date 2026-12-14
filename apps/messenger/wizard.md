@@ -2,7 +2,7 @@
 wizard: 0.2
 id: messenger
 name: Messenger
-version: 0.2.0-unified.16.248
+version: 0.2.0-unified.16.251
 type: service
 category: app
 summary: Encrypted text conversations with your peers, inside Wizard.
@@ -45,9 +45,14 @@ owner_proof:
 switches:
   contract: wizard.app-switches/1
   path: /api/view/switches
+  # Cloud switches (DECISIONS #118): off until the owner turns them on himself; the flip is recorded (switches.py).
+  cloud:
+    tidy-transcripts:
+      sends: the transcript of a voice note you tap Transcribe on
+      to: Tinfoil, through the Wizard Tinfoil app, which verifies Tinfoil's secure enclave first
 provides: [messaging]
 # Contacts: names, Add to Contacts and My card when the Wizard sandboxes Messenger's window (contacts_link.py).
-# Tinfoil: Translate, Catch me up and transcripts use the connected Tinfoil app's box gateway (tinfoil_link.py).
+# Tinfoil: Catch me up and transcript formatting use the connected Tinfoil app's box gateway (tinfoil_link.py).
 # Notifications: new messages are posted to the Notifications app (phone_notify.py).
 uses: [contacts, tinfoil-api-key, notifications]
 needs: []

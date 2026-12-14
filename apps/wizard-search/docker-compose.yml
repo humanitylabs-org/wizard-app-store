@@ -1,6 +1,6 @@
 services:
   wizard-search:
-    image: ghcr.io/humanitylabs-org/wizard-search:sha-52ad9be233cb241f68ad1f53f9aca49c6ec56f60@sha256:6f5d65d4f3a849389f995fdde9350ebf64bfe56687eab75176eb4962f0d95498
+    image: ghcr.io/humanitylabs-org/wizard-search:sha-09fece46366496d8a4fa26e0cfa28b658a97de64@sha256:514ae4581b6fbc12870dd80ab7ec99057b3fd12c57ba471ffcbb6e49026ca7ec
     user: 1000:1000
     read_only: true
     cap_drop:
@@ -26,8 +26,6 @@ services:
       BRIGHTDATA_API_TOKEN: ${BRIGHTDATA_API_TOKEN:-}
       BRIGHTDATA_SERP_ZONE: ${BRIGHTDATA_SERP_ZONE:-serp_api1}
       BRIGHTDATA_UNLOCK_ZONE: ${BRIGHTDATA_UNLOCK_ZONE:-mcp_unlocker}
-      TINFOIL_PROXY_URL: ${TINFOIL_PROXY_URL:-}
-      TINFOIL_API_KEY: ${TINFOIL_API_KEY:-}
       WIZARD_SEARCH_MODEL: ${WIZARD_SEARCH_MODEL:-gpt-oss-120b}
       WIZARD_TRANSLATE_MODEL: ${WIZARD_TRANSLATE_MODEL:-gemma4-31b}
       WIZARD_TRANSLATE_FALLBACK: ${WIZARD_TRANSLATE_FALLBACK:-gpt-oss-120b}

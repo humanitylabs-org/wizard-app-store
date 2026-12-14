@@ -11,8 +11,8 @@
   "categories": [
     "utilities"
   ],
-  "tipi_version": 66,
-  "version": "0.3.19",
+  "tipi_version": 69,
+  "version": "0.3.20",
   "exposable": false,
   "supported_architectures": [
     "amd64",
@@ -79,20 +79,6 @@
       "env_variable": "BRIGHTDATA_UNLOCK_ZONE",
       "required": false,
       "default": "mcp_unlocker"
-    },
-    {
-      "type": "text",
-      "label": "Tinfoil chat completions endpoint",
-      "env_variable": "TINFOIL_PROXY_URL",
-      "required": false,
-      "default": ""
-    },
-    {
-      "type": "password",
-      "label": "Tinfoil API key",
-      "env_variable": "TINFOIL_API_KEY",
-      "required": false,
-      "default": ""
     },
     {
       "type": "text",
