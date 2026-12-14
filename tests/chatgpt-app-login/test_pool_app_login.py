@@ -190,6 +190,16 @@ class AppLoginPoolTests(unittest.TestCase):
                                    {'Origin': 'http://evil.example'})[0], 403)
         self.assertEqual(self.call('/api/realtime/calls', {'model': 'gpt-5.5', 'sdp': 'v=0 offer', 'session': {}})[0], 400)
 
+    def test_repeated_connection_reads_list_each_model_once(self):
+        # wizard-thai#4: on a box with Hermes on the host, every /api/connection read added gpt-realtime and
+        # gpt-realtime-mini again to the cached catalogue (21 -> 23 -> 25), and the Router refuses repeated ids.
+        reads = [[m['id'] for m in json.loads(self.call('/api/connection')[1])['models']] for _ in range(5)]
+        for ids in reads:
+            self.assertEqual(len(ids), len(set(ids)), ids)
+            self.assertEqual(ids, reads[0])
+        self.assertEqual(reads[0].count('gpt-realtime'), 1)
+        self.assertEqual(reads[0].count('gpt-realtime-mini'), 1)
+
     def test_a_reachable_agent_dashboard_keeps_the_router_calls(self):
         with mock.patch.object(pool.owner.Hermes, 'configured', return_value=True), mock.patch.object(pool.owner, 'reachable', return_value=True):
             self.assertIsNone(pool.owner.held_signin())

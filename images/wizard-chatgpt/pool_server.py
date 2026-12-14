@@ -353,11 +353,15 @@ def connection(result):
         answer['models_error'] = {'code': error.code, 'message': str(error)}
     if not answer['models'] and held:
         # The agent could not list models; the app-held sign-in's own catalogue is what its gateway serves.
-        answer['models'] = (app_login_state() or {}).get('models') or []
+        # A copy: the sign-in's catalogue is cached for a minute, and adding to it in place grew it on every call
+        # until the Router refused the repeated ids (wizard-thai#4).
+        answer['models'] = list((app_login_state() or {}).get('models') or [])
         if answer['models']:
             answer.pop('models_error', None)
             # Its realtime voice models too: /api/realtime/calls opens them with that sign-in (wizard-thai#4).
-            answer['models'] += [dict(m, abilities=list(m['abilities'])) for m in getattr(owner.inference, 'REALTIME_MODELS', ())]
+            listed = {m.get('id') for m in answer['models'] if isinstance(m, dict)}
+            answer['models'] += [dict(m, abilities=list(m['abilities'])) for m in getattr(owner.inference, 'REALTIME_MODELS', ())
+                                 if m['id'] not in listed]
     return answer
 
 
