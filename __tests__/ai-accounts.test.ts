@@ -75,13 +75,12 @@ test("both images pin the same official Claude Code with the same integrity hash
   expect(plugin).toContain('"LICENSE":');
 });
 
-test("the DirectSDK plugin hands unoffered tool names to Hermes (0.3.3+, wizard-app-store#92)", () => {
+test("DirectSDK stays on the reviewed 0.3.0 commit (predates the stray-tool fix in #92)", () => {
   const plugin = readFileSync("images/hermes-agent/fetch-directsdk-plugin.py", "utf8");
-  expect(plugin).toContain('REPO = "NousResearch/hermes-official-plugins"');
-  const [major = 0, minor = 0, patch = 0] = plugin.match(/^VERSION = "(\d+)\.(\d+)\.(\d+)"$/m)!.slice(1).map(Number);
-  expect(major * 1e6 + minor * 1e3 + patch).toBeGreaterThanOrEqual(3003);
-  // Every module the plugin imports ships, or Hermes cannot load it.
-  for (const f of ["concurrency.py", "extra_usage.py", "process_tree.py", "admission.py"]) expect(plugin).toContain(`"${f}":`);
+  expect(plugin).toContain('REPO = "NousResearch/hermes-plugin-claude-subscription-directsdk"');
+  expect(plugin).toContain('COMMIT = "ef73726cfaf2fa0ee041e55572f406e2c24fed83"');
+  expect(plugin).toContain('VERSION = "0.3.0"');
+  for (const f of ["directsdk.py", "directsdk_setup.py", "model_catalog.py", "inert_mcp.py", "admission.py"]) expect(plugin).toContain(`"${f}":`);
 });
 
 test("the boxes' engine (locked Hermes v2026.9.24) is rebuilt and published with the same plugin", () => {

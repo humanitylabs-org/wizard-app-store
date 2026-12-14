@@ -162,42 +162,103 @@ grep -c "Traceback" /tmp/out.txt || true
 # passwd name there (on a box the gateway runs as the named hermes user): give the tests that name.
 TEST_ENV = ("env -u CLAUDE_SUBSCRIPTION_DIRECTSDK_CONFIG_DIR -u CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND "
             "USER=hermes LOGNAME=hermes HERMES_HOME=/tmp/hh ")
-# On the boxes' locked core (Hermes v0.21.5, tag v2026.9.24) these tests call core helpers that later cores
-# added: multiplexed gateway profiles (agent.secret_scope.reset_multiplex_context), core's premature-close
-# wording in the error classifier, agent.prompt_cache_scope.sibling_cache_scope, the staged frozen plugin copy
-# and streaming dispatch for plugin providers. The plugin falls back on its own where a helper is missing (its
-# floor is Hermes 0.21.4); the tests prove the newer core path, which this core does not have.
-CORE_0_21_TESTS = (
-    "tests/test_directsdk_profile_credential.py",
-    "tests/test_transport_phrase.py",
-    "tests/test_directsdk_cache_ttl.py::test_the_hook_asks_for_5m_on_a_delegated_childs_requests_only",
-    "tests/test_frozen_copy_removed.py",
-    "tests/test_host_streaming.py",
-)
+# ef73726 uses a private Hermes helper to generate an edited history. Hermes 0.23
+# no longer truncates arguments. Generate the edit with the real locked engine and
+# replay it only in that test on newer engines, without changing upstream assertions.
+def replay_fixture(tmp: Path):
+    if ":v2026.9.24@" in official_image():
+        return ""
+    workflow = (ROOT / ".github/workflows/ai-accounts.yml").read_text()
+    match = re.search(r"^  BOX_HERMES_BASE: (\S+)", workflow, re.M)
+    assert match, "Missing locked Hermes base"
+    locked = match[1]
+    script = """
+import json
+from agent.context_compressor import ContextCompressor
+args = json.dumps({'path': 'x', 'content': 'a' * 3000})
+history = [{'role': 'assistant', 'tool_calls': [{'function': {'arguments': args}}]}]
+assert ContextCompressor._truncate_tool_call_args_at(history, 0)
+result = history[0]['tool_calls'][0]['function']['arguments']
+assert len(result) < len(args) and json.loads(result)['path'] == 'x'
+print(json.dumps([args, result]))
+"""
+    data = run("docker", "run", "--rm", "--network=none", "-w", "/opt/hermes", "-e", "HOME=/tmp",
+               "--entrypoint", "/opt/hermes/.venv/bin/python", locked, "-c", script, timeout=600)
+    before, after = json.loads(data.splitlines()[-1])
+    (tmp / "replay_fixture.py").write_text(f"""import pytest
+
+@pytest.fixture(autouse=True)
+def replay_edit(request, monkeypatch):
+    if request.node.nodeid != 'tests/test_directsdk_replay.py::test_host_history_edits_replay_canonical_visible_blocks':
+        return
+    from agent.context_compressor import ContextCompressor
+    if hasattr(ContextCompressor, '_truncate_tool_call_args_at'):
+        return
+
+    def edit(history, index):
+        call = history[index]['tool_calls'][0]
+        assert call['function']['arguments'] == {before!r}
+        fn = dict(call['function'], arguments={after!r})
+        history[index] = dict(history[index], tool_calls=[dict(call, function=fn)])
+        return fn['arguments'] != call['function']['arguments']
+
+    monkeypatch.setattr(ContextCompressor, '_truncate_tool_call_args_at', staticmethod(edit), raising=False)
+""")
+    return "-p replay_fixture "
 
 
 def plugin_tests(tmp: Path):
     text = (ROOT / "images/hermes-agent/fetch-directsdk-plugin.py").read_text()
-    pin = {k: text.split(f'{k} = "', 1)[1].split('"', 1)[0] for k in ("REPO", "COMMIT", "SUBDIR")}
+    pin = {k: text.split(f'{k} = "', 1)[1].split('"', 1)[0] for k in ("REPO", "COMMIT")}
     commit = pin["COMMIT"]
     tgz = tmp / "plugin.tgz"
     url = f"https://codeload.github.com/{pin['REPO']}/tar.gz/{commit}"
     tgz.write_bytes(urllib.request.urlopen(url, timeout=120).read())
+    if ":v2026.9.24@" not in official_image():
+        # 0.23 imports user providers from a per-home, fingerprinted snapshot rather
+        # than in place. Require that exact path AND byte parity with the installation.
+        import tarfile
+        with tarfile.open(tgz) as archive:
+            discovery = archive.extractfile(f"{pin['REPO'].split('/')[-1]}-{commit}/tests/test_directsdk_discovery.py")
+            assert discovery
+            source = discovery.read().decode()
+        expected = '(Path(os.environ["HERMES_HOME"]) / "plugins" / PLUGIN_NAME).resolve()'
+        assert source.count(expected) == 1
+        source = source.replace(expected, "installed_snapshot()") + """
+
+def installed_snapshot():
+    import providers
+    from providers import plugin_reload
+    home = Path(os.environ["HERMES_HOME"])
+    installed = home / 'plugins' / PLUGIN_NAME
+    base = providers._user_module_name(installed, providers._bound_home_layer()[2])
+    name = base + '_' + plugin_reload.tree_fingerprint(installed)
+    snapshot = plugin_reload._snapshot_root / name / PLUGIN_NAME
+    for file in installed.glob('*.py'):
+        assert (snapshot / file.name).read_bytes() == file.read_bytes()
+    assert (snapshot / 'plugin.yaml').read_bytes() == (installed / 'plugin.yaml').read_bytes()
+    return snapshot.resolve()
+"""
+        (tmp / "test_directsdk_discovery.py").write_text(source)
     os.chmod(tmp, 0o755)
     # Hermes v0.23+ ships no uv or pip to the runtime user (its venv is sealed): put pytest in a throwaway
     # folder with a scratch venv of the image's own Python, then run the tests on the sealed Hermes venv.
-    script = ("set -e; mkdir -p /tmp/p /tmp/home /tmp/hh && tar xzf /w/plugin.tgz -C /tmp/p --strip-components=2 --wildcards '*/" + pin["SUBDIR"] + "/*' && cd /tmp/p && "
+    script = ("set -e; mkdir -p /tmp/p /tmp/home /tmp/hh && tar xzf /w/plugin.tgz -C /tmp/p --strip-components=1 && cd /tmp/p && "
+              "if [ -f /w/test_directsdk_discovery.py ]; then cp /w/test_directsdk_discovery.py tests/; fi && "
               "export HOME=/tmp/home && if [ -x /usr/local/bin/python3 ]; then /usr/local/bin/python3 -m venv /tmp/pipvenv && "
               "/tmp/pipvenv/bin/python -m pip install -q --disable-pip-version-check --target /tmp/pt pytest==8.4.2; "
               # Hermes v2026.9.24 (the boxes' locked engine) has no /usr/local Python but ships uv.
               "else UV_CACHE_DIR=/tmp/uv uv pip install -q --python /opt/hermes/.venv/bin/python --target /tmp/pt pytest==8.4.2; fi && "
-              + TEST_ENV + "PYTHONPATH=/tmp/pt HERMES_AGENT_REPO=/opt/hermes "
+              + TEST_ENV + "PYTHONPATH=/tmp/pt:/w HERMES_AGENT_REPO=/opt/hermes "
               "/opt/hermes/.venv/bin/python -m pytest -q -p no:cacheprovider "
-              + " ".join(f"--deselect {t}" for t in (CORE_0_21_TESTS if ":v2026.9.24@" in official_image() else ()))
-              + " 2>&1 | tail -1")
-    out = run("docker", "run", "--rm", "--user", "1000:1000", "-v", f"{tmp}:/w:ro", "--entrypoint", "sh", HERMES, "-c",
-              script, timeout=600)
-    assert " passed" in out and "failed" not in out and "error" not in out, out
+              + replay_fixture(tmp) + "--tb=short 2>&1")
+    # Upstream installs a user plugin. Isolate it from the bundled provider,
+    # which hermes_provider tests separately on the unmodified image.
+    out = run("docker", "run", "--rm", "--user", "1000:1000", "-v", f"{tmp}:/w:ro",
+              "--tmpfs", f"/opt/hermes/plugins/model-providers/{PROVIDER}:ro",
+              "--entrypoint", "sh", HERMES, "-c", script, timeout=600)
+    out = out.splitlines()[-1]
+    assert out.startswith("41 passed in "), out
     report["plugin_unit_tests"] = {"commit": commit, "result": out}
 
 
