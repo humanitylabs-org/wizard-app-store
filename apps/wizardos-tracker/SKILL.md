@@ -1,7 +1,7 @@
 ---
 name: wizardos-tracker
 description: Use when working with Wizard development Goals, Features and Bugs on GitHub.
-version: 0.68.4
+version: 0.69.0
 author: Humanity Labs, Hermes Agent
 license: GPL-3.0-only
 platforms: [linux, macos]
@@ -37,6 +37,7 @@ Anyone on the allowlist files: Miguel/Oscar (`mistermizel`, `oscarhenrycollins`)
 - **App features**: Queued → Building → AI review → Human review by the filer (with its switch) → Shipping → Done. No James step. Works on one with a switch adds `switch-default` (0.26.4): the builder removes the switch (always on), hands back with `Switch: none`, and the AI review pass closes it.
 - **Core features** (0.41.0): filed since `/api/policy` `core_approval_not_needed_since` → Queued → Building, no approval; James's show-and-tell is the one yes or no. Older ones, as before: Queued → **Waiting for approval** (0.18.2, wizard-os#423: **James or Miguel** approves — policy `core_approvers`; the builder must not start until the issue has label `james-approved`; Approve / Decline, Decline closes it as not planned; others see 'Only James or Miguel can approve core features.') → Building → AI review → Human review by the filer → **Show-and-tell** (label `show-and-tell`; James approves — since 0.38.3 any team member may press **James approved** on his behalf after his OK in the session (`POST /api/show`), the comment names who pressed it: no switch → closed, with a switch → label `switch-default`, the builder removes the switch / turns it on for everyone, merges and closes) → Shipping → Done.
 - **App switch in a core repo** (0.68.0, Miguel 7 Dec): a feature in a core repo whose `Switch:` is an app's (`<app-id>:<switch>`, e.g. `clips-pipeline:edit-progress`) is decided by its filer, not James. Shell tweaks (`wizard/...`, `<person>/...`) and shell namespaces (`tg-style:...`) stay James's.
+- **Robert's own features pass on their own** (0.69.0, Miguel 15 Dec, #183): policy `self_deciders` (Robert; Nebula `mynebularobot` is his agent) decide their own features in core repos too, and the builder says yes at hand-back (`feature_flow.auto_yes`), so they never wait at show-and-tell for James. Tester, switch and releases unchanged.
 - **No UX tweak lane** (0.67.0, Miguel 2 Dec): the 0.37.0 fast lane is gone. Robert's design ideas are normal features (built with no approval, one show-and-tell yes or no); there is no `ux_tweak` argument, `ux_tweakers` policy or `ux-tweak` label.
 - **Finishing a check** (0.36.6): on an open bug or feature waiting for its check, **Works** is the one finishing action: it tags Checked by <person> and closes it. The sheet shows no Mark done there (it stays for goals and items with no check question). Core features show **Build queue** (approved, waiting) and **Building** (label `building`, the builder is on it) as separate stages.
 - **Kick-backs** (AI review fail, Human Needs changes; on a shipped bug, Still broken) go back to Building and are counted in stats. Stats also show **Still not working**: items where a human said Doesn't work more than once (`summary.still_not_working`; `board_flow` returns `still_not_working` per item, the detail shows a badge).

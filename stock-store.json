@@ -6,19 +6,19 @@
     "commit": "d347a81b706fb6855e93edbfae92ab8abefe09e3"
   },
   "release": {
-    "version": "0.3.815",
+    "version": "0.3.839",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "efc5863f9efea61f3f39da590709a518608d74a8",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:5770374232e8b918709e3f14da2a66f475ada1d31f063b7dd17133753b38dfce"
+        "commit": "98b25f403007c21a1e5517a42c4730ab4758009d",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:29036e221794844aa47a7fd9f6ee4cbd7901973308b162143380cc4856c6f1b2"
       },
       {
         "id": "wizard-agent-service",
         "repo": "humanitylabs-org/wizard-agent-service",
-        "commit": "ff3c4b076ca4786dd6be0e4d9d519c520846618a",
-        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:3f3ec586061b9304cdf6a132841b48003d3785f36cd4cc8a7c6bd3ff6b960bec"
+        "commit": "0db8d156ba3a515f871f856087abaac1bbec127e",
+        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:891a5011f49d799069fac6f92fe9a467ce632f4a2db1de4af931476b5bc297ac"
       },
       {
         "id": "wizard-chatgpt",
@@ -232,9 +232,9 @@
     {
       "id": "importer",
       "repo": "humanitylabs-org/wizard-importer",
-      "commit": "5b2a5bff73e33ed68b0ffd74f367dfecbb585661",
-      "version": "0.1.17",
-      "tipi_version": 24
+      "commit": "42e8a5f76dc98ae8a8c786885d6d69c2b914d5a3",
+      "version": "0.1.18",
+      "tipi_version": 25
     },
     {
       "id": "wizard-mail",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "5531609f6bc391cb4bb34c355fe5d2ace3680fd3",
-      "version": "0.2.0-unified.16.251",
-      "tipi_version": 612
+      "commit": "73540c5183cd1f5e714ea4a05e9747680fcc225a",
+      "version": "0.2.0-unified.16.256",
+      "tipi_version": 622
     },
     {
       "id": "wizard-microsoft",
@@ -321,11 +321,18 @@
       "tipi_version": 12
     },
     {
+      "id": "wizard-noop",
+      "repo": "oscarhenrycollins/wizard-noop",
+      "commit": "0c09e79a8954d40cab9a44e42e09e74cbf1b6049",
+      "version": "0.2.0",
+      "tipi_version": 2
+    },
+    {
       "id": "wizard-notes",
       "repo": "humanitylabs-org/wizard-notes",
-      "commit": "c1027c142b6cec716f17b28f0741fb6f47d10aaa",
-      "version": "0.1.0-alpha.26",
-      "tipi_version": 62
+      "commit": "9bbbedede8ca661eb050a526e2075c41ece04039",
+      "version": "0.1.0-alpha.27",
+      "tipi_version": 65
     },
     {
       "id": "notifications",
@@ -358,9 +365,9 @@
     {
       "id": "wizard-podcasts",
       "repo": "humanitylabs-org/wizard-podcasts",
-      "commit": "2c485df47cef8d4cdff97761f7f939e057af1382",
-      "version": "0.5.18",
-      "tipi_version": 45
+      "commit": "cb9c895cf9986125fddf43b53ce0c408d67ea10d",
+      "version": "0.5.19",
+      "tipi_version": 46
     },
     {
       "id": "wizard-polar",
@@ -477,9 +484,9 @@
     {
       "id": "wizard-agent-service",
       "repo": "humanitylabs-org/wizard-agent-service",
-      "commit": "ff3c4b076ca4786dd6be0e4d9d519c520846618a",
+      "commit": "0db8d156ba3a515f871f856087abaac1bbec127e",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 35
+      "tipi_version": 36
     },
     {
       "id": "wizard-files",
@@ -498,16 +505,16 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "efc5863f9efea61f3f39da590709a518608d74a8",
+      "commit": "98b25f403007c21a1e5517a42c4730ab4758009d",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 38
+      "tipi_version": 39
     },
     {
       "id": "wizardos-tracker",
       "repo": "humanitylabs-org/wizardos-tracker",
-      "commit": "49c3221cc59a4990e95ac73caf1d5dd51793b586",
-      "version": "0.68.4",
-      "tipi_version": 43
+      "commit": "fca9029dbfe74d19ee551173dcb7297fe8cabfad",
+      "version": "0.69.0",
+      "tipi_version": 44
     },
     {
       "id": "wizard-youtube-music",

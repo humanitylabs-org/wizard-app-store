@@ -178,36 +178,47 @@ Phone: things only the Android app can do: Wizard Everywhere (floating orb), sid
 Settings › Try new features lists unfinished features A to Z, each 'by <author>'. Only on the For testers channel; on For everyone they stay hidden, off. The same switches are in the WizardOS Tracker app (Try it). Choices follow the owner to every device.
 
 - **Alerts look like alerts**: Labels alerts.
-- **Approved phone navigation**: Approved bar.
-- **Chat actions that fit the moment**: Archive for now while work runs.
-- **Cool glowing tag icons in AI chats**: Tag symbols, cool tints.
+- **Answers to your questions in Inbox**: Once, with the verdict.
+- **Best for lines in the model menu**: Advice.
+- **Clear restarts**: Restart reasons.
 - **Devices page in Settings**: Paired phones.
+- **Feedback step in the first chat**: Feedback step.
 - **First-time tips**: Once-only tips.
 - **Ignored offers stop asking**: Ignored offers lapse.
-- **Inbox counts unread chats**: Unread only.
-- **Install button on apps your agent builds**: Install on build replies.
-- **Notifications like a Mac**: macOS cards top right; iOS banners.
+- **Menu hint on the Messages tile**: Tile ▾.
+- **Notifications like a Mac**: Mac-style cards.
+- **Quiet app updates**: No inbox item for good updates.
 - **Sent's running count**: Running chats.
-- **Settings gear in the Apps column**: Gear.
-- **Voice calls in apps**: Live voice calls in apps.
+- **Voice calls in apps**: Voice calls.
 - **Wizard switcher always at top left**: Phone.
 - **Working chats in Inbox**: At its bottom.
 - **Working clock in chats**: Counting clock.
 
 Switches that are ordinary settings or views, not tester switches:
-- **Notifications in Chats**: Alerts and app feeds as yellow threads. Where: Settings › Chats & app screens › Notifications › Notifications in Chats (on for everyone).
-- **Different shell view - AI apps**: Chats left, chat centre, apps right. Where: desktop: Settings › Appearance › Shell view › AI apps (Desks is the other choice). (desktop only).
+- **Notifications in Chats**: Alerts as threads. Where: Settings › Chats & app screens › Notifications › Notifications in Chats (on for everyone).
+- **Different shell view - AI apps**: Three columns. Where: desktop: Settings › Appearance › Shell view › AI apps (Desks is the other choice). (desktop only).
 - **Send and go**: On desktop, sending opens a fresh chat. Where: Settings › Appearance › Desktop.
-- **Short answer first**: One-line answer first; tap for all. Where: Settings › Chats & app screens › Replies.
-- **Tell the team about failed updates**: A failed update files a bug. Where: Settings › About & updates › Updates › Tell the team about failed updates.
+- **Short answer first**: One-line answer first. Where: Settings › Chats & app screens › Replies.
+- **Tell the team about failed updates**: Files update bugs. Where: Settings › About & updates › Updates › Tell the team about failed updates.
 - **Private first setup**: New installs start private with Tinfoil. Where: Settings › AI › Setup.
 - **Bottom app bar on desktop**: Any width. Where: Settings › Appearance › Bottom app bar on desktop.
 - **Chats left, Apps right**: Wide. Where: Settings › Appearance › Desktop.
 - **Share feature counts**: Shares tried switches. Where: Settings › Privacy › Feature counts.
-- **Smart inbox: only what needs you**: Inbox: only what blocks you. Where: Settings › Chats & app screens › Smart inbox: only what needs you.
-- **Inbox: the 3 things that matter now**: Hourly ping, urgent only between. Where: Settings › Chats & app screens › Inbox: the 3 things that matter now.
+- **Smart inbox: only what needs you**: Only what blocks you. Where: Settings › Chats & app screens › Smart inbox: only what needs you.
+- **Inbox: the 3 things that matter now**: Hourly ping. Where: Settings › Chats & app screens › Inbox: the 3 things that matter now.
+- **Apps column follows the split**: Apps in split. Where: Settings › Appearance › Desktop.
 
 No longer switches (owners and old chats may still name them):
+- **Reply link card at the top**: on for all.
+- **Fixed desktop orb**: on for all.
+- **Phone icons for AI Chats and Messages on desktop**: on for all.
+- **Inbox counts unread chats**: on for all.
+- **Alert cards in one row**: on for all.
+- **Approved phone navigation**: on for all.
+- **Rail Settings gear**: on for all.
+- **Cool glowing tag icons in AI chats**: on for all.
+- **Install on build replies**: on for all.
+- **Chat actions that fit the moment**: on for all.
 - **Long-task done note**: on for all.
 - **Resources looks like the folder menu**: on for all.
 - **Messages tile opens the app's filters**: on for all.
@@ -236,9 +247,9 @@ No longer switches (owners and old chats may still name them):
 - **Tidier Try new features**: on for all.
 - **Archive stays archived**: on for all.
 - **Tags tab once you add one**: on for all.
-- **Repair the agent's Wizard connection**: on for all: `wizard link` restores a stale token; `wizard doctor` checks it.
+- **Repair the agent's Wizard connection**: on for all: `wizard link` restores a stale token.
 - **Bar: short names**: on for all.
-- **Hold cards within thumb reach**: on for all: Folders on top, Inbox/Sent at the bottom; a held card stays open.
+- **Hold cards within thumb reach**: on for all: Folders on top, Inbox/Sent at the bottom.
 - **Agent does Google setup**: on for all.
 - **Filled phone bar**: on for all.
 - **Send some answers**: on for all.
@@ -272,17 +283,17 @@ No longer switches (owners and old chats may still name them):
 - **Mark done finishes it**: on for all: archives when nothing else waits; tells the agent.
 - **Buttons that tick things off in apps**: on for all: a reply button can tick an app step.
 - **Apps borrow the meeting mic**: on for all: apps use the mic while a meeting records.
-- **Automatic chat tags**: on for all: chats tagged by topic; a channel's What goes here… edits it.
+- **Automatic chat tags**: on for all: chats tagged by topic.
 - **Slim chat rows**: on for all.
 - **Catch me up clears Sent**: on for all, any age.
 - **Open the holding app**: on for everyone: the update banner opens an app holding unsaved work.
 - **Archive on top**: removed: Archive is always the last Chats section.
 - **AI Chats**: removed: Chats keeps today's header, title and Inbox dropdown.
 - **Side button opens the Agent chat**: removed: the side button starts a new Wizard chat.
-- **Phone media player**: on for all: Music and Podcasts play through the phone's lock-screen player.
+- **Phone media player**: on for all: Music and Podcasts use the lock-screen player.
 - **Chat replies as Chats notifications**: on for all: Android chat replies come under Chats.
-- **New chat quick links**: on for all: a new chat shows Catch me up, What's waiting on me and Plan my day.
-- **Phone Apps panel**: on for all: tap Apps for Pinned and Recent; hold, slide, let go to pick.
+- **New chat quick links**: on for all: quick links in a new chat.
+- **Phone Apps panel**: on for all: tap Apps for Pinned and Recent.
 - **Pin to top**: on for all: pins stay first in Inbox.
 - **Get set up list in Setup**: on for all: Setup lists optional accounts to connect.
 - **Reply buttons**: on for all: a tap answers.
@@ -290,24 +301,24 @@ No longer switches (owners and old chats may still name them):
 - **Backup health in Resources**: on for all: Home › Resources › Health.
 - **Ask before sharing feature counts**: on for all: Share feature counts waits for your Share tap.
 - **Add an app: search the App Store too**: on for all: Add an app on the desktop also lists App Store apps.
-- **Result reader**: on for all: a private model files how each finished background task ended in the inbox.
-- **Install sheet recommends private AI**: on for all: installing a personal-data app with no private agent recommends private AI.
-- **Agent access under the browser boundary**: on for all: Connected accounts' Agent access sets which agents use each account app.
+- **Result reader**: on for all: a private model files how each background task ended.
+- **Install sheet recommends private AI**: on for all: personal-data apps recommend a private agent.
+- **Agent access under the browser boundary**: on for all: Agent access picks agents per account app.
 - **Channels in Chats**: on for all: Chats has Inbox, Tags and Sent; a tag shows chats as posts.
 - **Why a reply failed**: on for all: Chats › Errors and the thread say why a reply failed.
-- **Thread tracker**: retired: Needs you now shows on the reply that needs the owner (Mark done) and in Inbox.
+- **Thread tracker**: retired: Needs you shows on the reply that needs the owner and in Inbox.
 - **Working chats wait in Sent**: on for all: waits in Sent › Working with its spinner.
 - **Check for updates**: on for all.
 - **One quiet phone notification**: on for all: no Ready line, push is the Messenger Unread line.
-- **Stop write loops**: on for all: an identical save within 10 s is not resent; over 20 a minute pauses.
+- **Stop write loops**: on for all: repeated saves are held back.
 - **Apps in Updates**: on for all: Settings › About & updates › Apps.
 - **Shorter app updates**: on for all: an app update stops the app once, for seconds.
-- **Wizard for Mac in About & updates**: on for all: in Wizard for Mac, About & updates has a Wizard for Mac group.
+- **Wizard for Mac in About & updates**: on for all: a Wizard for Mac group in About & updates.
 - **Reply to Telegram and Slack chats**: on for all: reply in Chats to a Telegram or Slack chat via that app.
-- **Models from your connectors**: removed: the model menu in Chats lists the models of every AI connection you connected.
+- **Models from your connectors**: removed: the model menu lists every connected AI's models.
 - **One UI icon count**: on for all.
-- **Instant home-screen apps**: on for all: Android home-screen icons open at once on their last screen.
-- **Instant phone notifications**: on for all: Android app notifications arrive within seconds, even locked.
+- **Instant home-screen apps**: on for all: Android home icons open on their last screen.
+- **Instant phone notifications**: on for all: Android notifications arrive in seconds.
 - **Phone recovery mode**: on for all: Android, after a frozen start.
 - **Plain plus on New chat**: on for all.
 - **Swipe pop-ups away**: on for all.
