@@ -2,6 +2,7 @@
 import datetime
 import hashlib
 import hmac
+import itertools
 import json
 import re
 import os
@@ -21,6 +22,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from app import relay
+from app.live import serve as live_serve
 DATA = Path(os.environ.get('DATA_DIR', ROOT / '.data'))
 PORT = os.environ.get('PORT', '18803')
 LOCK = threading.RLock()
@@ -420,30 +422,63 @@ def web_asset(path):
     name=path[1:]
     return path.startswith('/') and name!='index.html' and '/' not in name and not name.startswith('.') and Path(name).suffix in TYPES and (ROOT/'web'/name).is_file()
 
+INFER_HTTP = {'signed_out':401,'limit':429,'unreachable':504,'provider_error':502}
+INFER_MESSAGES = {'signed_out':'Tinfoil did not accept the saved key.','limit':'Tinfoil is out of credit or busy.','unreachable':'Tinfoil took too long.'}
 INFER_FIELDS = {'model','system','messages','max_tokens','stream','abilities'}
 # Who may spend the owner's Tinfoil credit on /api/infer: the Agent Service gateway (its per-app grant key, wizard-os
 # spec/PERMISSIONS.md layer 2: the App Manager writes a `host:agent-service` row with the key's SHA-256 into this app's
 # grants file) or the Connection Router. Re-read on every call, so a revoke takes effect at once; no file = refused.
 GRANTS_FILE = os.environ.get('WIZARD_GRANTS_FILE') or '/wizard/grants.json'
-INFER_CALLERS = ('host:agent-service', 'wizard-connection-router')
-def infer_caller_ok(token):
-    if not token or len(token) > 256: return False
+ROUTER = 'wizard-connection-router'
+INFER_CALLERS = ('host:agent-service', ROUTER)
+def grant_caller(token, callers=INFER_CALLERS):
+    """The granted caller ('from') whose grant this token is, else None."""
+    if not token or len(token) > 256: return None
     try: rows = json.loads(Path(GRANTS_FILE).read_text()).get('incoming')
-    except Exception: return False
+    except Exception: return None
     digest = hashlib.sha256(token.encode()).hexdigest()
-    return isinstance(rows, list) and any(isinstance(r, dict) and r.get('from') in INFER_CALLERS and isinstance(r.get('sha256'), str)
-                                          and hmac.compare_digest(r['sha256'], digest) for r in rows)
-def infer_payload(body, models):
-    """The chat-completions body for a valid /api/infer request (fast model only, small and stateless), else None."""
-    fast, msgs, system = fast_model(models), body.get('messages'), body.get('system', '')
-    if (set(body)-INFER_FIELDS or not fast or body.get('model')!=fast or not isinstance(system,str) or len(system)>4000
+    if not isinstance(rows, list): return None
+    return next((r['from'] for r in rows if isinstance(r, dict) and r.get('from') in callers and isinstance(r.get('sha256'), str)
+                 and hmac.compare_digest(r['sha256'], digest)), None)
+def infer_caller_ok(token): return grant_caller(token) is not None
+# Look up (the Agent Service) gets the fast model for small one-off calls; the Connection Router routes any chat model
+# Tinfoil serves (router inference v2, from the live-transcription build).
+INFER_LIMITS = {'host:agent-service': {'messages': 16, 'content': 8000, 'system': 4000, 'max_tokens': 1024},
+                ROUTER: {'messages': 128, 'content': 200000, 'system': 200000, 'max_tokens': 32768}}
+def infer_payload(body, models, caller='host:agent-service'):
+    """The chat-completions body for a valid /api/infer request (small and stateless), else None."""
+    lim, msgs, system = INFER_LIMITS[caller], body.get('messages'), body.get('system', '')
+    allowed = chat_models(models) if caller == ROUTER else [fast_model(models)]
+    if (set(body)-INFER_FIELDS or not body.get('model') or body.get('model') not in allowed or not isinstance(system,str) or len(system)>lim['system']
             or body.get('stream',True) is not True
             or not isinstance(body.get('abilities',[]),list) or any(a not in ('text','streaming') for a in body.get('abilities',[]))
-            or not isinstance(msgs,list) or not 1<=len(msgs)<=16
+            or not isinstance(msgs,list) or not 1<=len(msgs)<=lim['messages']
             or any(not isinstance(m,dict) or set(m)!={'role','content'} or m['role'] not in ('user','assistant')
-                   or not isinstance(m['content'],str) or len(m['content'])>8000 for m in msgs)
-            or type(body.get('max_tokens',512)) is not int or not 1<=body.get('max_tokens',512)<=1024): return None
-    return {'model':fast,'messages':([{'role':'system','content':system}] if system else [])+msgs,'max_tokens':body.get('max_tokens',512),'stream':True}
+                   or not isinstance(m['content'],str) or len(m['content'])>lim['content'] for m in msgs)
+            or type(body.get('max_tokens',512)) is not int or not 1<=body.get('max_tokens',512)<=lim['max_tokens']): return None
+    return {'model':body['model'],'messages':([{'role':'system','content':system}] if system else [])+msgs,'max_tokens':body.get('max_tokens',512),
+            'stream':True,'stream_options':{'include_usage':True}}
+
+def infer_events(key, payload):
+    """Stream one call through the attested SDK worker (provider.py infer-router) as it arrives: delta events, then
+    done or error. The worker is reaped on disconnect or after 180 s."""
+    process = subprocess.Popen([sys.executable, str(ROOT/'app/provider.py'), 'infer-router'],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    timer = threading.Timer(180, process.kill); timer.daemon = True; timer.start()
+    try:
+        process.stdin.write(json.dumps({'key': key, 'payload': payload}) + '\n'); process.stdin.close()
+        for line in process.stdout:
+            event = json.loads(line)
+            if event.get('type') not in ('delta', 'done', 'error'): raise ValueError()
+            yield event
+            if event['type'] in ('done', 'error'): return
+        yield {'type': 'error', 'code': 'unreachable'}
+    except (OSError, ValueError):
+        yield {'type': 'error', 'code': 'provider_error'}
+    finally:
+        timer.cancel()
+        if process.poll() is None: process.kill()
+        process.wait(); process.stdout.close()
 
 def infer_text(sse):
     """The answer text in a chat-completions SSE body (content only, never reasoning)."""
@@ -481,29 +516,50 @@ class Handler(BaseHTTPRequestHandler):
             if origin: self.send(403,{'type':'error','code':'provider_error','message':'Inference is box-only.'}); return True
             if not infer_caller_ok(self.headers.get('X-Wizard-Grant','')): self.send(403,{'type':'error','code':'provider_error','message':'Unknown caller grant.'}); return True
             return False
+        if path=='/v1/live':
+            # Live transcription (wizard.live-transcription/1): box-only and only for the Connection Router's grant.
+            if origin or grant_caller(self.headers.get('X-Wizard-Grant',''),(ROUTER,)) is None: self.send(403,{'error':'Connection Router grant required.'}); return True
+            return False
         if write and path.startswith('/api/') and (origin not in ORIGINS or self.headers.get('X-Wizard-Request')!='1'): self.send(403,{'error':'Use the trusted connection page.'}); return True
         if path.startswith('/v1/'):
             if origin or not bearer_ok(self.headers.get('Authorization','')): self.send(401,{'error':'Local gateway credential required.'}); return True
         return False
     def infer(self, body):
-        """POST /api/infer (wizard.ai-connection/2): one stateless call to the fast private model through the official SDK.
-        No agent, memory, persona or tools; answers SSE delta/done, or an error {type:'error', code}."""
+        """POST /api/infer (wizard.ai-connection/2): one stateless call through the official SDK, streamed as it arrives.
+        No agent, memory, persona or tools; answers SSE delta/done (done carries the whole text), or an error
+        {type:'error', code}: before the first word as an HTTP error, after it as a final error event."""
         s=stored()
         if not s or not s.get('verifiedAt'): return self.send(401,{'type':'error','code':'signed_out','message':'Tinfoil is not connected.'})
-        payload=infer_payload(body,s.get('models') or [])
+        payload=infer_payload(body,s.get('models') or [],grant_caller(self.headers.get('X-Wizard-Grant','')))
         if payload is None: return self.send(400,{'type':'error','code':'provider_error','message':'Invalid inference request or model.'})
-        try: text=infer_text(worker('infer',s['key'],payload)['sse'])
-        except subprocess.TimeoutExpired: return self.send(504,{'type':'error','code':'unreachable','message':'Tinfoil took too long.'})
-        except Exception: return self.send(502,{'type':'error','code':'provider_error','message':'Tinfoil inference failed.'})
-        if not text: return self.send(502,{'type':'error','code':'provider_error','message':'Tinfoil returned no text.'})
-        events=[{'type':'delta','text':text},{'type':'done','model':payload['model'],'text':text}]
-        self.send(200,''.join('event: '+e['type']+'\ndata: '+json.dumps(e)+'\n\n' for e in events).encode(),'text/event-stream')
+        events=infer_events(s['key'],payload); text=[]
+        try:
+            first=next(events)
+            if first['type']=='done': first={'type':'error','code':'provider_error'}  # no text at all
+            if first['type']=='error':
+                return self.send(INFER_HTTP.get(first['code'],502),{**first,'message':INFER_MESSAGES.get(first['code'],'Tinfoil inference failed.')})
+            self.send_response(200)
+            for k,v in {'Content-Type':'text/event-stream','Cache-Control':'no-store','X-Accel-Buffering':'no','X-Content-Type-Options':'nosniff'}.items(): self.send_header(k,v)
+            self.end_headers(); self.close_connection=True
+            for event in itertools.chain([first],events):
+                if event['type']=='delta': text.append(event['text'])
+                if event['type']=='done':
+                    event={**event,'model':payload['model'],'text':''.join(text).strip()}
+                    with LOCK:
+                        current=stored()
+                        if current and hmac.compare_digest(current['key'],s['key']): atomic('connection.json',{**current,'authenticated':True})
+                self.wfile.write(('event: '+event['type']+'\ndata: '+json.dumps(event)+'\n\n').encode()); self.wfile.flush()
+        except (BrokenPipeError,ConnectionResetError): pass
+        finally: events.close()
     def do_HEAD(self): self.do_GET()
     def do_GET(self):
         path=urlsplit(self.path).path
         if self.refused(path): return
         if path=='/healthz': return self.send(200,{'ok':True,'app':'wizard-tinfoil','version':'0.3.6'})
         if path in ('/api/connection', '/api/status'): return self.send(200,status())
+        if path=='/v1/live':
+            if self.command!='GET' or self.headers.get('Upgrade','').lower()!='websocket': return self.send(400,{'error':'WebSocket upgrade required.'})
+            return live_serve(self,(stored() or {}).get('key'))
         if path=='/v1/models': return self.send(200,{'object':'list','data':[{'id':x,'object':'model','owned_by':'tinfoil'} for x in (stored() or {}).get('models') or []]})
         if path=='/openapi.json': return self.send(200,(ROOT/'openapi.json').read_bytes())
         name='index.html' if path=='/' else path[1:]
