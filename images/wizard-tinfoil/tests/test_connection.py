@@ -233,6 +233,32 @@ class Tests(unittest.TestCase):
         self.assertEqual(seen['reasoning_effort'],'high');self.assertEqual(seen['extra_body'],{'thinking':{'type':'enabled'}});self.assertNotIn('thinking',seen)
         seen.clear();p.run('infer',{'key':KEY,'payload':{'model':'deepseek-v4-1-flash','messages':[],'reasoning_effort':'medium'}},Client)
         self.assertNotIn('reasoning_effort',seen)
+        # wizard-tinfoil#54: a dated snapshot has the same quirk.
+        seen.clear();p.run('infer',{'key':KEY,'payload':{'model':'deepseek-v4-1-flash-1214','messages':[],'reasoning_effort':'medium'}},Client)
+        self.assertNotIn('reasoning_effort',seen)
+
+    def test_09b_newest_deepseek_flash_snapshot(self):
+        # wizard-tinfoil#54: the fast model and the DeepSeek private choice are the newest V4.1 Flash snapshot Tinfoil
+        # serves, the bare id (the 1017 build) only when no snapshot is listed; the next snapshot wins on its own.
+        live=['deepseek-v4-1-flash','deepseek-v4-1-flash-1214','glm-5-3','kimi-k3-1-pro','gpt-oss-120b','nomic-embed-text']
+        self.assertEqual(s.fast_model(live),'deepseek-v4-1-flash-1214')
+        self.assertEqual([m['id'] for m in s.model_rows(live) if m['tier']=='fast'],['deepseek-v4-1-flash-1214'])
+        self.assertEqual(s.ranked(live)[:s.REGISTERED],['kimi-k3-1-pro','glm-5-3','deepseek-v4-1-flash-1214'])
+        self.assertEqual(s.fast_model(['deepseek-v4-1-flash','glm-5-3']),'deepseek-v4-1-flash')
+        self.assertEqual(s.fast_model(live+['deepseek-v4-1-flash-0302']),'deepseek-v4-1-flash-1214')
+        self.assertEqual(s.fast_model(live+['deepseek-v4-1-flash-1230']),'deepseek-v4-1-flash-1230')
+        self.assertEqual(s.fast_model(['deepseek-v4-1-flash-1214-pro','deepseek-v4-2-flash','gpt-oss-120b']),'gpt-oss-120b')
+        self.assertEqual(s.ranked(['glm-5-3','deepseek-v4-1-flash-1214']),['glm-5-3','deepseek-v4-1-flash-1214'])
+        # The key check's one-token probe also finds a snapshot-only catalogue's DeepSeek.
+        seen={}
+        class Client:
+            def __init__(self,**kw):
+                from types import SimpleNamespace as NS
+                self.client=NS(close=lambda:None,max_retries=2,models=NS(list=lambda:NS(data=[NS(id='deepseek-v4-1-flash-1214'),NS(id='llama3-3-70b'),NS(id='nomic-embed-text')])))
+                def create(**kw):seen.update(kw)
+                self.chat=NS(completions=NS(create=create))
+        p.run('verify',{'key':KEY},Client)
+        self.assertEqual(seen['model'],'deepseek-v4-1-flash-1214')
 
     def test_10_private_first_connect_goes_to_the_private_agent(self):
         # wizard-os DECISIONS #115: with private first on (the Agent Service says so on the main Hermes's wizard-os

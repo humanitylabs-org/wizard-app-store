@@ -2,8 +2,11 @@
 import datetime
 import json
 import logging
+import re
 import sys
 logging.disable(logging.CRITICAL)
+# DeepSeek V4.1 Flash, bare id or a dated snapshot (deepseek-v4-1-flash-1214): same Tinfoil quirks.
+DEEPSEEK_FLASH = re.compile(r'^deepseek-v4-1-flash(?:-\d{4})?$')
 
 def run(action, request, factory=None):
     if factory is None:
@@ -17,7 +20,7 @@ def run(action, request, factory=None):
             models = sorted({m.id for m in client.client.models.list().data})
             if not models: raise ValueError('No models')
             # Listing models alone does not prove the key; a one-token attested call does.
-            probe = 'deepseek-v4-1-flash' if 'deepseek-v4-1-flash' in models else next((m for m in models if not any(x in m for x in ('embed','whisper','voxtral','tts','realtime','audio'))), None)
+            probe = next((m for m in models if DEEPSEEK_FLASH.match(m)), None) or next((m for m in models if not any(x in m for x in ('embed','whisper','voxtral','tts','realtime','audio'))), None)
             if probe is None: raise ValueError('No chat model')
             client.chat.completions.create(model=probe, messages=[{'role':'user','content':'ok'}], max_tokens=1)
             return {'models':models, 'authenticated':True, 'verifiedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
@@ -27,7 +30,7 @@ def run(action, request, factory=None):
         if str(payload.get('model','')).startswith('kimi-k3') and payload.get('reasoning_effort') not in (None,'low','high','max'):
             payload['reasoning_effort'] = {'none':'low','minimal':'low','medium':'high','xhigh':'max'}.get(payload['reasoning_effort'],'high')
         # DeepSeek V4.1 Flash on Tinfoil rejects a reasoning effort; send none.
-        if payload.get('model') == 'deepseek-v4-1-flash': payload.pop('reasoning_effort', None)
+        if DEEPSEEK_FLASH.match(str(payload.get('model',''))): payload.pop('reasoning_effort', None)
         extra = {k: payload.pop(k) for k in ('thinking','reasoning','chat_template_kwargs','top_k','min_p','repetition_penalty') if k in payload}
         result = client.chat.completions.create(**payload, **({'extra_body': extra} if extra else {}))
         if request['payload'].get('stream'):
