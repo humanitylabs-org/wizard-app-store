@@ -5,7 +5,7 @@ name: Tinfoil
 type: external
 category: system
 private: true
-version: 0.4.4
+version: 0.4.5
 summary: Private AI. Connect your Tinfoil API key and your agent gets a private, enclave-verified model.
 tags: [security]
 license: MIT

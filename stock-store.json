@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "8774b2528f130f7704dd01cc7edec9a031bbf694",
-      "version": "0.2.0-unified.16.266",
-      "tipi_version": 643
+      "commit": "8dc9cb2dfc641bec281f38b5b8b6048f783ea5bf",
+      "version": "0.2.0-unified.16.269",
+      "tipi_version": 650
     },
     {
       "id": "wizard-microsoft",
@@ -421,9 +421,9 @@
     {
       "id": "wizard-tinfoil",
       "repo": "humanitylabs-org/wizard-tinfoil",
-      "commit": "8fe3f8d28b93fd81e9154a09d0b23a89005e590c",
-      "version": "0.4.4",
-      "tipi_version": 62
+      "commit": "99b381602884a8f7e73ad53e3069add28d528171",
+      "version": "0.4.5",
+      "tipi_version": 63
     },
     {
       "id": "transcriber",
