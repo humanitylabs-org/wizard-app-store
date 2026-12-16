@@ -408,7 +408,7 @@ TOOLS = [{'name':'billing_summary','description':'Read Tinfoil spend and credit 
 def rpc(m):
     i=m.get('id'); method=m.get('method'); p=m.get('params') or {}
     if 'id' not in m: return None
-    if method=='initialize': r={'protocolVersion':'2025-06-18','capabilities':{'tools':{}},'serverInfo':{'name':'wizard-tinfoil','version':'0.3.6'}}
+    if method=='initialize': r={'protocolVersion':'2025-06-18','capabilities':{'tools':{}},'serverInfo':{'name':'wizard-tinfoil','version':'0.4.1'}}
     elif method=='tools/list': r={'tools':TOOLS}
     elif method=='ping': r={}
     elif method=='tools/call' and p.get('name')=='connection_status' and not p.get('arguments'):
@@ -530,7 +530,9 @@ class Handler(BaseHTTPRequestHandler):
         {type:'error', code}: before the first word as an HTTP error, after it as a final error event."""
         s=stored()
         if not s or not s.get('verifiedAt'): return self.send(401,{'type':'error','code':'signed_out','message':'Tinfoil is not connected.'})
-        payload=infer_payload(body,s.get('models') or [],grant_caller(self.headers.get('X-Wizard-Grant','')))
+        caller=grant_caller(self.headers.get('X-Wizard-Grant',''))
+        if caller is None: return self.send(403,{'type':'error','code':'provider_error','message':'Unknown caller grant.'})  # revoked since refused()
+        payload=infer_payload(body,s.get('models') or [],caller)
         if payload is None: return self.send(400,{'type':'error','code':'provider_error','message':'Invalid inference request or model.'})
         events=infer_events(s['key'],payload); text=[]
         try:
@@ -555,7 +557,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         if self.refused(path): return
-        if path=='/healthz': return self.send(200,{'ok':True,'app':'wizard-tinfoil','version':'0.3.6'})
+        if path=='/healthz': return self.send(200,{'ok':True,'app':'wizard-tinfoil','version':'0.4.1'})
         if path in ('/api/connection', '/api/status'): return self.send(200,status())
         if path=='/v1/live':
             if self.command!='GET' or self.headers.get('Upgrade','').lower()!='websocket': return self.send(400,{'error':'WebSocket upgrade required.'})
