@@ -64,6 +64,10 @@ DEEPSEEK_FLASH = re.compile(r'^deepseek-v4-1-flash(?:-(\d{4}))?$')
 # wizard-tinfoil#23 (its 'fast-private-model' switch is retired).
 REGISTERED = 3
 MODEL_REFRESH = int(os.environ.get('WIZARD_TINFOIL_MODEL_REFRESH','21600'))  # re-read Tinfoil's catalogue every 6 h
+# The first re-read comes shortly after start: app updates restart the container more often than every 6 h, so a box
+# would otherwise keep the catalogue saved when it connected (wizard-tinfoil#57). A failed re-read retries sooner.
+MODEL_REFRESH_START = int(os.environ.get('WIZARD_TINFOIL_MODEL_REFRESH_START','30'))
+MODEL_REFRESH_RETRY = int(os.environ.get('WIZARD_TINFOIL_MODEL_REFRESH_RETRY','600'))
 def chat_models(models): return [m for m in models if not any(x in m for x in NOT_CHAT)]
 # The fast private model one-off calls use (AI Look up, wizard-agent-service#885): the first of these Tinfoil serves.
 FAST = ('deepseek-v4-1-flash', 'gpt-oss-120b', 'llama3-3-70b')
@@ -418,7 +422,7 @@ TOOLS = [{'name':'billing_summary','description':'Read Tinfoil spend and credit 
 def rpc(m):
     i=m.get('id'); method=m.get('method'); p=m.get('params') or {}
     if 'id' not in m: return None
-    if method=='initialize': r={'protocolVersion':'2025-06-18','capabilities':{'tools':{}},'serverInfo':{'name':'wizard-tinfoil','version':'0.4.4'}}
+    if method=='initialize': r={'protocolVersion':'2025-06-18','capabilities':{'tools':{}},'serverInfo':{'name':'wizard-tinfoil','version':'0.4.5'}}
     elif method=='tools/list': r={'tools':TOOLS}
     elif method=='ping': r={}
     elif method=='tools/call' and p.get('name')=='connection_status' and not p.get('arguments'):
@@ -557,7 +561,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         if self.refused(path): return
-        if path=='/healthz': return self.send(200,{'ok':True,'app':'wizard-tinfoil','version':'0.4.4'})
+        if path=='/healthz': return self.send(200,{'ok':True,'app':'wizard-tinfoil','version':'0.4.5'})
         if path in ('/api/connection', '/api/status'): return self.send(200,status())
         if path=='/v1/live':
             if self.command!='GET' or self.headers.get('Upgrade','').lower()!='websocket': return self.send(400,{'error':'WebSocket upgrade required.'})
@@ -691,19 +695,27 @@ def reconcile():
                 atomic('connection.json',{**s,'agent':'private_agent','agentError':None,'picked':want})
 
 def refresh_models():
-    """Every MODEL_REFRESH seconds re-read Tinfoil's verified model list, so a new model (Kimi K3.1) becomes the
-    private choice without the owner reconnecting. Failures keep the saved connection unchanged."""
-    while MODEL_REFRESH > 0:
-        time.sleep(MODEL_REFRESH)
-        try:
-            s = stored()
-            if not s: continue
-            result = worker('verify', s['key'])
-            with LOCK:
-                cur = stored()
-                if cur and hmac.compare_digest(cur['key'], s['key']): atomic('connection.json',{**cur,**result})
-            reconcile()
-        except Exception: pass
+    """Shortly after start, then every MODEL_REFRESH seconds, re-read Tinfoil's verified model list, so a new model
+    (Kimi K3.1, a new DeepSeek Flash snapshot) becomes the private choice without the owner reconnecting. Failures keep
+    the saved connection unchanged and try again after MODEL_REFRESH_RETRY."""
+    if MODEL_REFRESH <= 0: return
+    delay = MODEL_REFRESH_START
+    while True:
+        time.sleep(delay)
+        delay = MODEL_REFRESH if refresh_once() else min(MODEL_REFRESH_RETRY, MODEL_REFRESH)
+
+def refresh_once():
+    """One re-read of the saved key's catalogue. True when done (or nothing is connected), False when it failed."""
+    try:
+        s = stored()
+        if not s: return True
+        result = worker('verify', s['key'])
+        with LOCK:
+            cur = stored()
+            if cur and hmac.compare_digest(cur['key'], s['key']): atomic('connection.json',{**cur,**result})
+        reconcile()
+        return True
+    except Exception: return False
 
 # ---- wizard.app-switches/1 ------------------------------------------------------------------------------------------
 # Owner feature switches for the Tracker's Try it (wizard-os docs/APP_SWITCHES.md). Shared block: the same text ships in

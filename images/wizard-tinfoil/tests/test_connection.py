@@ -573,3 +573,36 @@ class HandOffErrorIsReported(unittest.TestCase):
             with s.LOCK,s.progress():
                 s.worker('verify',KEY);s.PROGRESS['step']='agent';s.register(['kimi-k3'])
         self.assertEqual(seen[0],'verifying');self.assertIn('agent',seen[1:]);self.assertIsNone(s.status()['progress'])
+
+    def test_catalogue_refresh_runs_shortly_after_start_then_every_interval(self):
+        # wizard-tinfoil#57: app updates restart the container more often than every 6 h, so the first re-read must
+        # not wait a whole interval; a failed one retries sooner. Saved models move to the newest Flash snapshot.
+        old=['deepseek-v4-1-flash','glm-5-3','kimi-k3-1-pro']
+        s.atomic('connection.json',{'key':KEY,'models':old,'authenticated':True,'verifiedAt':'2026-10-24T09:00:00+00:00','agent':'registered','picked':s.ranked(old)[:3]})
+        results=iter([OSError('network not up'),{'models':old+['deepseek-v4-1-flash-1214'],'authenticated':True,'verifiedAt':'2026-12-16T12:00:00+00:00'}])
+        def verify(action,key,payload=None):
+            r=next(results)
+            if isinstance(r,Exception):raise r
+            return r
+        sleeps=[]
+        def sleep(n):
+            sleeps.append(n)
+            if len(sleeps)==3:raise SystemExit
+        try:
+            with patch.object(s,'worker',side_effect=verify),patch.object(s,'agent_call',return_value={}),patch.object(s.time,'sleep',side_effect=sleep):
+                self.assertEqual(s.stored()['verifiedAt'],'2026-10-24T09:00:00+00:00')
+                with self.assertRaises(SystemExit):s.refresh_models()
+            self.assertEqual(sleeps,[s.MODEL_REFRESH_START,s.MODEL_REFRESH_RETRY,s.MODEL_REFRESH])
+            self.assertEqual((s.MODEL_REFRESH_START,s.MODEL_REFRESH_RETRY,s.MODEL_REFRESH),(30,600,21600))
+            self.assertEqual([m['id'] for m in s.status()['models'] if m['tier']=='fast'],['deepseek-v4-1-flash-1214'])
+            self.assertEqual(s.stored()['verifiedAt'],'2026-12-16T12:00:00+00:00')
+        finally:(s.DATA/'connection.json').unlink(missing_ok=True)
+
+    def test_catalogue_refresh_failure_keeps_saved_connection(self):
+        s.atomic('connection.json',{'key':KEY,'models':['kimi-k3'],'verifiedAt':'2026-10-24T09:00:00+00:00','agent':'registered','picked':['kimi-k3']})
+        try:
+            before=(s.DATA/'connection.json').read_bytes()
+            with patch.object(s,'worker',side_effect=ValueError('down')):self.assertFalse(s.refresh_once())
+            self.assertEqual((s.DATA/'connection.json').read_bytes(),before)
+        finally:(s.DATA/'connection.json').unlink(missing_ok=True)
+        with patch.object(s,'worker',side_effect=AssertionError('no key, no call')):self.assertTrue(s.refresh_once())
