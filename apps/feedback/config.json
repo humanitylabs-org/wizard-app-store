@@ -10,8 +10,8 @@
     "utilities"
   ],
   "description": "Report a bug or ask for something new, then follow your own feedback in plain words.",
-  "tipi_version": 5,
-  "version": "0.3.4",
+  "tipi_version": 6,
+  "version": "0.3.5",
   "source": "https://github.com/humanitylabs-org/wizardos-feedback",
   "exposable": false,
   "supported_architectures": [

@@ -155,9 +155,9 @@
     {
       "id": "feedback",
       "repo": "humanitylabs-org/wizardos-feedback",
-      "commit": "a9490624bfb654805b7c9eb73b6fec23d983915d",
-      "version": "0.3.4",
-      "tipi_version": 5
+      "commit": "215cf7e208b423cdc562cc5ecc1738e9324ef4d9",
+      "version": "0.3.5",
+      "tipi_version": 6
     },
     {
       "id": "files",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "d3e7f2e4adbcd0c8011fde2ff27c780b79870a55",
-      "version": "0.2.0-unified.16.261",
-      "tipi_version": 631
+      "commit": "3e1ca5ba5bc955c3a7ef675541649e6975f0782e",
+      "version": "0.2.0-unified.16.263",
+      "tipi_version": 637
     },
     {
       "id": "wizard-microsoft",

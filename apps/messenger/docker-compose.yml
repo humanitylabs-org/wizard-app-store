@@ -1,6 +1,6 @@
 services:
   unified-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-a60cabd9475048a474a584c81cba99f5b9bf441d@sha256:a647d3d8b3bd36035a7d29518bde021a068eb7f8d401cbb599489ce36ef8f795}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-f809249c877997996f529181e4cbd05c21067f78@sha256:e6d313016f6e511b87880b6b06da4c12ed3231b67d857e92f0c15e5bf623d534}
     user: 0:0
     entrypoint:
       - python3
@@ -30,7 +30,7 @@ services:
     labels:
       runtipi.managed: "false"
   messenger:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-a60cabd9475048a474a584c81cba99f5b9bf441d@sha256:a647d3d8b3bd36035a7d29518bde021a068eb7f8d401cbb599489ce36ef8f795}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-f809249c877997996f529181e4cbd05c21067f78@sha256:e6d313016f6e511b87880b6b06da4c12ed3231b67d857e92f0c15e5bf623d534}
     read_only: true
     cap_drop:
       - ALL
@@ -52,7 +52,7 @@ services:
       MESSENGER_PORT: "8765"
       MESSENGER_AGENT_INBOX_TOKEN: ${MESSENGER_AGENT_INBOX_TOKEN:-}
       MESSENGER_AGENT_SERVICE: ${MESSENGER_AGENT_SERVICE:-http://wizard-agent-service:8787}
-      MESSENGER_VERSION: 0.2.0-unified.16.261
+      MESSENGER_VERSION: 0.2.0-unified.16.263
       UNIFIED_ENABLED: "1"
       CONNECTORS_ENABLED: "1"
       MESSENGER_CONNECTOR_SENDER_MODE: local-owner
@@ -201,7 +201,7 @@ services:
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   call-auth:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-a60cabd9475048a474a584c81cba99f5b9bf441d@sha256:a647d3d8b3bd36035a7d29518bde021a068eb7f8d401cbb599489ce36ef8f795}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-f809249c877997996f529181e4cbd05c21067f78@sha256:e6d313016f6e511b87880b6b06da4c12ed3231b67d857e92f0c15e5bf623d534}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -249,7 +249,7 @@ services:
     stop_grace_period: 10s
     restart: unless-stopped
   call-tunnel:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-a60cabd9475048a474a584c81cba99f5b9bf441d@sha256:a647d3d8b3bd36035a7d29518bde021a068eb7f8d401cbb599489ce36ef8f795}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-f809249c877997996f529181e4cbd05c21067f78@sha256:e6d313016f6e511b87880b6b06da4c12ed3231b67d857e92f0c15e5bf623d534}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -331,7 +331,7 @@ services:
       retries: 10
     restart: unless-stopped
   translation:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-a60cabd9475048a474a584c81cba99f5b9bf441d@sha256:a647d3d8b3bd36035a7d29518bde021a068eb7f8d401cbb599489ce36ef8f795}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-f809249c877997996f529181e4cbd05c21067f78@sha256:e6d313016f6e511b87880b6b06da4c12ed3231b67d857e92f0c15e5bf623d534}
     entrypoint:
       - python3
       - /app/translation.py
@@ -370,7 +370,7 @@ services:
       retries: 3
     restart: unless-stopped
   connector-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-a60cabd9475048a474a584c81cba99f5b9bf441d@sha256:a647d3d8b3bd36035a7d29518bde021a068eb7f8d401cbb599489ce36ef8f795}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-f809249c877997996f529181e4cbd05c21067f78@sha256:e6d313016f6e511b87880b6b06da4c12ed3231b67d857e92f0c15e5bf623d534}
     user: 0:0
     entrypoint:
       - python3
