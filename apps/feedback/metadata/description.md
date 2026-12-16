@@ -50,6 +50,9 @@ The GitHub token stays on this box (`DATA_DIR/private/account.json`, 0600); it i
 Appearance: shared kit only ([style guide](https://github.com/humanitylabs-org/wizard-os/blob/main/style/APP-DESIGN-RULES.md)).
 
 ## Changelog
+- **0.3.4**: The app really runs 0.3.3's code now. 0.3.3's install recipe still carried 0.3.2's server, so a fresh
+  install kept asking a new owner to sign in with GitHub before sending. The recipe is rebuilt from the source, and a
+  test keeps the two the same.
 - **0.3.3**: Anyone can send with no sign-in: the old `anonymous` switch is gone (signed out always goes through the
   team's relay, where a person reviews it first). No "Sign in with GitHub" on the main screen while sending works; the
   soft offer under Send stays for replies on every device. Fixes the onboarding's Feedback step asking a new owner to

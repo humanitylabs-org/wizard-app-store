@@ -1,7 +1,7 @@
 ---
 name: feedback
 description: Use when the owner wants to report a bug, ask for a feature, or check his feedback.
-version: 0.3.3
+version: 0.3.4
 author: Humanity Labs, Hermes Agent
 license: MIT
 platforms: [linux, macos]

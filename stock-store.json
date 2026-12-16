@@ -155,9 +155,9 @@
     {
       "id": "feedback",
       "repo": "humanitylabs-org/wizardos-feedback",
-      "commit": "4f1763cae980e4cd524d6a36ecfa9b9fdbda091b",
-      "version": "0.3.3",
-      "tipi_version": 4
+      "commit": "a9490624bfb654805b7c9eb73b6fec23d983915d",
+      "version": "0.3.4",
+      "tipi_version": 5
     },
     {
       "id": "files",
