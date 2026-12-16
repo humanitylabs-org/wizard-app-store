@@ -1,0 +1,29 @@
+# Wizard Social
+
+Opens on the network switcher (All · YouTube · Instagram · TikTok · X · Reddit · Bluesky · Mastodon · Wizard Social)
+and one feed of the people you follow there, ranked by your agent against your own plain-language rules
+(humanitylabs-org/wizard-social#7; this used to be Wizard Signal's Social tab, wizard-signal#22).
+
+Following holds who you follow per network: a platform's data-download file (Instagram, TikTok, X), pasted handles,
+subreddit names, a Bluesky or Mastodon handle whose follows are read from the public API, or YouTube subscriptions
+through the Google app (it asks the owner's permission there). The box fetches those accounts' public posts itself
+every 2 hours (free public feeds for YouTube, Reddit, Bluesky and Mastodon; SocialData for X; Apify for Instagram and
+TikTok, capped at $0.50 a run), keeps a receipt and the cost of every run, and the agent ranks them with
+`social_rules_get` / `social_rules_set`. Read-only: it never signs in to, posts to or likes anything on those networks.
+The invite-only Wizard Social network is one more network, and its own screens are inside the app (Network: your
+people, invites, your posts and your identity; the owner's key stays in their browser, encrypted). Once the owner is
+signed in there, the app links its own reading key, so the people they follow show in the feed with no separate step.
+
+Connect your networks (humanitylabs-org/wizard-social#11, on for everyone): the first
+screen and the empty Feed become one Connect screen, a tile per network saying its state in plain words; a tap runs the
+best path the box has (Google app for YouTube, SocialData by username for X, the public API for Bluesky and Mastodon,
+the owner's own sign-in plus the agent reading the following page once for Instagram, TikTok and Reddit). Uploads,
+pasted handles, intervals and keys move under "More ways and settings". The agent gets `social_connect_status`,
+`social_import_following` and `social_signin_link`.
+
+Keys: the optional install fields, or Following > Keys (saved in the app's data folder, never shown again).
+Everything lives in the app's own data folder (`/data`: `social-feed.sqlite`, `keys.json`, `receipts/`,
+`social-agent.key`). `/api/switches` lists no switch: the feed and the Connect screen are on for everyone.
+
+Moving a Social tab over from Wizard Signal: `python3 feed/move_from_signal.py --from <Signal data folder>
+--to <this app's data folder> --signal-env <Signal's app.env> --delete-source` (skill/SKILL.md).
