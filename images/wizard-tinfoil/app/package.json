@@ -1,6 +1,6 @@
 {
   "name": "wizard-tinfoil-realtime",
-  "version": "0.4.2",
+  "version": "0.4.4",
   "private": true,
   "type": "module",
   "engines": {"node": ">=22.13"},
