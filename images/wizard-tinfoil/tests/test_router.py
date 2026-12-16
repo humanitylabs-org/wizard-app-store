@@ -139,7 +139,7 @@ class SDKTests(unittest.TestCase):
             seen.append('attested')
             def create(**kw):
                 seen.append(kw)
-                return iter(NS(model_dump=lambda mode,c=c:c) for c in chunks)
+                return iter(NS(model_dump_json=lambda c=c:json.dumps(c)) for c in chunks)
             return NS(client=NS(max_retries=0,close=lambda:seen.append('closed')),chat=NS(completions=NS(create=create)))
         return factory
     def test_sdk_stream_mapping(self):
@@ -149,6 +149,9 @@ class SDKTests(unittest.TestCase):
         p.router_infer({'key':KEY,'payload':{'model':MODEL,'stream':True}},out.append,self.client(chunks,seen))
         self.assertEqual(out,[{'type':'delta','text':'Hello'},{'type':'done','model':MODEL,'usage':{'total_tokens':3}}])
         self.assertEqual(seen[0],'attested'); self.assertEqual(seen[-1],'closed')
+    def test_text_without_finish_reason_still_completes(self):
+        out=[]; p.router_infer({'key':KEY,'payload':{'model':MODEL}},out.append,self.client([{'model':MODEL,'choices':[{'delta':{'content':'Hi'}}]}],[]))
+        self.assertEqual(out,[{'type':'delta','text':'Hi'},{'type':'done','model':MODEL,'usage':{}}])
     def test_missing_finish_or_wrong_effective_model_fail_closed(self):
         for chunks in [[],[{'model':'wrong','choices':[]}],[{'model':MODEL,'choices':[]}]]:
             out=[]; p.router_infer({'key':KEY,'payload':{'model':MODEL}},out.append,self.client(chunks,[]))

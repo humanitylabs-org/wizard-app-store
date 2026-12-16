@@ -55,18 +55,19 @@ def router_infer(request, emit, factory=None):
         client = factory(api_key=request['key'], timeout=30)
         client.client.max_retries = 0
         expected = request['payload']['model']
-        effective, usage, finished = None, {}, False
+        effective, usage, finished, said = None, {}, False, False
         for chunk in client.chat.completions.create(**request['payload']):
-            data = chunk.model_dump(mode='json')
+            data = json.loads(chunk.model_dump_json())
             if data.get('model'):
                 effective = data['model']
                 if effective != expected: raise ValueError('Effective model differs')
             if isinstance(data.get('usage'), dict): usage = data['usage']
             for choice in data.get('choices', []):
                 text = (choice.get('delta') or {}).get('content')
-                if isinstance(text, str) and text: emit({'type': 'delta', 'text': text})
+                if isinstance(text, str) and text: emit({'type': 'delta', 'text': text}); said = True
                 if choice.get('finish_reason') is not None: finished = True
-        if effective != expected or not finished: raise ValueError('Incomplete stream')
+        # A stream that ends with neither a finish reason nor any text is incomplete (fail closed).
+        if effective != expected or not (finished or said): raise ValueError('Incomplete stream')
         emit({'type': 'done', 'model': effective, 'usage': usage})
     except Exception as error:
         emit({'type': 'error', 'code': error_code(error)})
