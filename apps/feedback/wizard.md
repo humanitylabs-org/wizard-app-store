@@ -4,7 +4,7 @@ id: feedback
 name: Feedback
 type: service
 category: app
-version: 0.3.2
+version: 0.3.3
 summary: Report a bug or ask for something new, and follow your own feedback in plain words.
 license: MIT
 source: https://github.com/humanitylabs-org/wizardos-feedback
@@ -53,8 +53,8 @@ skipped). No repo names, labels or numbers are shown.
   History is `org:humanitylabs-org author:<login> is:issue` (60 s cache), so Tracker-filed items show too.
 - **Signed in, not on the team** (or membership unknown): sends through the relay whenever a relay address is set
   (`FEEDBACK_RELAY_URL` env or `relay_url` in `DATA_DIR/policy.json`), passing `gh_token`.
-- **Not signed in**: one-tap send through the relay when the address is set *and* the app switch `anonymous` is on
-  (off by default). Under Send a soft line offers "Sign in with GitHub to follow it from any device and see replies
+- **Not signed in**: one-tap send through the relay (built-in address), no sign-in and no switch (0.3.3: a new owner
+  never needs GitHub to send feedback). Under Send a soft line offers "Sign in with GitHub to follow it from any device and see replies
   from the team" (starts the same device-flow sign-in; never blocks sending). After sending, a thank-you card: "Someone on the
   team will look at it soon. You can follow it below." The relay decides who goes straight to the builder and who waits for a person
   ("Waiting for the team to look at it").
@@ -89,6 +89,10 @@ The GitHub token stays on this box (`DATA_DIR/private/account.json`, 0600); it i
 Appearance: shared kit only ([style guide](https://github.com/humanitylabs-org/wizard-os/blob/main/style/APP-DESIGN-RULES.md)).
 
 ## Changelog
+- **0.3.3**: Anyone can send with no sign-in: the old `anonymous` switch is gone (signed out always goes through the
+  team's relay, where a person reviews it first). No "Sign in with GitHub" on the main screen while sending works; the
+  soft offer under Send stays for replies on every device. Fixes the onboarding's Feedback step asking a new owner to
+  sign in with GitHub.
 - **0.3.2**: Works straight from the Store: a fresh install reaches the team's relay with no setup, so anyone can send feedback.
 - **0.3.1**: Calmer page: the welcome card is gone — just the title and one **Report or request** button; the list is flat
   rows with thin dividers (no cards), smaller status pills and progress dots. Filter chips **All · Open · Done · Declined**
