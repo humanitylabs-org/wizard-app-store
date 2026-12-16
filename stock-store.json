@@ -85,14 +85,14 @@
     {
       "id": "wizard-calendar",
       "repo": "humanitylabs-org/wizard-calendar",
-      "commit": "457d34e752262af38057be79b59162af072b4e0c",
-      "version": "0.3.44",
-      "tipi_version": 74,
+      "commit": "ade9004c9f3ff0e20dc850895847cdeb9b45cf65",
+      "version": "0.3.45",
+      "tipi_version": 76,
       "images": [
         {
           "service": "wizard-calendar",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-457d34e75226-ccf65b31@sha256:4d7593db98df3729a7996f1038ebbc6d096b621a69a1a5c2e28d759c351a4528"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-ade9004c9f3f-07025fe3@sha256:01538a1ea68c08b71d10bb357f7adfeedb0564d23dd0dc10e6779fc7d1ac7da0"
         }
       ]
     },
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "de0f493dff2e4c25e0ed93389113b3bd75523517",
-      "version": "0.2.0-unified.16.270",
-      "tipi_version": 652
+      "commit": "d3a93873d6704fcbc15b80a624c02c488460f81e",
+      "version": "0.2.0-unified.16.274",
+      "tipi_version": 660
     },
     {
       "id": "wizard-microsoft",
@@ -412,6 +412,20 @@
       "tipi_version": 17
     },
     {
+      "id": "wizard-social",
+      "repo": "humanitylabs-org/wizard-social",
+      "commit": "6d2ef8aa6a8362d7ed50cc8139d9cb38e1d379af",
+      "version": "0.4.15",
+      "tipi_version": 27,
+      "images": [
+        {
+          "service": "wizard-social",
+          "kind": "source",
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-social-wizard-social-6d2ef8aa6a83-621d9bda@sha256:9d433b81fabea4c720111e10da5bc48a625a53448a08d67aa961d9b7cbfa3e6e"
+        }
+      ]
+    },
+    {
       "id": "sovereignty",
       "repo": "humanitylabs-org/sovereignty",
       "commit": "eb8550a2a7f62b48f34abc7953587cf00025505d",
@@ -508,20 +522,6 @@
       "commit": "8ab65811871a744555329c0f7dfeb9fa6bdd624d",
       "version": "0.3.0-candidate.20261012",
       "tipi_version": 42
-    },
-    {
-      "id": "wizard-social",
-      "repo": "humanitylabs-org/wizard-social",
-      "commit": "3a85a44a954dbfea0ae3d32c71b42387acd5ac2e",
-      "version": "0.4.10",
-      "tipi_version": 21,
-      "images": [
-        {
-          "service": "wizard-social",
-          "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-social-wizard-social-3a85a44a954d-3b43ec9c@sha256:f61166300e5838153cb868bc48abf603139722fe29ade7d5f2dc660b6be37e5c"
-        }
-      ]
     },
     {
       "id": "wizardos-tracker",

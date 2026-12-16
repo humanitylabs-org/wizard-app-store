@@ -1,10 +1,10 @@
 ---
 wizard: 0.2
 id: wizard-social
-name: Wizard Social
+name: Social
 type: service
 category: app
-version: 0.4.10
+version: 0.4.15
 summary: Everyone you follow on YouTube, Instagram, TikTok, X, Reddit, Bluesky, Mastodon and Wizard Social in one feed your agent ranks.
 personal_data: reads who you follow and their public posts
 tags: [communication]
@@ -32,12 +32,25 @@ system: false
 uses: [wizard-google, messenger, browser]
 needs: []
 health: /healthz
+# Other sites' links Wizard opens here (wizard-os spec/WIZARD_MD.md "Links the app opens", wizard-ux#3037): an X post
+# tapped anywhere in Wizard opens this app's post view, when the owner's switch wizard/app-links is on.
+opens_links:
+  - match: "https://x.com/*/status/*"
+    open: "/?post={url}"
+  - match: "https://twitter.com/*/status/*"
+    open: "/?post={url}"
+  - match: "https://www.x.com/*/status/*"
+    open: "/?post={url}"
+  - match: "https://www.twitter.com/*/status/*"
+    open: "/?post={url}"
+  - match: "https://mobile.twitter.com/*/status/*"
+    open: "/?post={url}"
 switches:
   contract: wizard.app-switches/1
   path: /api/switches
 ---
 
-# Wizard Social
+# Social
 
 Opens on the network switcher (All · YouTube · Instagram · TikTok · X · Reddit · Bluesky · Mastodon · Wizard Social)
 and one feed of the people you follow there, ranked by your agent against your own plain-language rules
@@ -59,6 +72,14 @@ best path the box has (Google app for YouTube, SocialData by username for X, the
 the owner's own sign-in plus the agent reading the following page once for Instagram, TikTok and Reddit). Uploads,
 pasted handles, intervals and keys move under "More ways and settings". The agent gets `social_connect_status`,
 `social_import_following` and `social_signin_link`.
+
+One X post from its link (humanitylabs-org/wizard-social#39, on for everyone): `/?post=<x.com or twitter.com
+/<user>/status/<id> link>` opens that one post (text, author, photos and video, the quoted post) read free from X's
+public embed and cached in `xposts/`, with Open in X; Show replies loads its replies from SocialData only on that tap
+(else See replies on X); a deleted or private post shows a plain message. The agent gets `social_post_get {url}`.
+`opens_links` declares those X post links (x.com, twitter.com, www./mobile.), so with the shell's switch
+`wizard/app-links` on (humanitylabs-org/wizard-ux#3037) a post link tapped in Messenger, a chat, Mail or Notes opens
+here beside the chat instead of on X; its top bar offers the original on X.
 
 Keys: the optional install fields, or Following > Keys (saved in the app's data folder, never shown again).
 Everything lives in the app's own data folder (`/data`: `social-feed.sqlite`, `keys.json`, `receipts/`,

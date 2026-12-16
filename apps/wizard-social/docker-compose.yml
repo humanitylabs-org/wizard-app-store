@@ -1,6 +1,6 @@
 services:
   wizard-social:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-social-wizard-social-3a85a44a954d-3b43ec9c@sha256:f61166300e5838153cb868bc48abf603139722fe29ade7d5f2dc660b6be37e5c
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-social-wizard-social-6d2ef8aa6a83-621d9bda@sha256:9d433b81fabea4c720111e10da5bc48a625a53448a08d67aa961d9b7cbfa3e6e
     working_dir: /app/feed
     command:
       - python
