@@ -89,6 +89,12 @@ class InferTests(unittest.TestCase):
             for header in ({'X-Wizard-Grant': ''}, {'X-Wizard-Grant': OTHER}, {'X-Wizard-Grant': 'x' * 64}, {'Origin': self.base}, {'Tailscale-User-Login': 'a@b.c'}, {'X-Forwarded-For': '1.2.3.4'}, {'Host': 'evil.invalid'}):
                 self.assertEqual(self.post(self.ask(), header)[0], 403, header)
 
+    def test_grant_revoked_after_the_gate_refuses(self):
+        # The grants file is re-read in infer(): a grant revoked between the gate and the call is refused, not a 500.
+        with patch.object(s, 'infer_caller_ok', return_value=True), patch.object(s, 'infer_events', side_effect=AssertionError('must not run')):
+            code, _, text = self.post(self.ask(), {'X-Wizard-Grant': 'x' * 64})
+        self.assertEqual((code, json.loads(text)['code']), (403, 'provider_error'))
+
     def test_no_grants_file_refuses(self):
         saved = s.GRANTS_FILE; s.GRANTS_FILE = str(Path(self.temp.name) / 'missing.json')
         try:
