@@ -232,9 +232,9 @@
     {
       "id": "importer",
       "repo": "humanitylabs-org/wizard-importer",
-      "commit": "2462b33add201faf75c3443f50cc87e16e62a45d",
-      "version": "0.1.19",
-      "tipi_version": 26
+      "commit": "095393a614fccd4999aca179c69146b965eca467",
+      "version": "0.1.20",
+      "tipi_version": 27
     },
     {
       "id": "wizard-mail",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "8dc9cb2dfc641bec281f38b5b8b6048f783ea5bf",
-      "version": "0.2.0-unified.16.269",
-      "tipi_version": 650
+      "commit": "de0f493dff2e4c25e0ed93389113b3bd75523517",
+      "version": "0.2.0-unified.16.270",
+      "tipi_version": 652
     },
     {
       "id": "wizard-microsoft",
