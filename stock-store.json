@@ -85,14 +85,14 @@
     {
       "id": "wizard-calendar",
       "repo": "humanitylabs-org/wizard-calendar",
-      "commit": "c19efdb409d010a381e6e0aa7c60b68d6d4dae66",
-      "version": "0.3.43",
-      "tipi_version": 72,
+      "commit": "457d34e752262af38057be79b59162af072b4e0c",
+      "version": "0.3.44",
+      "tipi_version": 74,
       "images": [
         {
           "service": "wizard-calendar",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-c19efdb409d0-ec27deb6@sha256:755c88dcd13bc67a60643e19b423f2224d0bed372e75ee8e7220672f4f518207"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-457d34e75226-ccf65b31@sha256:4d7593db98df3729a7996f1038ebbc6d096b621a69a1a5c2e28d759c351a4528"
         }
       ]
     },
@@ -197,9 +197,9 @@
     {
       "id": "wizard-google",
       "repo": "humanitylabs-org/wizard-google",
-      "commit": "271f51cc11806254c9c17be376cb372fa91d0a5a",
-      "version": "0.5.8",
-      "tipi_version": 51
+      "commit": "c87f656632f4a076b5692d351db83e5e8f0d874f",
+      "version": "0.5.9",
+      "tipi_version": 54
     },
     {
       "id": "wizard-health",
@@ -232,16 +232,16 @@
     {
       "id": "importer",
       "repo": "humanitylabs-org/wizard-importer",
-      "commit": "42e8a5f76dc98ae8a8c786885d6d69c2b914d5a3",
-      "version": "0.1.18",
-      "tipi_version": 25
+      "commit": "2462b33add201faf75c3443f50cc87e16e62a45d",
+      "version": "0.1.19",
+      "tipi_version": 26
     },
     {
       "id": "wizard-mail",
       "repo": "humanitylabs-org/wizard-mail",
-      "commit": "b3c70069034a21a2699bb71d108569ae2ffdf524",
-      "version": "0.16.0",
-      "tipi_version": 54
+      "commit": "25d37374699b13cf6ae19b62f810377ae55caa1a",
+      "version": "0.16.1",
+      "tipi_version": 56
     },
     {
       "id": "wizard-manager",
@@ -267,9 +267,9 @@
     {
       "id": "wizard-microsoft",
       "repo": "humanitylabs-org/wizard-microsoft",
-      "commit": "b991d91650b9d054425202552de8eb489e929f8a",
-      "version": "0.4.3",
-      "tipi_version": 22
+      "commit": "e5d80f143fa719896b6c94152ddf4fcf255cdc41",
+      "version": "0.4.4",
+      "tipi_version": 24
     },
     {
       "id": "wizard-monarch",
@@ -393,9 +393,9 @@
     {
       "id": "wizard-search",
       "repo": "humanitylabs-org/wizard-search",
-      "commit": "e8f2be8edd7313e3456821a0af93f80b47b7ab54",
-      "version": "0.3.21",
-      "tipi_version": 72
+      "commit": "33dc49218d44193ea7d1c6e7e0a8fd92e2a3ccf1",
+      "version": "0.3.22",
+      "tipi_version": 75
     },
     {
       "id": "secret-drop",
@@ -407,9 +407,9 @@
     {
       "id": "wizard-simplefin",
       "repo": "humanitylabs-org/wizard-simplefin",
-      "commit": "a369b2397e09e25cbb3e0a11c0f70bb28ba20adf",
-      "version": "0.1.11",
-      "tipi_version": 15
+      "commit": "d3beb1f1d969e84f75ab90002a5e3c50781c00d7",
+      "version": "0.1.12",
+      "tipi_version": 17
     },
     {
       "id": "sovereignty",
@@ -421,9 +421,9 @@
     {
       "id": "wizard-tinfoil",
       "repo": "humanitylabs-org/wizard-tinfoil",
-      "commit": "cb322b743b6f4a1f0739e58977b70adb4ecc3286",
-      "version": "0.3.24",
-      "tipi_version": 58
+      "commit": "231158ec2f85d0ff0a1997463a648a23e613daa9",
+      "version": "0.4.3",
+      "tipi_version": 60
     },
     {
       "id": "transcriber",

@@ -4,7 +4,8 @@ id: wizard-tinfoil
 name: Tinfoil
 type: external
 category: system
-version: 0.3.24
+private: true
+version: 0.4.3
 summary: Private AI. Connect your Tinfoil API key and your agent gets a private, enclave-verified model.
 tags: [security]
 license: MIT
@@ -29,7 +30,7 @@ view:
     path: web
     build: python3 app/build_view.py
     dist: web
-provides: [ai-connection, tinfoil-api-key, private-inference]
+provides: [ai-connection, tinfoil-api-key, private-inference, live-transcription]
 private_inference:
   kind: attested-relay
   client: tinfoil

@@ -1,6 +1,6 @@
 services:
   wizard-calendar:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-c19efdb409d0-ec27deb6@sha256:755c88dcd13bc67a60643e19b423f2224d0bed372e75ee8e7220672f4f518207
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-457d34e75226-ccf65b31@sha256:4d7593db98df3729a7996f1038ebbc6d096b621a69a1a5c2e28d759c351a4528
     user: 0:0
     working_dir: /app
     cap_drop:
