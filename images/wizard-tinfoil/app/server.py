@@ -408,7 +408,7 @@ TOOLS = [{'name':'billing_summary','description':'Read Tinfoil spend and credit 
 def rpc(m):
     i=m.get('id'); method=m.get('method'); p=m.get('params') or {}
     if 'id' not in m: return None
-    if method=='initialize': r={'protocolVersion':'2025-06-18','capabilities':{'tools':{}},'serverInfo':{'name':'wizard-tinfoil','version':'0.4.1'}}
+    if method=='initialize': r={'protocolVersion':'2025-06-18','capabilities':{'tools':{}},'serverInfo':{'name':'wizard-tinfoil','version':'0.4.2'}}
     elif method=='tools/list': r={'tools':TOOLS}
     elif method=='ping': r={}
     elif method=='tools/call' and p.get('name')=='connection_status' and not p.get('arguments'):
@@ -480,16 +480,6 @@ def infer_events(key, payload):
         if process.poll() is None: process.kill()
         process.wait(); process.stdout.close()
 
-def infer_text(sse):
-    """The answer text in a chat-completions SSE body (content only, never reasoning)."""
-    out=[]
-    for line in sse.splitlines():
-        if not line.startswith('data: ') or line=='data: [DONE]': continue
-        for choice in json.loads(line[6:]).get('choices') or []:
-            piece=(choice.get('delta') or {}).get('content')
-            if isinstance(piece,str): out.append(piece)
-    return ''.join(out).strip()
-
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
     def send(self,code,obj=None,kind='application/json'):
@@ -557,7 +547,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         if self.refused(path): return
-        if path=='/healthz': return self.send(200,{'ok':True,'app':'wizard-tinfoil','version':'0.4.1'})
+        if path=='/healthz': return self.send(200,{'ok':True,'app':'wizard-tinfoil','version':'0.4.2'})
         if path in ('/api/connection', '/api/status'): return self.send(200,status())
         if path=='/v1/live':
             if self.command!='GET' or self.headers.get('Upgrade','').lower()!='websocket': return self.send(400,{'error':'WebSocket upgrade required.'})
