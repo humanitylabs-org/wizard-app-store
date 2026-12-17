@@ -178,6 +178,7 @@ Phone: things only the Android app can do: Wizard Everywhere (floating orb), sid
 Settings › Try new features lists unfinished features A to Z, each 'by <author>'. Only on the For testers channel; on For everyone they stay hidden, off. The same switches are in the WizardOS Tracker app (Try it). Choices follow the owner to every device.
 
 - **Answers to your questions in Inbox**: Once, with the verdict.
+- **Archived opens inside Sent**: Unfolds under Sent.
 - **Chat beside Inbox and Sent**: Daily as one chat.
 - **Ignored offers stop asking**: Ignored offers lapse.
 - **Installed app files lock**: Can the agent edit app files. Where: Settings › Privacy.
