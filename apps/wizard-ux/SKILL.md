@@ -178,11 +178,14 @@ Phone: things only the Android app can do: Wizard Everywhere (floating orb), sid
 Settings › Try new features lists unfinished features A to Z, each 'by <author>'. Only on the For testers channel; on For everyone they stay hidden, off. The same switches are in the WizardOS Tracker app (Try it). Choices follow the owner to every device.
 
 - **Answers to your questions in Inbox**: Once, with the verdict.
+- **Chat beside Inbox and Sent**: Daily as one chat.
 - **Ignored offers stop asking**: Ignored offers lapse.
+- **Installed app files lock**: Can the agent edit app files. Where: Settings › Privacy.
 - **Links open in apps**: X posts in Social.
+- **Look up in notes**: Notes, chats.
 - **Looks**: Whole-window Looks.
 - **Notifications like a Mac**: Mac-style cards.
-- **Phone steps in Devices**: Not set up: Tailscale, app, pair.
+- **Phone steps in Devices**: Tailscale, app, pair.
 - **Voice calls in apps**: Voice calls.
 - **Working chats in Inbox**: At its bottom.
 
@@ -192,7 +195,7 @@ Switches that are ordinary settings or views, not tester switches:
 - **Send and go**: On desktop, sending opens a fresh chat. Where: Settings › Appearance › Desktop.
 - **Short answer first**: One-line answer first. Where: Settings › Chats & app screens › Replies.
 - **Tell the team about failed updates**: Files update bugs. Where: Settings › About & updates › Updates › Tell the team about failed updates.
-- **Private first setup**: New installs start private with Tinfoil. Where: Settings › AI › Setup.
+- **Private first setup**: New installs start on Tinfoil. Where: Settings › AI › Setup.
 - **Bottom app bar on desktop**: Any width. Where: Settings › Appearance › Bottom app bar on desktop.
 - **Chats left, Apps right**: Wide. Where: Settings › Appearance › Desktop.
 - **Share feature counts**: Shares tried switches. Where: Settings › Privacy › Feature counts.
@@ -201,95 +204,23 @@ Switches that are ordinary settings or views, not tester switches:
 - **Apps column follows the split**: Apps in split. Where: Settings › Appearance › Desktop.
 
 No longer switches (owners and old chats may still name them):
-- **Paused reply capsule**: on for all.
-- **Lighter desktop Chats**: on for all.
-- **Triple tap AI chats for a New chat**: on for all.
-- **Sent's running count**: on for all.
+- On for all: In-chat send; Paused reply capsule; Lighter desktop Chats; Triple tap AI chats for a New chat; Sent's running count; Quiet app updates; Best for lines in the model menu; Working clock in chats; Wizard switcher always at top left; Clear restarts; First-time tips; Reply link card at the top; Fixed desktop orb; Phone icons for AI Chats and Messages on desktop; Inbox counts unread chats; Alert cards in one row; Devices page in Settings; Approved phone navigation; Rail Settings gear; Cool glowing tag icons in AI chats; Install on build replies; Chat actions that fit the moment; Long-task done note; Resources looks like the folder menu; Alerts look like alerts; Messages tile opens the app's filters; Muted-neon outline icons in AI chats; App icons open in Wizard; Bigger text and Text size; Calm offline card; Now playing; One-tap Snooze; One app frame; App Store in Apps menu; Search Try new features; Alerts as equal cards; Big phone bar icons; Smaller phone bar icons; Tell me when Hermes is behind; Desktop keys refresh; Zoom buttons; Preview apps your agent builds; Clear status marks in Chats; Subject avatars in Chats; No agent name, one agent; Reply buttons under a folded reply; Bar tab reads AI chats; Tidier Try new features; Archive stays archived; Tags tab once you add one; Repair the agent's Wizard connection; Bar: short names; Hold cards within thumb reach; Agent does Google setup; Filled phone bar; Send some answers; Chat header; Messenger in Recent; Tag icons; Icons for every tag; Folders instead of tags; Orb sees what you watch; App header; Choose what buzzes your phone; Full screen Exit capsule; Orb in every app; Phone bar in a narrow window; App Store as a panel; Reply shortcuts; Inbox and Sent tabs; Short app names in app lists; Menu points at its slot; Load apps when their desk is shown; Slim chat rows; Check for updates; One UI icon count; Plain plus on New chat; Swipe pop-ups away; Link card inside the reply.
 - **Menu hint on the Messages tile**: dropped.
-- **Quiet app updates**: on for all.
-- **Best for lines in the model menu**: on for all.
-- **Working clock in chats**: on for all.
-- **Wizard switcher always at top left**: on for all.
-- **Clear restarts**: on for all.
-- **First-time tips**: on for all.
-- **Reply link card at the top**: on for all.
-- **Fixed desktop orb**: on for all.
-- **Phone icons for AI Chats and Messages on desktop**: on for all.
-- **Inbox counts unread chats**: on for all.
-- **Alert cards in one row**: on for all.
-- **Devices page in Settings**: on for all.
-- **Approved phone navigation**: on for all.
-- **Rail Settings gear**: on for all.
-- **Cool glowing tag icons in AI chats**: on for all.
-- **Install on build replies**: on for all.
-- **Chat actions that fit the moment**: on for all.
-- **Long-task done note**: on for all.
-- **Resources looks like the folder menu**: on for all.
-- **Alerts look like alerts**: on for all.
-- **Messages tile opens the app's filters**: on for all.
-- **Muted-neon outline icons in AI chats**: on for all.
-- **App icons open in Wizard**: on for all.
-- **Bigger text and Text size**: on for all.
 - **Summary or full reply**: opt-in now.
-- **Calm offline card**: on for all.
-- **Now playing**: on for all.
-- **One-tap Snooze**: on for all.
-- **One app frame**: on for all.
-- **App Store in Apps menu**: on for all.
-- **Search Try new features**: on for all.
-- **Alerts as equal cards**: on for all.
-- **Big phone bar icons**: on for all.
-- **Smaller phone bar icons**: on for all.
-- **Tell me when Hermes is behind**: on for all.
-- **Desktop keys refresh**: on for all.
-- **Zoom buttons**: on for all.
-- **Preview apps your agent builds**: on for all.
-- **Clear status marks in Chats**: on for all.
-- **Subject avatars in Chats**: on for all.
-- **No agent name, one agent**: on for all.
-- **Reply buttons under a folded reply**: on for all.
-- **Bar tab reads AI chats**: on for all.
-- **Tidier Try new features**: on for all.
-- **Archive stays archived**: on for all.
-- **Tags tab once you add one**: on for all.
-- **Repair the agent's Wizard connection**: on for all.
-- **Bar: short names**: on for all.
-- **Hold cards within thumb reach**: on for all.
-- **Agent does Google setup**: on for all.
-- **Filled phone bar**: on for all.
-- **Send some answers**: on for all.
-- **Chat header**: on for all.
-- **Messenger in Recent**: on for all.
-- **Tag icons**: on for all.
-- **Icons for every tag**: on for all.
 - **Scan to add a Wizard**: on for all: Add a Wizard leads with Scan QR code.
-- **Folders instead of tags**: on for all.
-- **Orb sees what you watch**: on for all.
-- **App header**: on for all.
-- **Choose what buzzes your phone**: on for all.
-- **Full screen Exit capsule**: on for all.
-- **Orb in every app**: on for all.
 - **Pinned apps menu**: on for all: Pinned, View all apps, Get.
 - **App rail on the left**: on for all: desktop apps column on the left.
 - **AI chats pill bar**: on for all: Inbox · Sent · Archived at the bottom by the +.
-- **Phone bar in a narrow window**: on for all.
 - **Tags open as chat lists**: on for all: a tag lists its chats, each marked Inbox, Sent or Archived.
 - **Lit phone bar**: on for all: names every slot, lit tab.
-- **App Store as a panel**: on for all.
 - **Links in Apps**: on for all: a phone chat link opens in Apps; Back returns to the chat.
-- **Reply shortcuts**: on for all.
 - **Didn't need me tap**: on for all: a vote chip under the last reply.
-- **Inbox and Sent tabs**: on for all.
-- **Short app names in app lists**: on for all.
 - **One menu on the bar**: on for all: Messenger, Apps and AI Chats share one menu.
-- **Menu points at its slot**: on for all.
-- **Load apps when their desk is shown**: on for all.
 - **Back to the thread you came from**: on for all: desktop ‹ <thread> goes back up a link.
 - **Mark done finishes it**: on for all: archives when nothing else waits; tells the agent.
 - **Buttons that tick things off in apps**: on for all: a reply button can tick an app step.
 - **Apps borrow the meeting mic**: on for all: apps use the mic while a meeting records.
 - **Automatic chat tags**: on for all: chats tagged by topic.
-- **Slim chat rows**: on for all.
 - **Catch me up clears Sent**: on for all, any age.
 - **Open the holding app**: on for everyone: the update banner opens an app holding unsaved work.
 - **Archive on top**: removed: Archive is always the last Chats section.
@@ -313,7 +244,6 @@ No longer switches (owners and old chats may still name them):
 - **Why a reply failed**: on for all: Chats › Errors and the thread say why a reply failed.
 - **Thread tracker**: retired: Needs you shows on the reply that needs the owner and in Inbox.
 - **Working chats wait in Sent**: on for all: waits in Sent › Working with its spinner.
-- **Check for updates**: on for all.
 - **One quiet phone notification**: on for all: no Ready line, push is the Messenger Unread line.
 - **Stop write loops**: on for all: repeated saves are held back.
 - **Apps in Updates**: on for all: Settings › About & updates › Apps.
@@ -321,14 +251,10 @@ No longer switches (owners and old chats may still name them):
 - **Wizard for Mac in About & updates**: on for all: a Wizard for Mac group in About & updates.
 - **Reply to Telegram and Slack chats**: on for all: reply in Chats to a Telegram or Slack chat via that app.
 - **Models from your connectors**: removed: the model menu lists every connected AI's models.
-- **One UI icon count**: on for all.
 - **Instant home-screen apps**: on for all: Android home icons open on their last screen.
 - **Instant phone notifications**: on for all: Android notifications arrive in seconds.
 - **Phone recovery mode**: on for all: Android, after a frozen start.
-- **Plain plus on New chat**: on for all.
-- **Swipe pop-ups away**: on for all.
 - **Links wait for a tap**: on for all: desktop, a link waits on a card until you tap Open.
-- **Link card inside the reply**: on for all.
 
 ## How do I…
 
