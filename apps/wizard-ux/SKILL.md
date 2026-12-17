@@ -27,7 +27,7 @@ Every screen, Settings page and feature switch of the Wizard interface (the phon
 - **Chats › Snoozed**: Chats you snoozed (row menu › Snooze, pick when); they come back to Ready at that time, or Restore now.
 - **Chats › Archive**: Chats you archived (or done notifications); Restore brings one back. Archive is always the last section.
 - **Chats › Drafts**: An older link name; it opens Chats (unsent words stay in each chat's own box).
-- **Apps**: Every installed app, with search; each opens on its own desk (desktop AI apps view: as a panel beside the chat). Desktop: AI apps view: the Apps column on the right (pinned apps, then open ones; + Add an app lists the rest and Get more; Tidy closes apps unused for 24 h, with Undo); any view: search (⌥Space). Phone: swipe the orb up.
+- **Apps**: Every installed app, with search; each opens on its own desk (desktop AI apps view: a panel beside the chat). Desktop: AI apps view: the Apps column on the right (pinned apps, then open ones; + Add an app lists the rest and Get more; Tidy closes apps unused for 24 h, with Undo); any view: search (⌥Space). Phone: swipe the orb up.
 - **App Store**: Get new apps for this Wizard: each app's page with Get / Open. Desktop: Apps column › + Add an app › Get more, or search 'App Store' (⌥Space). Phone: apps menu › View all apps › App Store: a panel.
 - **App Store install link**: A link that opens one app's page in the App Store to install it; an app your agent built opens an Install sheet.
 - **Agents**: The Agents app: your agents (main and others), each with its own chats, look and what it may use.
@@ -50,7 +50,7 @@ Every screen, Settings page and feature switch of the Wizard interface (the phon
 
 ## Settings
 
-Open Settings: desktop, the cog at the bottom left under the chats list (Desks view: the top-bar gear, ⌥,); phone, the gear at the top right of Home, or hold the orb and say 'settings'. Settings is a list of pages; empty pages hide. Phone and desktop show the same pages.
+Open Settings: desktop, the cog at the bottom left under the chats list (Desks view: the top-bar gear, ⌥,); phone, the gear at the top right of Home, or hold the orb and say 'settings'. Phone and desktop show the same pages; empty ones hide.
 Search settings: the box at the top of the Settings list. Typing keeps only the pages that mention the words and marks them on the open page, scrolled to the first; Esc clears it, Enter opens the first page.
 
 ### System › Your network
@@ -85,9 +85,9 @@ Appearance: the skin (look), colors, mode, background, desktop view, window opac
 - Text size: Small to Larger, this device.
 
 ### Try new features
-Try new features: the feature switches (see below). (only on the For testers channel, when there are switches).
+Try new features: see Feature switches. (only on the For testers channel, when there are switches).
 - Try new features: unfinished features to try, A to Z.
-  - Try new features: the feature switches, see Feature switches below
+  - Try new features: see Feature switches below
 
 ### Chats & app screens
 Chats & app screens: how Chats behaves and looks, which Chats app is the default, and app screens.
@@ -147,7 +147,7 @@ Schedules: jobs the agent runs on a timer (e.g. a daily summary), with their nex
 
 ### About & updates
 About & updates: update WizardOS (Automatic, Ask me or Off), the release channel (For everyone or For testers), versions, connection status, and Gestures & help.
-- WizardOS (server): version and status, and Check for updates (looks now). Updates: Automatic at night when quiet; Ask me asks; Off never checks. Channel: For everyone (tested 3 days) or For testers (every release). A ready update shows Install. Wizard for Mac: version, Check for updates, Update and restart.
+- WizardOS (server): version and status, and Check for updates. Updates: Automatic (quiet nights), Ask me, or Off. Channel: For everyone (tested 3 days) or For testers (every release). A ready update shows Install. Wizard for Mac: version, Check for updates, Update and restart.
   - Apps: every installed app with its version and the newest, Update now, Retry, Hold, and Automatic / Ask me for app updates (Automatic checks and updates apps every hour)
   - WizardOS (server) {version}: the installed server version
   - Automatic: installs 1–5 a.m. your time, when Wizard is quiet
@@ -155,7 +155,7 @@ About & updates: update WizardOS (Automatic, Ask me or Off), the release channel
   - For testers: every new release as soon as it's out; shows Try new features
   - For everyone: releases testers have used for about 3 days
   - Check for updates: looks right now instead of waiting for the ~10 min cache
-- Tell the team about failed updates: when an app or WizardOS update fails, your Wizard files a bug for the team (or adds to the open one) with the versions and the error, and the notification says the team was told. Off by default.
+- Tell the team about failed updates: when an app or WizardOS update fails, your Wizard files a bug for the team (or adds to the open one) with the versions and the error; the notification says so. Off by default.
   - Updates: Tell the team about failed updates, off by default
 - Wizard: this device's connection and address; interface and server update apart. Technical details: interface revision. Gestures & help: How Wizard works (phone), keys guide (desktop). Android adds Recording, Reply notifications, app version.
   - Connected: this device's connection to your Wizard
@@ -179,6 +179,8 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 
 - **Answers to your questions in Inbox**: Once, with the verdict.
 - **Ignored offers stop asking**: Ignored offers lapse.
+- **Links open in apps**: X posts in Social.
+- **Looks**: Whole-window Looks.
 - **Notifications like a Mac**: Mac-style cards.
 - **Phone steps in Devices**: Not set up: Tailscale, app, pair.
 - **Voice calls in apps**: Voice calls.
@@ -199,9 +201,11 @@ Switches that are ordinary settings or views, not tester switches:
 - **Apps column follows the split**: Apps in split. Where: Settings › Appearance › Desktop.
 
 No longer switches (owners and old chats may still name them):
+- **Paused reply capsule**: on for all.
+- **Lighter desktop Chats**: on for all.
 - **Triple tap AI chats for a New chat**: on for all.
 - **Sent's running count**: on for all.
-- **Menu hint on the Messages tile**: dropped: James's no; the tile is plain again.
+- **Menu hint on the Messages tile**: dropped.
 - **Quiet app updates**: on for all.
 - **Best for lines in the model menu**: on for all.
 - **Working clock in chats**: on for all.
@@ -324,6 +328,7 @@ No longer switches (owners and old chats may still name them):
 - **Plain plus on New chat**: on for all.
 - **Swipe pop-ups away**: on for all.
 - **Links wait for a tap**: on for all: desktop, a link waits on a card until you tap Open.
+- **Link card inside the reply**: on for all.
 
 ## How do I…
 
