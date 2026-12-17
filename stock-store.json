@@ -169,14 +169,14 @@
     {
       "id": "finances",
       "repo": "humanitylabs-org/money",
-      "commit": "f77605a7e56315ca2b5c848e06a84829dde1c2c7",
-      "version": "0.16.19",
-      "tipi_version": 66,
+      "commit": "02d51a69db19a5f1c4296bf84c7fa51b6ee6f271",
+      "version": "0.16.20",
+      "tipi_version": 68,
       "images": [
         {
           "service": "finances",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:finances-finances-f77605a7e563-1cffcb4a@sha256:052be54fcfc180fbd673c52209faacdcde7495bd98844850b1f5c9aeb2723ca6"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:finances-finances-02d51a69db19-30b93472@sha256:8ceddff27664dee33d1e1e922c3a5b0cb4466f54aa21782d483693565ac50c2e"
         }
       ]
     },
@@ -204,9 +204,9 @@
     {
       "id": "wizard-health",
       "repo": "humanitylabs-org/wizard-health",
-      "commit": "d25f1a27831be530fae96c22aa865a179e8d07af",
-      "version": "0.20.0",
-      "tipi_version": 41
+      "commit": "4193df2e6859bcda76ffaef2559a5edeee21ac7e",
+      "version": "0.20.1",
+      "tipi_version": 43
     },
     {
       "id": "hermes-agent",
@@ -232,9 +232,9 @@
     {
       "id": "importer",
       "repo": "humanitylabs-org/wizard-importer",
-      "commit": "095393a614fccd4999aca179c69146b965eca467",
-      "version": "0.1.20",
-      "tipi_version": 27
+      "commit": "ccf5637cbf1955bbdbdba2e31dbf969eebd6c387",
+      "version": "0.1.21",
+      "tipi_version": 28
     },
     {
       "id": "wizard-mail",
@@ -260,9 +260,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "d3a93873d6704fcbc15b80a624c02c488460f81e",
-      "version": "0.2.0-unified.16.274",
-      "tipi_version": 660
+      "commit": "ad79e72aa0ac5f5ec65eb047beed2fb16748a707",
+      "version": "0.2.0-unified.16.275",
+      "tipi_version": 662
     },
     {
       "id": "wizard-microsoft",
@@ -330,9 +330,9 @@
     {
       "id": "wizard-notes",
       "repo": "humanitylabs-org/wizard-notes",
-      "commit": "8a4c9cb0ecdd194a829e1814efe96beb8bdfce14",
-      "version": "0.1.0-alpha.28",
-      "tipi_version": 67
+      "commit": "ee6dd6b847a0ba45fa4a22b118ec52b0709beba7",
+      "version": "0.1.0-alpha.30",
+      "tipi_version": 70
     },
     {
       "id": "notifications",

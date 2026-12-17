@@ -10,8 +10,8 @@
     "utilities"
   ],
   "description": "Private-by-default plain Markdown notes, nested folders, linked thoughts and search.",
-  "tipi_version": 67,
-  "version": "0.1.0-alpha.28",
+  "tipi_version": 70,
+  "version": "0.1.0-alpha.30",
   "source": "https://github.com/humanitylabs-org/wizard-notes",
   "exposable": false,
   "supported_architectures": [
@@ -19,7 +19,7 @@
     "arm64"
   ],
   "created_at": 1792886400000,
-  "updated_at": 1797327646762,
+  "updated_at": 1797485272659,
   "dynamic_config": true,
   "min_tipi_version": "4.8.0",
   "uid": 1000,
