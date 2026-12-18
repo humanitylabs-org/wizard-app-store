@@ -204,9 +204,16 @@
     {
       "id": "wizard-health",
       "repo": "humanitylabs-org/wizard-health",
-      "commit": "1096c24351ea386e91b1b6ba56998a0e4f26c500",
-      "version": "0.21.0",
-      "tipi_version": 48
+      "commit": "cf88769ca29145dca9e8ce3b22b2f1d95eb55497",
+      "version": "0.21.1",
+      "tipi_version": 50,
+      "images": [
+        {
+          "service": "wizard-health",
+          "kind": "source",
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-cf88769ca291-a6a8ac0e@sha256:7a8c73fb655ca9272861255a018f2120b82e14edad6009021ce3182135b41af3"
+        }
+      ]
     },
     {
       "id": "hermes-agent",

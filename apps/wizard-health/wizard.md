@@ -4,13 +4,14 @@ id: wizard-health
 name: Health
 type: view
 category: app
-version: 0.21.0
+version: 0.21.1
 summary: Your recovery, sleep and activity from your wearables, each in one plain sentence, every day as a square like a GitHub graph.
 tags: [data]
 license: MIT
 icon: icon.png
 source: https://github.com/oscarhenrycollins/wizard-health
 runtime:
+  package: source
   kind: runtipi
   config: runtipi/config.json
   compose: runtipi/docker-compose.yml
