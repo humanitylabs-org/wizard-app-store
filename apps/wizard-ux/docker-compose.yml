@@ -1,6 +1,6 @@
 services:
   wizard-ux:
-    image: ghcr.io/humanitylabs-org/wizard-ux@sha256:631a99d9bf9d59987bc5372667d532e286b9a99b51e490c42f6e087950d514d3
+    image: ghcr.io/humanitylabs-org/wizard-ux@sha256:d80eb0e671a5ce10a1b74d9defd8cbc1f425a6b661f29d45da3e8f4d7b2ae89b
     user: 101:101
     read_only: true
     cap_drop:
