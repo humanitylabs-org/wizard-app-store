@@ -6,7 +6,7 @@
     "commit": "d347a81b706fb6855e93edbfae92ab8abefe09e3"
   },
   "release": {
-    "version": "0.3.881",
+    "version": "0.3.882",
     "default_apps": [
       {
         "id": "wizard-ux",
@@ -267,9 +267,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "7df87b855aa566c7410236b7c76ebea1e511d5b6",
-      "version": "0.2.0-unified.16.290",
-      "tipi_version": 691
+      "commit": "b58ddb9a5a88771590ce39dc2c1bcb3db1610715",
+      "version": "0.2.0-unified.16.292",
+      "tipi_version": 695
     },
     {
       "id": "wizard-microsoft",
