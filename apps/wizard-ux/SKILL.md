@@ -113,7 +113,7 @@ Notifications: per app, Badge (a count on its icon) or Chats (its alerts arrive 
 Voice & typing: speech-to-text, which microphone the phone uses, the text selection menu, and the desktop's voice buttons.
 - Voice transcription: which speech-to-text service this Wizard uses and whether it is ready.
   - Your speech-to-text service: its name and status
-- Text selection menu: what it offers on selected words in a chat (Copy, Share, Save, Quote, Look up, Search, Select all), your reply shortcuts, and where Save goes.
+- Text selection menu: what it offers on selected words in a chat (Copy, Share, Save, Quote, Ask AI, Search, Select all), your reply shortcuts, and where Save goes.
   - Reply shortcuts: pills that quote the words plus a line in your reply
   - Save: the words and a link back, to the app you pick
   - Quote: quote the words in your reply
@@ -179,12 +179,12 @@ Phone: things only the Android app can do: Wizard Everywhere (floating orb), sid
 Settings › Try new features lists unfinished features A to Z, each 'by <author>'. Only on the For testers channel; on For everyone they stay hidden, off. The same switches are in the WizardOS Tracker app (Try it). Choices follow the owner to every device.
 
 - **Answers to your questions in Inbox**: Once, with the verdict.
+- **Ask AI checks notes**: Notes, chats.
 - **Chat beside Inbox and Sent**: A chat with your agent beside Inbox and Sent.
 - **Ignored offers stop asking**: Ignored offers lapse.
 - **Installed app files lock**: Can the agent edit app files. Where: Settings › Privacy.
 - **Keep chats on this device**: Saves chats for offline. Where: Settings › Chats & app screens › Keep chats on this device.
 - **Links open in apps**: X posts in Social.
-- **Look up in notes**: Notes, chats.
 - **Looks**: Whole-window Looks.
 - **Notifications like a Mac**: Mac-style cards.
 - **Phone steps in Devices**: Tailscale, app, pair.
