@@ -6,13 +6,13 @@
     "commit": "d347a81b706fb6855e93edbfae92ab8abefe09e3"
   },
   "release": {
-    "version": "0.3.892",
+    "version": "0.3.894",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "99c698192b8bb57a7c759e8fdc9fdf3855a7129c",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:97c3ad46c309888a30eac60e6586466939bdded2af3c7743e3a59eec05c920ca"
+        "commit": "df458b7bb89e0e56969879c027e92f656f9d011a",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:0b242c45346bda9576c55a5419732ec9a5b1dbf5beda0cb7f23cfb818406ccf0"
       },
       {
         "id": "wizard-agent-service",
@@ -85,14 +85,14 @@
     {
       "id": "wizard-calendar",
       "repo": "humanitylabs-org/wizard-calendar",
-      "commit": "1649ba000c63ef191b28cc22fe6cf108e82ac293",
-      "version": "0.3.50",
-      "tipi_version": 88,
+      "commit": "0fbb54be3101cbfb4889e2c04479abb44303d05b",
+      "version": "0.3.54",
+      "tipi_version": 96,
       "images": [
         {
           "service": "wizard-calendar",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-1649ba000c63-e201f5f8@sha256:de5a5145ef966b89f773a355051a956a0d2eef094860538922a4d712c44b9a0e"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-0fbb54be3101-de5882c6@sha256:91277534cd78995ab150824bab3562db16852fed00e48e90a534bf704cb84fcc"
         }
       ]
     },
@@ -197,9 +197,9 @@
     {
       "id": "wizard-google",
       "repo": "humanitylabs-org/wizard-google",
-      "commit": "87f7d8560bcf5eee6def61ff72134a7b558f0ff9",
-      "version": "0.5.11",
-      "tipi_version": 62
+      "commit": "1c89c896b95d1d437e097f0010a29b498a017daa",
+      "version": "0.5.13",
+      "tipi_version": 91
     },
     {
       "id": "wizard-health",
@@ -274,9 +274,9 @@
     {
       "id": "wizard-microsoft",
       "repo": "humanitylabs-org/wizard-microsoft",
-      "commit": "23aad97b41deb2745975bf1915070e95865027cd",
-      "version": "0.4.5",
-      "tipi_version": 26
+      "commit": "7fe4affae920753587ad9312070345caa736da78",
+      "version": "0.4.7",
+      "tipi_version": 28
     },
     {
       "id": "wizard-monarch",
@@ -526,9 +526,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "99c698192b8bb57a7c759e8fdc9fdf3855a7129c",
+      "commit": "df458b7bb89e0e56969879c027e92f656f9d011a",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 53
+      "tipi_version": 54
     },
     {
       "id": "wizardos-tracker",
