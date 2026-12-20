@@ -2,7 +2,7 @@
 wizard: 0.2
 id: messenger
 name: Messenger
-version: 0.2.0-unified.16.292
+version: 0.2.0-unified.16.294
 type: service
 category: app
 summary: Encrypted text conversations with your peers, inside Wizard.
@@ -45,6 +45,10 @@ owner_proof:
 switches:
   contract: wizard.app-switches/1
   path: /api/view/switches
+# A home-screen pin of Messenger opens with no connection (issue 912): its saved chats paint from this device, kept in
+# the messenger- WizOffline replica and its offline shell worker (sw.js).
+home_screen:
+  offline: true
 provides: [messaging]
 # Contacts: names, Add to Contacts and My card when the Wizard sandboxes Messenger's window (contacts_link.py).
 # Tinfoil: Catch me up and transcript formatting use the connected Tinfoil app's box gateway (tinfoil_link.py).
