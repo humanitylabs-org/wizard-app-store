@@ -92,7 +92,7 @@ Try new features: see Feature switches. (only on the For testers channel, when t
 ### Chats & app screens
 Chats & app screens: how Chats behaves and looks, which Chats app is the default, and app screens.
 - After actions on your phone: after sending, archiving, snoozing or marking unread on the phone, Stay on this chat or go Back to chats list. Desktop chats stay open.
-- Offline › Keep chats on this device (switch wizard/keep-chats-offline): Recent 50 or All chats, saved with pictures on Wi-Fi for offline.
+- Offline › Keep chats on this device (switch wizard/keep-chats-offline): Recent 50 or All chats, saved with pictures for offline, on mobile data too unless Wi-Fi only is on.
 - Reply style: a note that each agent keeps its own reply style; tell the agent how you like replies and it remembers.
 - Working threads › Sort Working: the order of the Working section in Chats, the same on phone and desktop.
 - Inbox: the 3 things that matter now (ranked; pings at most hourly, never 03:00-08:30) and Smart inbox: only what needs you (the rest waits in Sent). Replies: Short answer first. All off.
@@ -181,6 +181,7 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Answers to your questions in Inbox**: Once, with the verdict.
 - **Ask AI checks notes**: Notes, chats.
 - **Chat beside Inbox and Sent**: A chat with your agent beside Inbox and Sent.
+- **Compact Settings and skin editing**: Icon menu, skin Edit.
 - **Ignored offers stop asking**: Ignored offers lapse.
 - **Installed app files lock**: Can the agent edit app files. Where: Settings › Privacy.
 - **Keep chats on this device**: Saves chats for offline. Where: Settings › Chats & app screens › Keep chats on this device.

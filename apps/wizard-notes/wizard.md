@@ -6,7 +6,7 @@ type: service
 category: app
 privacy: private
 personal_data: reads your notes   # holds the owner's personal data (wizard-os spec/WIZARD_MD.md "Personal data"); a label only
-version: 0.1.0-alpha.35
+version: 0.1.0-alpha.36
 summary: A private Markdown vault with nested folders, linked thoughts and fast full-text search.
 license: MIT
 source: https://github.com/humanitylabs-org/wizard-notes
@@ -36,6 +36,10 @@ system: false
 uses: []
 needs: []
 health: /healthz
+# A pinned Notes opens with no connection from its saved copy (notes#117): the notes list and the notes opened
+# here, kept in the wizard-notes- WizOffline replica by web/offline.js and Notes' own worker web/sw.js. Read-only.
+home_screen:
+  offline: true
 # Owner feature switches (wizard.app-switches/1, wizard-os docs/APP_SWITCHES.md), listed and flipped by the App Manager.
 switches:
   contract: wizard.app-switches/1
