@@ -6,19 +6,19 @@
     "commit": "d347a81b706fb6855e93edbfae92ab8abefe09e3"
   },
   "release": {
-    "version": "0.3.902",
+    "version": "0.3.908",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "537a4ea189ee4a55087f30ba166c8d84647017ee",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:69a02d5d12508065b5438dc4fd7a5468118ae77e5fdd7e7786d12ec6c20e7cc3"
+        "commit": "1f4a37cf65bddecf1c147116daf909804a446d54",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:05dcba7d547d83c3d70f68290720293e43b0cbd568a60c7d388762494b368849"
       },
       {
         "id": "wizard-agent-service",
         "repo": "humanitylabs-org/wizard-agent-service",
-        "commit": "3c9ad2b370498b825eb715d647ab7b4472d533d3",
-        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:5dc88d98490b955103f168a3c04b532bb35d38886afc09b65e4a871132c41cf1"
+        "commit": "5ca6596efea8026f24ab79ce4a3d724abcc2b7d7",
+        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:1ef3148aa43818944c78e19d02d61328a875b5db094937f0e95e8f89d3d354ce"
       },
       {
         "id": "wizard-chatgpt",
@@ -505,9 +505,9 @@
     {
       "id": "wizard-agent-service",
       "repo": "humanitylabs-org/wizard-agent-service",
-      "commit": "3c9ad2b370498b825eb715d647ab7b4472d533d3",
+      "commit": "5ca6596efea8026f24ab79ce4a3d724abcc2b7d7",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 49
+      "tipi_version": 50
     },
     {
       "id": "wizard-files",
@@ -526,16 +526,16 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "537a4ea189ee4a55087f30ba166c8d84647017ee",
+      "commit": "1f4a37cf65bddecf1c147116daf909804a446d54",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 58
+      "tipi_version": 59
     },
     {
       "id": "wizardos-tracker",
       "repo": "humanitylabs-org/wizardos-tracker",
-      "commit": "fca9029dbfe74d19ee551173dcb7297fe8cabfad",
-      "version": "0.69.0",
-      "tipi_version": 44
+      "commit": "1ba1c47bf53dee25114b5ac28ede113dcdb1c6d0",
+      "version": "0.70.0",
+      "tipi_version": 45
     },
     {
       "id": "wizard-youtube-music",

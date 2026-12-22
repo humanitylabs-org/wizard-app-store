@@ -5,7 +5,7 @@ renamed_from: [board, wizard-os-tracker]
 name: WizardOS Tracker
 type: view
 category: app
-version: 0.69.0
+version: 0.70.0
 summary: "The WizardOS team's build line: goals, features and bugs on GitHub. Install, sign in with GitHub, done."
 tags: [developer, productivity]
 license: GPL-3.0-only
@@ -166,6 +166,8 @@ Try it (0.14.0, Miguel): the **Try it** switch on a Human review row is the chan
 **0.36.5** (Miguel, 16 Nov) **Approve a core idea while it is still being sorted.** A Report or request idea about WizardOS sits under Waiting for approval from the start, but while the builder was still sorting it (label triage) its card had no Approve button, only Mark done. It now shows Approve / Decline there too for James or Miguel; once approved it says 'Approved · the builder files it in the right place, then starts', and the label carries over when the builder moves it.
 
 **0.36.6** (James, 17 Nov) **Building is back on Core features, and one way to finish a check.** The Core strip shows Build queue (approved, waiting for the builder) and **Building** (the builder is on it) as two stages again, so you can see whether the builder is working (its stats: approved → the builder starts, and the builder starts → handed off). In an item's sheet, the confirm popover (e.g. Works) stays inside the sheet at every panel width instead of running past its left edge (wizardos-tracker#102). An open bug or feature waiting for its check now has one finishing action, **Works**, which tags it Checked by you and closes it; Mark done is no longer shown next to it there (it stays for goals and items with no check question), and Works' confirm says it closes (wizardos-tracker#103).
+
+**0.70.0** (Oscar for Miguel, 22 Dec) **A Look's own changes ship like a bug fix.** Miguel's rule: anything that goes into one of the Looks gets no Try new features switch and no show-and-tell. A wizard-ux item labelled `look` whose change stays inside one Look's own folder (`web/looks/<id>/`, never Classic) is built switched on, tried by the builder's tester before the merge, and closed by the builder (policy `look_lane`, `builder_rules.feature_flow.look`). Read-only or additive Look API changes in shared code (`web/core/looks.js`, `web/looks/look-api.js`, LOOKS.md) also get no switch but keep normal code review (`feature_flow.look_api`). Classic and every other wizard-ux change are unchanged: switch, then James's show-and-tell.
 
 **0.69.0** (Oscar for Miguel, 15 Dec, #183) **Robert's UX changes pass without James.** James gave Robert free rein on UX (7 Dec call). Robert (and Nebula, his agent, now on the roster) decides his own features in core repos too, and the builder says yes for him the moment the tester passes it (policy `self_deciders`, `builder_rules.feature_flow.auto_yes`). Testing, the switch and normal releases are unchanged; everyone else's features keep their usual decider.
 
