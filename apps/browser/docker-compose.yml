@@ -11,21 +11,24 @@ services:
     mem_limit: 256m
     environment:
       WIZARD_APP: browser
-      APP_VERSION: 155.0.8059.40
+      APP_VERSION: 155.0.8059.46
       FRONT_PORT: "9222"
       UPSTREAM_HOST: browser-engine
       UPSTREAM_PORT: "9222"
+      HANDOFF_HOST: browser-handoff
       PYTHONDONTWRITEBYTECODE: "1"
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
     depends_on:
       - browser-engine
+      - browser-reader
+      - browser-handoff
     command:
       - python
       - -c
       - |
-        """Wizard MCP front: serves this app's MCP tools at /mcp and passes every other request,
-        byte for byte, to the app behind it (HTTP, streaming and WebSockets alike).
+        """Browser front: private MCP/CDP for agents and an explicit public Reader route allowlist.
+        Reader HTML is served by a separate app-domain service; source pages are never proxied here.
         Stdlib only, so it runs on a stock python image with no build step.
         Generated from the app repo's mcp/ folder; edit there, then run mcp/inline.py."""
         import asyncio
@@ -39,6 +42,7 @@ services:
         import urllib.parse
         import urllib.request
         import uuid
+        import re
 
         APP = os.environ.get("WIZARD_APP", "app")
         VERSION = os.environ.get("APP_VERSION", "0")
@@ -51,6 +55,11 @@ services:
         MAX_BODY = 1 << 20
         TOOLS = {}
         REQUEST = contextvars.ContextVar("request", default={})  # headers of the current /mcp call
+        # An app's tools.py may set ROUTE = fn(method, target, headers) to route a non-/mcp request itself.
+        # It returns None (default pass-through), ("respond", code, obj, extra_headers),
+        # ("proxy", host, port, new_target, drop_header_names, add_header_lines) or ("body", fn): fn(body bytes) then
+        # returns one of the others. It runs in a worker thread, so it may block.
+        ROUTE = None
 
 
         def tool(name, description, props=None, required=()):
@@ -61,11 +70,17 @@ services:
             return deco
 
 
+        # Which Chromium a tool call talks to: the shared engine (default) or, for the owner's sign-in handoff,
+        # the separate signed-in engine (tools.py sets this around those calls).
+        ENGINE_HOST = contextvars.ContextVar("engine_host", default="")
+
+
         def up_addr():
+            host = ENGINE_HOST.get() or UP_HOST
             try:
-                return socket.gethostbyname(UP_HOST)
+                return socket.gethostbyname(host)
             except OSError:
-                return UP_HOST
+                return host
 
 
         def http(method, path, body=None, headers=None, timeout=60):
@@ -108,13 +123,15 @@ services:
             return {"jsonrpc": "2.0", "id": i, "result": r}
 
 
-        REASONS = {200: "OK", 202: "Accepted", 400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed",
-                   401: "Unauthorized", 413: "Payload Too Large", 502: "Bad Gateway"}
+        REASONS = {200: "OK", 202: "Accepted", 301: "Moved Permanently", 400: "Bad Request", 401: "Unauthorized",
+                   403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 413: "Payload Too Large",
+                   502: "Bad Gateway"}
 
 
         async def respond(writer, code, obj=None, extra=""):
             body = b"" if obj is None else json.dumps(obj).encode()
-            head = "HTTP/1.1 %d %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n%s\r\n" % (
+            head = ("HTTP/1.1 %d %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\nCache-Control: no-store\r\n"
+                    "Connection: close\r\n%s\r\n") % (
                 code, REASONS.get(code, "OK"), len(body), extra)
             writer.write(head.encode() + body)
             try:
@@ -129,6 +146,8 @@ services:
                 if ":" in line:
                     k, v = line.split(":", 1)
                     headers[k.strip().lower()] = v.strip()
+            if any(k.startswith(("x-forwarded-", "tailscale-user-")) or k in ("forwarded", "via", "x-real-ip", "x-wizard-origin") for k in headers):
+                return await respond(writer, 403, {"error": "MCP is only available to agents on the private app network"})
             if MCP_TOKEN:
                 import hmac
                 if not hmac.compare_digest(headers.get("authorization", "").encode(), ("Bearer " + MCP_TOKEN).encode()):
@@ -178,23 +197,121 @@ services:
             line, _, rest = head.partition(b"\r\n")
             parts = line.decode("latin-1").split(" ")
             path = parts[1].split("?", 1)[0] if len(parts) >= 3 else ""
+            parsed_headers = {}
+            for item in rest.decode("latin-1").split("\r\n"):
+                if ":" in item:
+                    k, v = item.split(":", 1)
+                    parsed_headers[k.strip().lower()] = v.strip()
+            forwarded = any(k.startswith(("x-forwarded-", "tailscale-user-")) or k in ("forwarded", "via", "x-real-ip", "x-wizard-origin") for k in parsed_headers)
+            public_paths = {"/", "/reader", "/index.html", "/app.js", "/styles.css", "/wizard-ui.css", "/wizard-tokens.css", "/boot.js", "/health", "/api/reader", "/api/image"}
+            is_list = path == "/api/list" or bool(re.fullmatch(r"/api/list/[a-f0-9-]{36}", path))
+            if path in public_paths or is_list:
+                allowed = ("GET", "HEAD", "POST") if path == "/api/list" else (("PATCH", "DELETE") if is_list else ("GET", "HEAD"))
+                lengths = [v.split(":", 1)[1].strip() for v in rest.decode("latin-1").split("\r\n") if v.lower().startswith("content-length:")]
+                if len(lengths) > 1 or (lengths and not lengths[0].isdigit()):
+                    return await respond(writer, 400, {"error": "invalid request length"})
+                n = int(lengths[0]) if lengths else 0
+                if parts[0] not in allowed or parsed_headers.get("upgrade") or parsed_headers.get("transfer-encoding") or (n and parts[0] in ("GET", "HEAD")):
+                    return await respond(writer, 405, {"error": "method not supported"})
+                if n > 16384:
+                    return await respond(writer, 413, {"error": "request too large"})
+                try:
+                    ur, uw = await asyncio.open_connection(os.environ.get("READER_HOST", "browser-reader"), int(os.environ.get("READER_PORT", "8080")))
+                except OSError:
+                    return await respond(writer, 502, {"error": "Reader is starting"})
+                req_lines = [l for l in head.decode("latin-1").split("\r\n") if l and not l.lower().startswith(("connection:", "keep-alive:"))]
+                uw.write(("\r\n".join(req_lines) + "\r\nConnection: close\r\n\r\n").encode("latin-1"))
+                await uw.drain()
+                return await relay_once(reader, writer, ur, uw, req_lines)
+            host, port = UP_HOST, UP_PORT
+            lines = head.decode("latin-1").split("\r\n")
+            r = None
+            # The app's own owner route (tools.py ROUTE, e.g. the sign-in handoff viewer) decides first; it alone may
+            # answer a request that came through the owner's gateway. Everything else forwarded stays refused.
+            if ROUTE and len(parts) >= 3 and path != MCP_PATH:
+                try:
+                    r = await asyncio.to_thread(ROUTE, parts[0], parts[1], parsed_headers)
+                    if r and r[0] == "body":  # the route wants the request body (JSON APIs): read it, then let it answer
+                        lengths = [v for k, v in parsed_headers.items() if k == "content-length"]
+                        n = int(lengths[0]) if lengths and lengths[0].isdigit() else 0
+                        if n > 65536 or parsed_headers.get("transfer-encoding"):
+                            r = ("respond", 413, {"error": "request too large"}, "")
+                        else:
+                            r = await asyncio.to_thread(r[1], await reader.readexactly(n) if n else b"")
+                except Exception as e:  # a routing bug must not take the proxy down
+                    r = ("respond", 502, {"error": "%s: %s" % (type(e).__name__, e)}, "")
+            if forwarded and not r:
+                return await respond(writer, 403, {"error": "DevTools and MCP are private agent interfaces"})
             if path == MCP_PATH:
                 return await mcp(reader, writer, parts[0], rest)
-            if not UP_HOST:
+            if r:
+                if r[0] == "respond":
+                    return await respond(writer, *r[1:])
+                if r[0] == "proxy":
+                    _, host, port, target, drop, add = r
+                    lines = ["%s %s %s" % (parts[0], target, parts[2])] + [
+                        l for l in lines[1:] if l and l.split(":", 1)[0].strip().lower() not in drop] + list(add) + ["", ""]
+                    head = "\r\n".join(lines).encode("latin-1")
+            if not host:
                 return await respond(writer, 404, {"error": "not found"})
             try:
-                ur, uw = await asyncio.open_connection(UP_HOST, UP_PORT)
+                ur, uw = await asyncio.open_connection(host, port)
             except OSError:
                 return await respond(writer, 502, {"error": "%s is starting or not reachable" % APP})
             # One request per proxied connection (unless it is an upgrade such as a WebSocket), so a
             # later /mcp request can never ride an upstream keep-alive connection.
-            lines = head.decode("latin-1").split("\r\n")
-            if not any(l.lower().startswith("upgrade:") for l in lines):
-                lines = [l for l in lines if l and not l.lower().startswith(("connection:", "keep-alive:"))]
-                head = ("\r\n".join(lines) + "\r\nConnection: close\r\n\r\n").encode("latin-1")
-            uw.write(head)
+            if any(l.lower().startswith("upgrade:") for l in lines):
+                uw.write(head)
+                await uw.drain()
+                await asyncio.gather(pipe(reader, uw), pipe(ur, writer))
+                return
+            lines = [l for l in lines if l and not l.lower().startswith(("connection:", "keep-alive:"))]
+            uw.write(("\r\n".join(lines) + "\r\nConnection: close\r\n\r\n").encode("latin-1"))
             await uw.drain()
-            await asyncio.gather(pipe(reader, uw), pipe(ur, writer))
+            await relay_once(reader, writer, ur, uw, lines)
+
+
+        def _length(lines):
+            for l in lines:
+                if l.lower().startswith("content-length:"):
+                    try:
+                        return max(0, int(l.split(":", 1)[1].strip()))
+                    except ValueError:
+                        return None
+            return None
+
+
+        async def relay_once(reader, writer, ur, uw, req_lines):
+            """Exactly one request and one response, then close both sides: some upstreams (Chrome DevTools) ignore
+            Connection: close, and a client's next request on a kept-alive socket must reach /mcp, not the upstream."""
+            try:
+                n = _length(req_lines)
+                if n:
+                    uw.write(await reader.readexactly(n))
+                    await uw.drain()
+                elif any(l.lower().startswith("transfer-encoding:") for l in req_lines):
+                    asyncio.ensure_future(pipe(reader, uw))
+                head = await ur.readuntil(b"\r\n\r\n")
+                rlines = head.decode("latin-1").split("\r\n")
+                rlines = [l for l in rlines if l and not l.lower().startswith(("connection:", "keep-alive:"))]
+                writer.write(("\r\n".join(rlines) + "\r\nConnection: close\r\n\r\n").encode("latin-1"))
+                rn = _length(rlines[1:])
+                status = rlines[0].split(" ")[1] if len(rlines[0].split(" ")) > 1 else ""
+                if rn is not None or status in ("204", "304") or req_lines[0].startswith("HEAD "):
+                    if rn:
+                        writer.write(await ur.readexactly(rn))
+                    await writer.drain()
+                else:
+                    await writer.drain()
+                    await pipe(ur, writer)
+            except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, ConnectionError, OSError):
+                pass
+            finally:
+                for w in (uw, writer):
+                    try:
+                        w.close()
+                    except Exception:
+                        pass
 
 
         async def main():
@@ -204,6 +321,27 @@ services:
 
 
         # ---- tools for this app ----
+        def _reading_list(method="GET", data=None):
+            host = os.environ.get("READER_HOST", "browser-reader")
+            port = int(os.environ.get("READER_PORT", "8080"))
+            body = None if data is None else json.dumps(data).encode()
+            request = urllib.request.Request("http://%s:%d/api/list" % (host, port), data=body,
+                                             method=method, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.load(response)
+
+
+        @tool("reading_list_add", "Save a public article to the owner's Reading list. Fetches fresh safe Reader metadata, deduplicates the canonical address and stores no article body or cookies.",
+              {"url": {"type": "string"}}, ["url"])
+        def reading_list_add(url):
+            return _reading_list("POST", {"url": url})
+
+
+        @tool("reading_list_list", "List the owner's saved article metadata, newest first, including read status. Does not fetch article bodies.")
+        def reading_list_list():
+            return _reading_list()
+
+
         PAGE_TEXT_MAX = 100000
 
 
@@ -314,12 +452,13 @@ services:
                     pass
 
 
-        @tool("browser_status", "Check the shared Browser is up: Chromium version, open tabs, and the DevTools address other apps use.")
+        @tool("browser_status", "Check the shared Browser is up: Chromium version, open tabs, the DevTools address other apps use, and any open human handoff.")
         def browser_status():
             v = _devtools("/json/version")
             tabs = [{"id": t.get("id"), "url": t.get("url"), "title": t.get("title")} for t in _devtools("/json/list") if t.get("type") == "page"]
             return {"ok": True, "browser": v.get("Browser"), "tabs": tabs,
-                    "devtools_for_apps": "http://browser:9222 (Puppeteer/Playwright connect over the Runtipi network)"}
+                    "devtools_for_apps": "http://browser:9222 (Puppeteer/Playwright connect over the Runtipi network)",
+                    "handoff": _handoff_public()}
 
 
         @tool("read_page", "Open a URL in the shared headless browser (JavaScript runs) and return the page title and visible text.",
@@ -351,16 +490,449 @@ services:
             return _with_page(url, shot, width, height, wait_ms)
 
 
+
+        # ---- human handoff: the owner takes over this same live browser from a phone ----
+
+        import hmac
+        import secrets
+        import threading
+
+        CONTROL_PORT = int(os.environ.get("ENGINE_CONTROL_PORT", "6081"))
+        VNC_WS_PORT = int(os.environ.get("ENGINE_VNC_WS_PORT", "6080"))
+        PUBLIC_URL = os.environ.get("BROWSER_PUBLIC_URL", "").strip().rstrip("/") or "/browser"
+        HANDOFF_PREFIX = "/handoff"
+        COOKIE = "browser_handoff"
+        PURPOSES = ("captcha", "login", "otp", "consent", "payment", "verification", "other")
+        PROXY_HEADERS = ("x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "forwarded", "x-real-ip", "via",
+                         "tailscale-user-login", "tailscale-user-name", "tailscale-headers-info")
+        HANDOFF = {}
+        HANDOFF_LOCK = threading.Lock()
+        _ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+
+
+        def _secret(n):
+            return "".join(secrets.choice(_ALNUM) for _ in range(n))
+
+
+        # The handoff runs in its own headful Chromium (browser-handoff), never in the shared engine Reader and
+        # agents use, so an owner's signed-in session stays apart from everything else.
+        HANDOFF_HOST = os.environ.get("HANDOFF_HOST", "").strip() or UP_HOST
+
+
+        def _on_handoff(fn):
+            def call(*a, **k):
+                token = ENGINE_HOST.set(HANDOFF_HOST)
+                try:
+                    return fn(*a, **k)
+                finally:
+                    ENGINE_HOST.reset(token)
+            call.__name__ = fn.__name__
+            return call
+
+
+        def _engine(method, path, obj=None, timeout=30):
+            token = ENGINE_HOST.set(HANDOFF_HOST)  # the control port lives on the handoff engine only
+            try:
+                url = "http://%s:%d%s" % (up_addr(), CONTROL_PORT, path)
+            finally:
+                ENGINE_HOST.reset(token)
+            data = None if obj is None else json.dumps(obj).encode()
+            req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    return json.loads(r.read() or b"{}")
+            except urllib.error.HTTPError as e:
+                try:
+                    detail = json.loads(e.read() or b"{}").get("error")
+                except ValueError:
+                    detail = None
+                raise RuntimeError("browser engine: %s" % (detail or e.code))
+
+
+        def _active():
+            """The current handoff, or {} once it has expired or the engine has dropped it."""
+            h = HANDOFF
+            if not h or h.get("owner_done") or time.time() >= h["expires_at"]:
+                return {}
+            return h
+
+
+        def _link(h, base_url=None):
+            base = (base_url or PUBLIC_URL).strip().rstrip("/")
+            if base.endswith(HANDOFF_PREFIX):
+                base = base[: -len(HANDOFF_PREFIX)]
+            path = HANDOFF_PREFIX + "/#" + h["token"]
+            return (base + path) if base else None, path
+
+
+        def _handoff_public(h=None, include_link=False):
+            h = h if h is not None else HANDOFF
+            if not h:
+                return {"active": False}
+            out = {"active": bool(_active()), "owner_done": bool(h.get("owner_done")),
+                   "completed_at": h.get("completed_at"), "session_id": h["session_id"], "purpose": h["purpose"], "note": h["note"],
+                   "tab_id": h["tab_id"], "started_at": int(h["started_at"]), "expires_at": int(h["expires_at"]),
+                   "expires_in_s": max(0, int(h["expires_at"] - time.time())),
+                   "owner_opened": bool(h.get("opened_at")), "owner_last_seen_s_ago":
+                       int(time.time() - h["seen_at"]) if h.get("seen_at") else None}
+            if include_link:
+                url, path = _link(h, h.get("base_url"))
+                out["handoff_url"] = url
+                out["handoff_path"] = path
+            return out
+
+
+        def _page_tabs():
+            return [t for t in _devtools("/json/list") if t.get("type") == "page"]
+
+
+        def _tab_summary(tab_id):
+            for t in _page_tabs():
+                if t.get("id") == tab_id:
+                    return {"id": tab_id, "url": t.get("url"), "title": t.get("title")}
+            return None
+
+
+        @tool("start_handoff",
+              "Hand the signed-in browser (its own Chromium, apart from Reader and read_page) to the owner on their phone for a step only a human should do (CAPTCHA, one-time code, "
+              "login, consent, payment, identity check). Optionally opens a URL first. Returns a private link to send the owner; "
+              "the agent keeps the same tabs, cookies and session and resumes after the owner says done. Calling it again while a "
+              "handoff is open returns the same link (pass replace=true for a fresh link).",
+              {"url": {"type": "string", "description": "http(s) page to open in a new focused tab first (optional)"},
+               "tab_id": {"type": "string", "description": "Existing tab to show the owner instead (from browser_status)"},
+               "purpose": {"type": "string", "enum": list(PURPOSES), "description": "Why the human is needed (default other)"},
+               "note": {"type": "string", "description": "One short line shown in status, e.g. 'Solve the CAPTCHA on the signup form'"},
+               "ttl_s": {"type": "integer", "description": "Link lifetime in seconds, 60-3600 (default 900)"},
+               "base_url": {"type": "string", "description": "Owner-reachable address of this Browser app (its view url, e.g. "
+                                                             "https://box.tailnet.ts.net:8793); defaults to BROWSER_PUBLIC_URL"},
+               "replace": {"type": "boolean", "description": "Revoke an open handoff and issue a new link"}})
+        @_on_handoff
+        def start_handoff(url=None, tab_id=None, purpose="other", note="", ttl_s=900, base_url=None, replace=False):
+            purpose = purpose if purpose in PURPOSES else "other"
+            ttl = max(60, min(int(ttl_s or 900), 3600))
+            if base_url and urllib.parse.urlparse(str(base_url)).scheme not in ("http", "https"):
+                raise ValueError("base_url must be an http(s) address")
+            with HANDOFF_LOCK:
+                h = _active()
+                engine_state = _engine("GET", "/session")
+                if h and engine_state.get("active") and not replace:
+                    if base_url:
+                        h["base_url"] = base_url
+                    return {"ok": True, "reused": True, **_handoff_public(h, include_link=True),
+                            "tab": _tab_summary(h["tab_id"]), "send_to_owner": _owner_message(h)}
+                if url:
+                    tab = _devtools("/json/new?" + urllib.parse.quote(_check_url(url), safe=""), "PUT")
+                    tab_id = tab["id"]
+                    old = HANDOFF.get("tab_id")
+                    if old and old != tab_id:  # a new sign-in replaces the last one's tab, so the owner's tab strip stays short
+                        try:
+                            _devtools("/json/close/" + old)
+                        except Exception:
+                            pass
+                elif tab_id:
+                    if not _tab_summary(tab_id):
+                        raise ValueError("no open tab with id %s" % tab_id)
+                else:
+                    tabs = _page_tabs()
+                    if not tabs:
+                        tab_id = _devtools("/json/new?about:blank", "PUT")["id"]
+                    else:
+                        tab_id = tabs[0]["id"]
+                http("GET", "/json/activate/" + tab_id, timeout=10)  # plain-text reply, not JSON
+                token, ws_secret = _secret(32), _secret(32)
+                _engine("POST", "/session", {"password": token[:8], "ws_secret": ws_secret, "ttl": ttl})
+                now = time.time()
+                HANDOFF.clear()
+                HANDOFF.update(session_id="ho_" + _secret(10), token=token, ws_secret=ws_secret, purpose=purpose,
+                               note=str(note or "")[:200], tab_id=tab_id, started_at=now, expires_at=now + ttl,
+                               base_url=base_url, opened_at=None, seen_at=None)
+                h = HANDOFF
+                out = {"ok": True, "reused": False, **_handoff_public(h, include_link=True), "tab": _tab_summary(tab_id),
+                       "send_to_owner": _owner_message(h)}
+                if not out["handoff_url"]:
+                    out["warning"] = ("No owner-reachable address is configured. Prefix handoff_path with the Browser app's "
+                                      "view address (wizard apps list --json: view.url, without /handoff/) or pass base_url.")
+                return out
+
+
+        def _owner_message(h):
+            url, path = _link(h, h.get("base_url"))
+            what = {"captcha": "solve a CAPTCHA", "login": "sign in", "otp": "enter a one-time code", "consent": "approve a consent step",
+                    "payment": "confirm a payment", "verification": "verify your identity"}.get(h["purpose"], "finish a step")
+            return "I need you to %s in my browser%s: %s  Tap ‘Done, give it back’ when finished." % (
+                what, (" (" + h["note"] + ")") if h["note"] else "", url or path)
+
+
+        @tool("handoff_status",
+              "Is a human handoff open, has the owner opened the link, how long until it expires, and which page the shared tab is on now.")
+        @_on_handoff
+        def handoff_status():
+            h = HANDOFF
+            engine_state = _engine("GET", "/session")
+            out = _handoff_public(h)
+            out["engine_active"] = bool(engine_state.get("active"))
+            if h:
+                out["tab"] = _tab_summary(h["tab_id"])
+                if not engine_state.get("active") and not h.get("owner_done"):
+                    out["active"] = False
+                    out["detail"] = "the viewer stopped (expired or the engine restarted); start a new handoff if still needed"
+            return out
+
+
+        @tool("end_handoff",
+              "End the human handoff: revoke the link and stop the viewer. The browser, its tabs and the session stay as they are, so the agent resumes where the owner left off.")
+        @_on_handoff
+        def end_handoff():
+            with HANDOFF_LOCK:
+                had = bool(HANDOFF)
+                tab = HANDOFF.get("tab_id")
+                HANDOFF.clear()
+                r = _engine("DELETE", "/session")
+            return {"ok": True, "ended": had or bool(r.get("stopped")), "tab": _tab_summary(tab) if tab else None}
+
+
+        SIGNED_IN_LINKS_MAX = 2000
+
+
+        @tool("read_signed_in_page",
+              "Read a page in the signed-in browser, where the owner signed in during a handoff (for example their own "
+              "Instagram, TikTok or Reddit following/subscriptions page). Read-only: it opens the page, optionally scrolls to "
+              "load more, and returns the title, visible text and links. It never clicks, types, follows, likes or posts.",
+              {"url": {"type": "string"},
+               "scrolls": {"type": "integer", "description": "Scroll to the bottom this many times to load more, 0-40 (default 0)"},
+               "wait_ms": {"type": "integer", "description": "Extra wait after load and after each scroll, max 10000 (default 1500)"},
+               "collect": {"type": "boolean", "description": "Scroll one screen per step and keep the links seen at every step, for lists "
+                           "that drop rows scrolled out of view (X's following list and timelines). Default false"}},
+              ["url"])
+        @_on_handoff
+        def read_signed_in_page(url, scrolls=0, wait_ms=1500, collect=False):
+            h = _active()
+            if h and h.get("seen_at") and time.time() - h["seen_at"] < 60:
+                raise RuntimeError("the owner is using the signed-in browser right now; try again after they tap Done")
+            wait = max(0, min(int(wait_ms), 10000)) / 1000
+            scrolls = max(0, min(int(scrolls or 0), 40))
+
+            def snapshot(ws):
+                r = ws.call("Runtime.evaluate", {"expression": "JSON.stringify({title: document.title, url: location.href, "
+                                                 "text: document.body ? document.body.innerText : '', links: Array.from(document.links)"
+                                                 ".slice(0, %d).map(a => ({href: a.href, text: (a.innerText || '').trim().slice(0, 120)}))})" % SIGNED_IN_LINKS_MAX,
+                                                 "returnByValue": True})
+                return json.loads(r.get("result", {}).get("value") or "{}")
+
+            def get(ws):
+                seen = {}  # collect: every link seen on the way down, in page order (a virtual list keeps only the rows in view)
+                for _ in range(scrolls):
+                    if collect:
+                        for link in snapshot(ws).get("links") or []:
+                            seen.setdefault(link.get("href"), link)
+                        ws.call("Runtime.evaluate", {"expression": "(document.scrollingElement||document.body).scrollBy(0, Math.round(innerHeight*0.8))"})
+                    else:
+                        ws.call("Runtime.evaluate", {"expression": "(document.scrollingElement||document.body).scrollTo(0, 1e9);"
+                                                     "document.querySelectorAll('[role=dialog] *').forEach(e=>{if(e.scrollHeight>e.clientHeight+20)e.scrollTop=1e9})"})
+                    time.sleep(wait)
+                d = snapshot(ws)
+                if collect:
+                    for link in d.get("links") or []:
+                        seen.setdefault(link.get("href"), link)
+                    d["links"] = list(seen.values())[:SIGNED_IN_LINKS_MAX]
+                d["text"] = (d.get("text") or "")[:PAGE_TEXT_MAX]
+                return d
+            return _with_page(url, get, width=500, height=900, wait_ms=wait_ms)
+
+
+        def _cookie_token(headers):
+            for part in headers.get("cookie", "").split(";"):
+                k, _, v = part.strip().partition("=")
+                if k == COOKIE:
+                    return v
+            return ""
+
+
+        def _authorized(headers):
+            h = _active()
+            return bool(h) and hmac.compare_digest(_cookie_token(headers).encode(), h["token"].encode())
+
+
+        # ---- the same handoff for other Wizard apps (Wizard Social's Connect screen) ----
+        # An app that `uses: [browser]` calls these on the app network with its App Manager grant (X-Wizard-Grant, hashed in
+        # /wizard/grants.json `incoming`). It may only open a sign-in on a site and later read pages on that same site.
+        CONSUMER = "/consumer/v1/"
+        GRANTS_FILE = os.environ.get("WIZARD_GRANTS_FILE", "/wizard/grants.json")
+        CONSUMER_SITES = {}  # caller app id -> sites it asked the owner to sign in to
+
+
+        def _grant_caller(token):
+            if not token or len(token) > 256:
+                return None
+            try:
+                with open(GRANTS_FILE, "rb") as f:
+                    doc = json.loads(f.read(256 * 1024))
+            except (OSError, ValueError):
+                return None
+            import hashlib
+            digest = hashlib.sha256(token.encode()).hexdigest()
+            for row in (doc.get("incoming") if isinstance(doc, dict) else None) or []:
+                if isinstance(row, dict) and hmac.compare_digest(str(row.get("sha256", "")), digest) \
+                        and re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", str(row.get("from", ""))):
+                    return row["from"]
+            return None
+
+
+        def _site(url):
+            host = (urllib.parse.urlparse(str(url)).hostname or "").lower()
+            return host[4:] if host.startswith("www.") else host
+
+
+        def _json_body(body):
+            try:
+                d = json.loads(body or b"{}")
+            except ValueError:
+                raise ValueError("send JSON")
+            if not isinstance(d, dict):
+                raise ValueError("send a JSON object")
+            return d
+
+
+        def _consumer_start(caller, body):
+            try:
+                d = _json_body(body)
+                url = _check_url(d.get("url") or "")
+            except ValueError as e:
+                return ("respond", 400, {"error": str(e)}, "")
+            reason = str(d.get("reason") or "Sign in")[:160]
+            with HANDOFF_LOCK:
+                busy = bool(_active()) and HANDOFF.get("caller") != caller  # someone else's handoff (the agent's, another app's)
+            if busy:
+                return ("respond", 409, {"error": "The owner is in another sign-in right now. Try again in a few minutes."}, "")
+            out = start_handoff(url=url, purpose="login", note=reason, replace=True)
+            HANDOFF["caller"] = caller
+            CONSUMER_SITES.setdefault(caller, set()).add(_site(url))
+            return ("respond", 200, {"url": out.get("handoff_url") or out.get("handoff_path"), "path": out.get("handoff_path"),
+                                     "expires_in_s": out.get("expires_in_s"), "session_id": out.get("session_id")}, "")
+
+
+        def _consumer_read(caller, body):
+            try:
+                d = _json_body(body)
+                url = _check_url(d.get("url") or "")
+            except ValueError as e:
+                return ("respond", 400, {"error": str(e)}, "")
+            site = _site(url)
+            if site not in CONSUMER_SITES.get(caller, ()):
+                return ("respond", 403, {"error": "Ask the owner to sign in to %s first (POST %shandoff)." % (site, CONSUMER)}, "")
+            try:
+                page = read_signed_in_page(url, scrolls=d.get("scrolls") or 0, wait_ms=d.get("wait_ms") or 1500,
+                                          collect=d.get("collect") is True)
+            except (RuntimeError, ValueError, OSError) as e:
+                return ("respond", 409, {"error": str(e)}, "")
+            return ("respond", 200, page, "")
+
+
+        def _consumer(method, path, headers):
+            if any(k in PROXY_HEADERS or k.startswith(("x-forwarded-", "tailscale-user-")) or
+                   k in ("origin", "cookie", "authorization", "sec-fetch-site", "x-wizard-origin") for k in headers):
+                return ("respond", 403, {"error": "only Wizard apps on this box, with their App Manager grant"}, "")
+            caller = _grant_caller(headers.get("x-wizard-grant", ""))
+            if not caller:
+                return ("respond", 401, {"error": "a Wizard app grant (X-Wizard-Grant) is required"}, "")
+            if path == CONSUMER + "handoff" and method == "GET":
+                h = HANDOFF if HANDOFF.get("caller") == caller else {}
+                return ("respond", 200, {"active": bool(h) and bool(_active()), "owner_opened": bool(h.get("opened_at")),
+                                         "owner_done": bool(h.get("owner_done")), "session_id": h.get("session_id")}, "")
+            if path == CONSUMER + "handoff" and method == "POST":
+                return ("body", lambda b: _consumer_start(caller, b))
+            if path == CONSUMER + "read" and method == "POST":
+                return ("body", lambda b: _consumer_read(caller, b))
+            return ("respond", 404, {"error": "not found"}, "")
+
+
+        def route(method, target, headers):
+            """Handoff viewer under /handoff/, the apps' /consumer/v1/, DevTools for direct callers only, else unchanged."""
+            path, _, query = target.partition("?")
+            if path.startswith(CONSUMER):
+                return _consumer(method, path, headers)
+            if path == HANDOFF_PREFIX:
+                return ("respond", 301, None, "Location: handoff/\r\n")
+            if path.startswith(HANDOFF_PREFIX + "/"):
+                rest = path[len(HANDOFF_PREFIX):]
+                if rest == "/state":
+                    h = _active()
+                    ok = _authorized(headers)
+                    if ok:
+                        h["seen_at"] = time.time()
+                    return ("respond", 200, {"active": bool(h), "authorized": ok}, "")
+                if rest == "/done":
+                    if method != "POST":
+                        return ("respond", 405, {"error": "use POST"}, "Allow: POST\r\n")
+                    with HANDOFF_LOCK:
+                        if not _authorized(headers):
+                            return ("respond", 401, {"error": "handoff ended or invalid"}, "")
+                        _engine("DELETE", "/session")
+                        HANDOFF.update(owner_done=True, completed_at=int(time.time()))
+                    return ("respond", 200, {"ok": True, "owner_done": True}, "")
+                if rest == "/websockify" or rest.startswith("/control/"):
+                    if not _authorized(headers):
+                        return ("respond", 401, {"error": "this handoff link has ended or is not valid"}, "")
+                    h = HANDOFF
+                    h["seen_at"] = time.time()
+                    if rest == "/websockify":
+                        h["opened_at"] = h.get("opened_at") or time.time()
+                        auth = base64.b64encode(("handoff:" + h["ws_secret"]).encode()).decode()
+                        return ("proxy", HANDOFF_HOST, VNC_WS_PORT, "/websockify", ("cookie", "authorization"),
+                                ["Authorization: Basic " + auth])
+                    return ("proxy", HANDOFF_HOST, CONTROL_PORT, rest + ("?" + query if query else ""), ("cookie", "authorization"), [])
+                if method not in ("GET", "HEAD"):
+                    return ("respond", 405, {"error": "the viewer is read-only"}, "Allow: GET, HEAD\r\n")
+                return ("proxy", HANDOFF_HOST, CONTROL_PORT, rest, ("cookie", "authorization"), [])
+            # DevTools has no password. Other apps and the host call it directly; anything arriving through a
+            # reverse proxy (Tailscale Serve, the Wizard gateway) is a remote client and gets no DevTools.
+            if any(k in PROXY_HEADERS or k.startswith(("x-forwarded-", "tailscale-user-")) for k in headers):
+                return ("respond", 403, {"error": "DevTools is only for apps on this box; the owner's page is /handoff/"}, "")
+            return None
+
+
+        ROUTE = route
+
+
         if __name__ == "__main__":
             asyncio.run(main())
     ports:
       - 127.0.0.1:${APP_PORT}:9222
     x-runtipi:
       is_main: true
+      internal_port: 9222
     init: true
     volumes:
       - ${APP_DATA_DIR}/wizard:/wizard:ro
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+  browser-reader:
+    image: ghcr.io/humanitylabs-org/browser-reader:sha-38a68803d7cc5957b0d3eeac49a26a03d88e69da@sha256:7bad38dd280b964796db17355d403acea4794af9bfc060db0165ccbac7df3605
+    user: 1000:1000
+    read_only: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 768m
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m
+    volumes:
+      - ${APP_DATA_DIR}/volumes/reading-list:/data
+      - ${APP_DATA_DIR}/wizard:/wizard:ro
+      - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    environment:
+      READER_DATA_DIR: /data
+      TMPDIR: /tmp
+      UPSTREAM_HOST: browser-engine
+      UPSTREAM_PORT: "9222"
+      READER_DENY_PROXY: http://browser-reader:8081
+      READER_DENY_HOSTS: ${READER_DENY_HOSTS:-}
+      WIZARD_GRANTS_FILE: /wizard/grants.json
+      WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
+    depends_on:
+      - browser-engine
   browser-engine:
     image: chromedp/headless-shell:155.0.8059.40@sha256:0dc9356ce1428962cddcf938dab712a8c56de79adc326f9138298f13df440071
     user: 1000:1000
@@ -378,6 +950,30 @@ services:
       - /tmp:rw,nosuid,size=2g
     environment:
       HOME: /tmp
+      WIZARD_GRANTS_FILE: /wizard/grants.json
+      WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
+    volumes:
+      - ${APP_DATA_DIR}/wizard:/wizard:ro
+      - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+  browser-handoff:
+    image: ghcr.io/humanitylabs-org/browser-handoff:sha-0d297bd09ddf281ac49b713fb3825976a5a8e9c3@sha256:cd1396e073762a1aed176b8e3c948295a91f39316ecdc8aad10ba2ebe98e51db
+    user: 1000:1000
+    read_only: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    shm_size: 1g
+    pids_limit: 4096
+    mem_limit: 3g
+    memswap_limit: 3g
+    tmpfs:
+      - /tmp:rw,nosuid,size=1g
+    environment:
+      HOME: /tmp
+      FRONT_HOST: browser
+      BROWSER_SCREEN: 500x900
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
     volumes:

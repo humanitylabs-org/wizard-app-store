@@ -6,13 +6,13 @@
     "commit": "d347a81b706fb6855e93edbfae92ab8abefe09e3"
   },
   "release": {
-    "version": "0.3.913",
+    "version": "0.3.917",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "f8455560403b9cea26b7b74c334d3c17473c9e19",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:671ed0c57217f0fffe3b1d7bc24e325da9c64940c41bb2bd0360ebcadd622493"
+        "commit": "8906a19ff25e87ef7e4d499e80712e93fd321de0",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:ae93784e89bd710d0fc2c6199eacbce96db57c1e21521d6f1a6d85aa6ccc307c"
       },
       {
         "id": "wizard-agent-service",
@@ -42,8 +42,8 @@
       },
       {
         "id": "browser",
-        "repo": "oscarhenrycollins/browser",
-        "commit": "4c313284bc73e0af20b7faba7a2554bff1b63513"
+        "repo": "humanitylabs-org/browser",
+        "commit": "3a347778eee247833b0519a324475707ccb369c6"
       },
       {
         "id": "secret-drop",
@@ -77,10 +77,10 @@
     },
     {
       "id": "browser",
-      "repo": "oscarhenrycollins/browser",
-      "commit": "4c313284bc73e0af20b7faba7a2554bff1b63513",
-      "version": "155.0.8059.40",
-      "tipi_version": 2
+      "repo": "humanitylabs-org/browser",
+      "commit": "3a347778eee247833b0519a324475707ccb369c6",
+      "version": "155.0.8059.46",
+      "tipi_version": 16
     },
     {
       "id": "wizard-calendar",
@@ -197,9 +197,9 @@
     {
       "id": "wizard-google",
       "repo": "humanitylabs-org/wizard-google",
-      "commit": "1c89c896b95d1d437e097f0010a29b498a017daa",
-      "version": "0.5.13",
-      "tipi_version": 91
+      "commit": "083fe5869f1710caa226c5e60e9e6218655b3ee4",
+      "version": "0.5.14",
+      "tipi_version": 94
     },
     {
       "id": "wizard-health",
@@ -267,9 +267,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "52f3c4403beb49c2ed01f65ee1b17518e2f08f62",
-      "version": "0.2.0-unified.16.301",
-      "tipi_version": 713
+      "commit": "41fb8d1f35b1837e09e218594f2348c0a1157c07",
+      "version": "0.2.0-unified.16.304",
+      "tipi_version": 719
     },
     {
       "id": "wizard-microsoft",
@@ -421,14 +421,14 @@
     {
       "id": "wizard-social",
       "repo": "humanitylabs-org/wizard-social",
-      "commit": "07cc83814a9e754b9dbae60eabfff208a06388cc",
-      "version": "0.4.16",
-      "tipi_version": 28,
+      "commit": "0caefeb76369e10d28139cde28081ba4f8eb3fc2",
+      "version": "0.4.17",
+      "tipi_version": 29,
       "images": [
         {
           "service": "wizard-social",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-social-wizard-social-07cc83814a9e-13791ebc@sha256:83ed27bef0908466dcbd27672f14fedab651e0f276d44c433dfbe8d5ae1096fd"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-social-wizard-social-0caefeb76369-8fb65d71@sha256:41255fad27f9ac76c36d472cdd1a92f3f80b99b4ad78b9f0f64f2a0c11dbf4cd"
         }
       ]
     },
@@ -526,9 +526,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "f8455560403b9cea26b7b74c334d3c17473c9e19",
+      "commit": "8906a19ff25e87ef7e4d499e80712e93fd321de0",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 61
+      "tipi_version": 62
     },
     {
       "id": "wizardos-tracker",
