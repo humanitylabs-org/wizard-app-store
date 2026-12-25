@@ -204,14 +204,14 @@
     {
       "id": "wizard-health",
       "repo": "humanitylabs-org/wizard-health",
-      "commit": "cf88769ca29145dca9e8ce3b22b2f1d95eb55497",
-      "version": "0.21.1",
-      "tipi_version": 50,
+      "commit": "e076fb2768b9c922280754fecb659f71a0c10d5c",
+      "version": "0.21.2",
+      "tipi_version": 52,
       "images": [
         {
           "service": "wizard-health",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-cf88769ca291-a6a8ac0e@sha256:7a8c73fb655ca9272861255a018f2120b82e14edad6009021ce3182135b41af3"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-e076fb2768b9-91aebaed@sha256:6cbdf337002024fe8588dad6dcb5b71143ebe3bdecaccbec65864f72a5ecac73"
         }
       ]
     },
