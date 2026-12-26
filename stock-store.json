@@ -267,9 +267,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "d779718cae9a34e9c01158899c9c27f0ca7c1d8e",
-      "version": "0.2.0-unified.16.306",
-      "tipi_version": 723
+      "commit": "014460d6e2b83d1b7a3754185c5a433786c899a9",
+      "version": "0.2.0-unified.16.307",
+      "tipi_version": 725
     },
     {
       "id": "wizard-microsoft",
