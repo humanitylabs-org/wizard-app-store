@@ -202,6 +202,20 @@
       "tipi_version": 94
     },
     {
+      "id": "wizard-health",
+      "repo": "humanitylabs-org/wizard-health",
+      "commit": "5a5deb3e084292d54a1ebad02c9abbf0aee5b92b",
+      "version": "0.27.1",
+      "tipi_version": 66,
+      "images": [
+        {
+          "service": "wizard-health",
+          "kind": "source",
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-5a5deb3e0842-1e7da711@sha256:47abe833b0e52e4657a7752d763dbb7dda9b10463024da46413fc18a56809865"
+        }
+      ]
+    },
+    {
       "id": "hermes-agent",
       "repo": "oscarhenrycollins/hermes-agent",
       "commit": "d347a81b706fb6855e93edbfae92ab8abefe09e3",
@@ -541,13 +555,6 @@
       "id": "profiles",
       "repo": "humanitylabs-org/profiles",
       "reason": "id already published by oscarhenrycollins/profiles"
-    },
-    {
-      "id": "wizard-health",
-      "repo": "humanitylabs-org/wizard-health",
-      "commit": "5a5deb3e084292d54a1ebad02c9abbf0aee5b92b",
-      "reason": "image ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-5a5deb3e0842-1e7da711 is not public yet, so boxes could not pull it",
-      "fork_only": false
     }
   ]
 }

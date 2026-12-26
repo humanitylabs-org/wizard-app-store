@@ -1,0 +1,39 @@
+services:
+  wizard-health:
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-5a5deb3e0842-1e7da711@sha256:47abe833b0e52e4657a7752d763dbb7dda9b10463024da46413fc18a56809865
+    pids_limit: 64
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    tmpfs:
+      - /tmp
+    environment:
+      PORT: "8826"
+      BIND: 0.0.0.0
+      PYTHONDONTWRITEBYTECODE: "1"
+      DATA_DIR: /data/private
+      WIZARD_TRUSTED_HOSTS: ${WIZARD_TRUSTED_HOSTS:-}
+      WIZARD_TRUSTED_ORIGINS: ${WIZARD_TRUSTED_ORIGINS:-}
+      WIZARD_GRANTS_FILE: /wizard/grants.json
+      WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/wizard:/wizard:ro
+      - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    read_only: true
+    working_dir: /app
+    command:
+      - python
+      - /app/app/server.py
+    init: true
+    x-runtipi:
+      is_main: true
+      internal_port: 8826
+    ports:
+      - 127.0.0.1:${APP_PORT}:8826
+x-runtipi:
+  schema_version: 2
+  overrides: []
