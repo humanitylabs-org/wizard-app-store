@@ -4,7 +4,7 @@ id: wizard-health
 name: Health
 type: view
 category: app
-version: 0.21.2
+version: 0.23.0
 summary: Your recovery, sleep and activity from your wearables, each in one plain sentence, every day as a square like a GitHub graph.
 tags: [data]
 license: MIT
@@ -56,6 +56,10 @@ In a wide window all three sit in one row, Activity (the one to act on) half the
 A dot in the corner shows how fresh your sources are and opens them.
 
 **Blood results**: drop in a lab report (a PDF is read in Health; a photo or a scan is read by your Wizard when you tap *Ask Wizard to read it*), paste report text or type one value. Every read row waits for you to check it and tap Save. Health keeps one unit per marker (g/dL or g/L, mg/dL or mmol/L, /mm³ or 10³/µL all line up), shows your **biological age** (Levine PhenoAge from nine markers) next to your real age, each marker with a one-line meaning, its latest value, a small trend and the same green / yellow / red, and a **What to ask the lab for** list (CBC with differential, CMP, hs-CRP, fasting about 8 hours; HbA1c, lipids or ApoB, vitamin D and TSH if you can). Agents: `health_blood_results`, `health_biological_age`, `health_blood_lab_list`, `health_blood_report`, `health_blood_add`.
+
+**Snapshot** (off until you turn on the `snapshot` switch): the top of Health says in one sentence what is outside your usual range. Under it, activity against recovery, then resting heart rate, HRV, wrist temperature change and breathing rate, each with your own usual range (from the 30 nights before, same wearable), its direction over the last week and the date it was measured. A night without a reading says "No reading" and the first week says "Still learning"; neither is ever shown as normal.
+
+**Five tabs** (off until you turn on the `tabs` switch): Health opens on **Snapshot**, with **Activity**, **Recovery & Sleep**, **Fitness** and **Blood** each in its own tab, across the top of a wide window and at the bottom of a phone. Blood starts with your biological age and only the results that need a look; tap one for its history, tap "in the usual range" for the rest, and *Add results* holds every way to add one.
 
 **Fitness**: standard measures a doctor would recognise, worked out from your wearable's raw data rather than a brand's own score: this week's **active minutes** against the WHO goal of 150 (when your wearable counts them, e.g. NOOP), your **VO2max** (30-day median) with a **VO2max age** from the FRIEND registry norms for your age and sex (an estimate, not a lab test), and resting heart rate and HRV (RMSSD) as 7-day averages with a 30-day line. With blood results too, Blood adds a combined biological age: the mean of PhenoAge and VO2max age. Agents: `health_fitness`.
 

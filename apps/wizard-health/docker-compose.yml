@@ -1,6 +1,6 @@
 services:
   wizard-health:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-e076fb2768b9-91aebaed@sha256:6cbdf337002024fe8588dad6dcb5b71143ebe3bdecaccbec65864f72a5ecac73
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-31a5c5ca61ad-5b5741e8@sha256:47d7d8d21ac9605c7650c4aff79f60a8f4ce8a01ce3b8c3bb482cc6f80f07288
     pids_limit: 64
     user: 1000:1000
     cap_drop:

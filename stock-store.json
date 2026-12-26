@@ -204,14 +204,14 @@
     {
       "id": "wizard-health",
       "repo": "humanitylabs-org/wizard-health",
-      "commit": "e076fb2768b9c922280754fecb659f71a0c10d5c",
-      "version": "0.21.2",
-      "tipi_version": 52,
+      "commit": "31a5c5ca61ad5f8c2b096bcca864e24544b19d82",
+      "version": "0.23.0",
+      "tipi_version": 56,
       "images": [
         {
           "service": "wizard-health",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-e076fb2768b9-91aebaed@sha256:6cbdf337002024fe8588dad6dcb5b71143ebe3bdecaccbec65864f72a5ecac73"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-health-wizard-health-31a5c5ca61ad-5b5741e8@sha256:47d7d8d21ac9605c7650c4aff79f60a8f4ce8a01ce3b8c3bb482cc6f80f07288"
         }
       ]
     },
@@ -267,9 +267,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "014460d6e2b83d1b7a3754185c5a433786c899a9",
-      "version": "0.2.0-unified.16.307",
-      "tipi_version": 725
+      "commit": "a7268500cbe03515b3896327d9f495d382853c32",
+      "version": "0.2.0-unified.16.309",
+      "tipi_version": 729
     },
     {
       "id": "wizard-microsoft",
