@@ -1,6 +1,6 @@
 services:
   wizard-agent-service:
-    image: ghcr.io/humanitylabs-org/wizard-agent-service@sha256:3b034ae04355d58ab9cb55371ee1181d0cc139355ac562bd7cfc93c1f536df08
+    image: ghcr.io/humanitylabs-org/wizard-agent-service@sha256:2db3a8c1dd167d772eceb06e8d4dcab51d0526ba7452868159688edc837d6526
     user: 1000:1000
     read_only: true
     cap_drop:

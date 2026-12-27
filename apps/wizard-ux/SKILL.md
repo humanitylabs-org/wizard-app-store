@@ -191,6 +191,7 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Phone steps in Devices**: Tailscale, app, pair.
 - **Projects**: Folders as projects.
 - **Reply while offline**: Text and voice, sent on reconnect.
+- **Scheduled app checks**: Reads one thing from one app on a timer, no agent run. Only the owner can approve one; you can't. Where: Settings › Schedules › App checks.
 - **Send chat files in fewer taps**: Share on file cards; Messages + takes chat files.
 - **Voice calls in apps**: Voice calls.
 - **Working chats in Inbox**: At its bottom.
