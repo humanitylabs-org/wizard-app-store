@@ -1,7 +1,7 @@
 ---
 name: morning-report
-description: Use when the owner asks about their morning report or briefing archive.
-version: 0.1.0
+description: Use when reading or saving the owner's morning report.
+version: 0.2.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -12,4 +12,14 @@ metadata:
 ---
 # Morning Report
 
-Read-only reader for the owner's dated morning reports. `reports_list` returns dates newest first with which formats exist; `report_read` returns one report's Markdown (omit `date` for the latest). The app never writes or generates reports; the owner's scheduled briefing job does that. Quote report text literally and report the exact app error if a call fails.
+Reader for the owner's dated morning reports. `reports_list` returns dates newest first with which formats exist; `report_read` returns one report's Markdown (omit `date` for the latest). The app never makes reports; the owner's scheduled briefing job does that. Quote report text literally and report the exact app error if a call fails.
+
+## Saving an edition
+
+`report_save {date, markdown, pdf_base64, final}` puts an edition where the app reads it (Files > Reports/morning-report). It is there only while the owner has "Let your agent save reports" on for Morning Report; if it answers that saving is turned off, tell the owner and stop.
+
+- Send `markdown` and `pdf_base64` together. Without the PDF, the date's earlier PDF stays (`pdf_from_earlier_save: true`).
+- `final: false` for an early draft, `final: true` when it is finished. A draft never replaces a final edition.
+- Saving a date again replaces it. The answer lists what is saved now: check that `saved.pdf` is true when you sent one.
+- One call can be 4 MB in all, so a PDF of about 2.9 MB.
+- Never type a PDF's base64 yourself. In a script, read the file, encode it, and POST one JSON-RPC `tools/call` for `morning_report__report_save` to the `wizard` MCP server in your config (same URL and Authorization header, `Accept: application/json, text/event-stream`).
