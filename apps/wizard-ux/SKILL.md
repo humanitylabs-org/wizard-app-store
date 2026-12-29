@@ -122,9 +122,9 @@ Voice & typing: speech-to-text, which microphone the phone uses, the text select
 
 ### Devices
 Devices: phone access over Tailscale (QR), each paired phone with last seen, Unpair, Pair another. (owner only).
-- Device access: connect a phone (scan the QR). Your phones: each with last seen and Unpair (removes it on Tailscale). Pair another phone shows the code again. Turn off device access leaves Tailscale (asks; chats stay).
+- Device access: connect a phone (scan the QR). Your phones: each with last seen and Unpair (removes it on Tailscale). Pair another phone shows the code again.
   - Pair another phone: opens the pairing pane again
-  - Turn off device access: asks to confirm, then every device loses access until you connect one again
+  - Turn off device access: asks, then every device loses access (chats stay); if the installer runs Tailscale it only opens Tailscale, to remove devices there
 
 ### Connections
 Connections: the agents on this Wizard, what each one may use, how apps are linked to each other, and other Wizards you can switch to. (owner only).
@@ -180,7 +180,7 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 
 - **Answers to your questions in Inbox**: Once, with the verdict.
 - **Ask AI checks notes**: Notes, chats.
-- **Chat beside Inbox and Sent**: A chat with your agent beside Inbox and Sent.
+- **Chat beside Inbox and Sent**: One chat with your agent.
 - **Compact Settings and skin editing**: Icon menu, skin Edit.
 - **Ignored offers stop asking**: Ignored offers lapse.
 - **Installed app files lock**: Can the agent edit app files. Where: Settings › Privacy.
@@ -190,8 +190,8 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Looks**: Whole-window Looks.
 - **Notifications like a Mac**: Mac-style cards.
 - **Phone steps in Devices**: Tailscale, app, pair.
-- **Projects**: Folders as projects.
-- **Reply while offline**: Text and voice, sent on reconnect.
+- **Projects**: Projects come first.
+- **Reply while offline**: Sends on reconnect.
 - **Scheduled app checks**: Reads one thing from one app on a timer, no agent run. Only the owner can approve one; you can't. Where: Settings › Schedules › App checks.
 - **Send chat files in fewer taps**: Share on file cards; Messages + takes chat files.
 - **USB phone**: usb_phone_* tools for the main agent.
@@ -212,7 +212,7 @@ Switches that are ordinary settings or views, not tester switches:
 - **Inbox: the 3 things that matter now**: Hourly ping. Where: Settings › Chats & app screens › Inbox: the 3 things that matter now.
 
 No longer switches (owners and old chats may still name them):
-- On for all: Resources show what's left; Lines between drafts; Archive on the Sent tab; Clearer unread rows and a waiting mark; Radio lists for stacked questions; Pick a time for Set a reminder; Accent reply buttons; One title bar across apps; Nebula Inbox surfaces; Unread chats open at the latest reply; Archived opens inside Sent; In-chat send; Paused reply capsule; Lighter desktop Chats; Triple tap AI chats for a New chat; Sent's running count; Swap sides button; Quiet app updates; About & updates in rows; Best for lines in the model menu; Working clock in chats; Wizard switcher always at top left; Clear restarts; First-time tips; Reply link card at the top; Fixed desktop orb; Phone icons for AI Chats and Messages on desktop; Inbox counts unread chats; Alert cards in one row; Devices page in Settings; Approved phone navigation; Rail Settings gear; Cool glowing tag icons in AI chats; Install on build replies; Chat actions that fit the moment; Long-task done note; Resources looks like the folder menu; Alerts look like alerts; Messages tile opens the app's filters; Muted-neon outline icons in AI chats; App icons open in Wizard; Bigger text and Text size; Calm offline card; Now playing; One-tap Snooze; One app frame; App Store in Apps menu; Search Try new features; Alerts as equal cards; Big phone bar icons; Smaller phone bar icons; Tell me when Hermes is behind; Desktop keys refresh; Zoom buttons; Preview apps your agent builds; Clear status marks in Chats; Subject avatars in Chats; No agent name, one agent; Reply buttons under a folded reply; Bar tab reads AI chats; Tidier Try new features; Archive stays archived; Tags tab once you add one; Repair the agent's Wizard connection; Bar: short names; Hold cards within thumb reach; Agent does Google setup; Filled phone bar; Send some answers; Chat header; Messenger in Recent; Tag icons; Icons for every tag; Folders instead of tags; Orb sees what you watch; App header; App ×; Choose what buzzes your phone; Full screen Exit capsule; Orb in every app; Phone bar in a narrow window; App Store as a panel; Reply shortcuts; Inbox and Sent tabs; Short app names in app lists; Menu points at its slot; Load apps when their desk is shown; Slim chat rows; Check for updates; One UI icon count; Plain plus on New chat; Swipe pop-ups away; Link card inside the reply.
+- On for all: Apps beside AI Chats; Softer unread rows; Rail AI usage; Resources show what's left; Lines between drafts; Archive on the Sent tab; Clearer unread rows and a waiting mark; Radio lists for stacked questions; Pick a time for Set a reminder; Accent reply buttons; One title bar across apps; Nebula Inbox surfaces; Unread chats open at the latest reply; Archived opens inside Sent; In-chat send; Paused reply capsule; Lighter desktop Chats; Triple tap AI chats for a New chat; Sent's running count; Swap sides button; Quiet app updates; About & updates in rows; Best for lines in the model menu; Working clock in chats; Wizard switcher always at top left; Clear restarts; First-time tips; Reply link card at the top; Fixed desktop orb; Phone icons for AI Chats and Messages on desktop; Inbox counts unread chats; Alert cards in one row; Devices page in Settings; Approved phone navigation; Rail Settings gear; Cool glowing tag icons in AI chats; Install on build replies; Chat actions that fit the moment; Long-task done note; Resources looks like the folder menu; Alerts look like alerts; Messages tile opens the app's filters; Muted-neon outline icons in AI chats; App icons open in Wizard; Bigger text and Text size; Calm offline card; Now playing; One-tap Snooze; One app frame; App Store in Apps menu; Search Try new features; Alerts as equal cards; Big phone bar icons; Smaller phone bar icons; Tell me when Hermes is behind; Desktop keys refresh; Zoom buttons; Preview apps your agent builds; Clear status marks in Chats; Subject avatars in Chats; No agent name, one agent; Reply buttons under a folded reply; Bar tab reads AI chats; Tidier Try new features; Archive stays archived; Tags tab once you add one; Repair the agent's Wizard connection; Bar: short names; Hold cards within thumb reach; Agent does Google setup; Filled phone bar; Send some answers; Chat header; Messenger in Recent; Tag icons; Icons for every tag; Folders instead of tags; Orb sees what you watch; App header; App ×; Choose what buzzes your phone; Full screen Exit capsule; Orb in every app; Phone bar in a narrow window; App Store as a panel; Reply shortcuts; Inbox and Sent tabs; Short app names in app lists; Menu points at its slot; Load apps when their desk is shown; Slim chat rows; Check for updates; One UI icon count; Plain plus on New chat; Swipe pop-ups away; Link card inside the reply.
 - **Menu hint on the Messages tile**: dropped.
 - **Apps column follows the split**: dropped.
 - **Summary or full reply**: opt-in now.

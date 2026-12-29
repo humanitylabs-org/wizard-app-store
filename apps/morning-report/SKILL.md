@@ -16,7 +16,7 @@ Reader for the owner's dated morning reports. `reports_list` returns dates newes
 
 ## Saving an edition
 
-`report_save {date, markdown, pdf_base64, final}` puts an edition where the app reads it (Files > Reports/morning-report). It is there only while the owner has "Let your agent save reports" on for Morning Report; if it answers that saving is turned off, tell the owner and stop.
+`report_save {date, markdown, pdf_base64, final}` puts an edition where the app reads it (Files > Reports/morning-report).
 
 - Send `markdown` and `pdf_base64` together. Without the PDF, the date's earlier PDF stays (`pdf_from_earlier_save: true`).
 - `final: false` for an early draft, `final: true` when it is finished. A draft never replaces a final edition.

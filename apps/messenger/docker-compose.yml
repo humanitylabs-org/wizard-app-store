@@ -1,6 +1,6 @@
 services:
   unified-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-de04b9a9d3e0faafae3b8bc20b22a6ea7939498a@sha256:e294940899e72784a6ee13e9fbfef7ec1b230c023257ffec75bd4f914d10a6b5}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
     user: 0:0
     entrypoint:
       - python3
@@ -30,7 +30,7 @@ services:
     labels:
       runtipi.managed: "false"
   messenger:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-de04b9a9d3e0faafae3b8bc20b22a6ea7939498a@sha256:e294940899e72784a6ee13e9fbfef7ec1b230c023257ffec75bd4f914d10a6b5}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
     read_only: true
     cap_drop:
       - ALL
@@ -52,8 +52,8 @@ services:
       MESSENGER_PORT: "8765"
       MESSENGER_AGENT_INBOX_TOKEN: ${MESSENGER_AGENT_INBOX_TOKEN:-}
       MESSENGER_AGENT_SERVICE: ${MESSENGER_AGENT_SERVICE:-http://wizard-agent-service:8787}
-      MESSENGER_VERSION: 0.2.0-unified.16.310
-      MESSENGER_WHATS_NEW: With no account connected, Messages now explains itself; Settings has About Messages.
+      MESSENGER_VERSION: 0.2.0-unified.16.313
+      MESSENGER_WHATS_NEW: An old WhatsApp sign-in no longer makes your linked WhatsApp look signed out, and a message sent while it reconnects goes out by itself.
       UNIFIED_ENABLED: "1"
       CONNECTORS_ENABLED: "1"
       MESSENGER_CONNECTOR_SENDER_MODE: local-owner
@@ -202,7 +202,7 @@ services:
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   call-auth:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-de04b9a9d3e0faafae3b8bc20b22a6ea7939498a@sha256:e294940899e72784a6ee13e9fbfef7ec1b230c023257ffec75bd4f914d10a6b5}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -250,7 +250,7 @@ services:
     stop_grace_period: 10s
     restart: unless-stopped
   call-tunnel:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-de04b9a9d3e0faafae3b8bc20b22a6ea7939498a@sha256:e294940899e72784a6ee13e9fbfef7ec1b230c023257ffec75bd4f914d10a6b5}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -301,7 +301,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - while [ ! -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-telegram -c /data/config.yaml
+      - while [ ! -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-telegram -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -332,7 +332,7 @@ services:
       retries: 10
     restart: unless-stopped
   translation:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-de04b9a9d3e0faafae3b8bc20b22a6ea7939498a@sha256:e294940899e72784a6ee13e9fbfef7ec1b230c023257ffec75bd4f914d10a6b5}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
     entrypoint:
       - python3
       - /app/translation.py
@@ -371,7 +371,7 @@ services:
       retries: 3
     restart: unless-stopped
   connector-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-de04b9a9d3e0faafae3b8bc20b22a6ea7939498a@sha256:e294940899e72784a6ee13e9fbfef7ec1b230c023257ffec75bd4f914d10a6b5}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
     user: 0:0
     entrypoint:
       - python3
@@ -414,7 +414,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-whatsapp -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-whatsapp -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -456,7 +456,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-signal -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-signal -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -498,7 +498,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-slack -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-slack -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -540,7 +540,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp /data/data && rm -rf /data/tmp/*; exec /usr/bin/matrix-line -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp /data/data && rm -rf /data/tmp/*; exec /usr/bin/matrix-line -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -582,7 +582,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-meta -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-meta -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -624,7 +624,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-meta -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-meta -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -666,7 +666,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-twitter -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-twitter -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -708,7 +708,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-linkedin -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-linkedin -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -750,7 +750,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-gmessages -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/mautrix-gmessages -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -792,7 +792,7 @@ services:
       - /bin/sh
       - -c
     command:
-      - until [ -f /data/configured ]; do sleep 2; done; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/chatgpt-dots -c /data/config.yaml
+      - until [ -f /data/configured ]; do sleep 2; done; [ ! -f /data/bridge_start.sh ] || . /data/bridge_start.sh; mkdir -p /data/tmp && rm -rf /data/tmp/*; exec /usr/bin/chatgpt-dots -c /data/config.yaml
     read_only: true
     cap_drop:
       - ALL
@@ -817,7 +817,7 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - test ! -f /data/configured || curl --fail --silent http://127.0.0.1:29349/_matrix/mau/live >/dev/null
+        - test ! -f /data/configured || wget -q -O /dev/null http://127.0.0.1:29349/_matrix/mau/live
       interval: 15s
       timeout: 5s
       retries: 10
