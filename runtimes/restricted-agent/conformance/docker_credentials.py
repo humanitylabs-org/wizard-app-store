@@ -14,7 +14,7 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE = 'ghcr.io/humanitylabs-org/hermes-agent:v2026.9.24-wizard2'
+IMAGE = 'ghcr.io/humanitylabs-org/hermes-agent:v2026.9.24-wizard5'
 # Credential-shaped but intentionally fake; exercises stock sk- prefix matching.
 SYNTHETIC = 'sk-ant-oat01-SYNTHETIC-ROUND4-NOT-A-REAL-CREDENTIAL-0123456789'
 PROBE = r'''

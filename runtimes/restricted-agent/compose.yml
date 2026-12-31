@@ -41,7 +41,7 @@ services:
 
   agent:
     <<: *hardening
-    image: ${AGENT_IMAGE:-ghcr.io/humanitylabs-org/hermes-agent:v2026.9.24-wizard2}
+    image: ${AGENT_IMAGE:-ghcr.io/humanitylabs-org/hermes-agent:v2026.9.24-wizard5}
     user: "10000:10000"
     init: true
     # Run Hermes directly: the image's s6 bootstrap needs root (UID remap, chown); home-init did that.
