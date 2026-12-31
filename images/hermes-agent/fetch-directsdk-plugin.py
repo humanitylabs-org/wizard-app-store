@@ -2,41 +2,47 @@
 
 Usage: python3 fetch-directsdk-plugin.py <output dir>
 Only the runtime files are kept, each checked against its sha256 at that commit. The plugin is MIT
-licensed (its LICENSE ships alongside). Keep the reviewed 0.3.0 snapshot independent of Hermes catalog changes.
+licensed (its LICENSE ships alongside). 0.3.3 is the first version that hands Claude's safety refusals to
+Hermes as refusals (wizard-app-store#115) and the last before 0.3.4, whose requests are billed as extra
+usage (hermes-official-plugins#296): never move past it without checking that. The commit is the head of
+Wizard's plain copy of NousResearch/hermes-official-plugins. James picked it in wizard-app-store#115.
 """
 import hashlib
 import os
 import sys
 import urllib.request
 
-REPO = "NousResearch/hermes-plugin-claude-subscription-directsdk"
-COMMIT = "ef73726cfaf2fa0ee041e55572f406e2c24fed83"
-VERSION = "0.3.0"
+REPO = "humanitylabs-org/hermes-official-plugins"
+SUBDIR = "claude-subscription-directsdk"
+COMMIT = "e8fd18256fba5f8337633e167da1f136d16d9b12"
+VERSION = "0.3.3"
 FILES = {
     "LICENSE": "f26e906c042707a257816cf8a0396556b596be540b8add290132b8d72c080d60",
-    "README.md": "7884703fc97c07273a3870141eb2480d5bd663fca865bb2df1cf7e90b5e9e77e",
-    "plugin.yaml": "13c3e3995d4dbc9b5831758e14bb481d792b7d14b82043c79478f84444d02a20",
-    "__init__.py": "0ea1f0a45fd3f8db16bc14fbdaeb6c68c84ed9fd34f97b5c0ea1046dd908f4d2",
-    "admission.py": "20500dd7c8f8951a71a8e92206a6d52f0f03d8790c6602b1f80c2f7b5483d0aa",
-    "directsdk.py": "36f8bb6bc6e2bd83cd01b26c8e3163592f9a81678928bfcd5eec20f992395f7a",
-    "directsdk_setup.py": "0e78787d7771ca83e81c4e2d6f9b224bcf7bae175441c08d7aef2f50864084ab",
+    "README.md": "3b20b1440dc7d1fc2c366562c50f91afcdc4580de52695316a77446422498624",
+    "plugin.yaml": "c2909242c6cfbb61a60a22273451e34c885e578978736c5401e450bc6a9b26af",
+    "__init__.py": "e5f5de498ed0f8ece012e5a1f4d85aa613471602d9e9f43438934d48a051eae3",
+    "admission.py": "edddfa6edd89e0745d5a5684b83fdb96c0ef5daeebf297cb8e73c105b64a6d58",
+    "directsdk.py": "5d517454c3dcf66ea42ca2c55368977ee25e02f0e16628b087a1d0364235c0da",
+    "directsdk_setup.py": "23968286ecee515babac334714bd7f4718891a86741caabfca5805554c9e346f",
     "inert_mcp.py": "bf20a09b2358600981b115c32845ec24722cb66adfc18d247d1c35ed999a0e0a",
-    "model_catalog.py": "3cbb588caa3838aa2e5aa9039fc8c52e6f58a84ea80702aa2a413fcd10a34ff7",
+    "model_catalog.py": "fbf20b4e0a3d16a15c10d25755fdc5a8617e152870f5669c29fa79966cf400de",
 }
 
 
 def main(out: str) -> None:
     os.makedirs(out, exist_ok=True)
     for name, digest in FILES.items():
-        url = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/{name}"
+        url = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/{SUBDIR}/{name}"
         data = urllib.request.urlopen(url, timeout=120).read()
         if hashlib.sha256(data).hexdigest() != digest:
             sys.exit(f"sha256 mismatch for {name}")
         with open(os.path.join(out, name), "wb") as fh:
             fh.write(data)
+    if f"\nversion: {VERSION}\n" not in open(os.path.join(out, "plugin.yaml")).read():
+        sys.exit(f"plugin.yaml is not version {VERSION}")
     with open(os.path.join(out, "PINNED_COMMIT"), "w") as fh:
-        fh.write(f"https://github.com/{REPO}/tree/{COMMIT}\n")
-    print(f"DirectSDK plugin {COMMIT[:12]}: {len(FILES)} files verified")
+        fh.write(f"https://github.com/{REPO}/tree/{COMMIT}/{SUBDIR}\n")
+    print(f"DirectSDK plugin {VERSION} ({COMMIT[:12]}): {len(FILES)} files verified")
 
 
 if __name__ == "__main__":

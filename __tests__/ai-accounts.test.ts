@@ -75,12 +75,15 @@ test("both images pin the same official Claude Code with the same integrity hash
   expect(plugin).toContain('"LICENSE":');
 });
 
-test("DirectSDK stays on the reviewed 0.3.0 commit (predates the stray-tool fix in #92)", () => {
+test("DirectSDK is 0.3.3: refusals reach Hermes (#115), and not 0.3.4+, which bills as extra usage", () => {
   const plugin = readFileSync("images/hermes-agent/fetch-directsdk-plugin.py", "utf8");
-  expect(plugin).toContain('REPO = "NousResearch/hermes-plugin-claude-subscription-directsdk"');
-  expect(plugin).toContain('COMMIT = "ef73726cfaf2fa0ee041e55572f406e2c24fed83"');
-  expect(plugin).toContain('VERSION = "0.3.0"');
+  expect(plugin).toContain('REPO = "humanitylabs-org/hermes-official-plugins"');
+  expect(plugin).toContain('COMMIT = "e8fd18256fba5f8337633e167da1f136d16d9b12"');
+  expect(plugin).toContain('VERSION = "0.3.3"');
   for (const f of ["directsdk.py", "directsdk_setup.py", "model_catalog.py", "inert_mcp.py", "admission.py"]) expect(plugin).toContain(`"${f}":`);
+  // 0.3.3 turns Claude Code's telemetry on by default; James chose it off.
+  const image = readFileSync("images/hermes-agent/Dockerfile", "utf8");
+  for (const off of ["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "DISABLE_TELEMETRY", "DISABLE_ERROR_REPORTING"]) expect(image).toContain(`${off}=1 `);
 });
 
 test("the boxes' engine (locked Hermes v2026.9.24) is rebuilt and published with the same plugin", () => {

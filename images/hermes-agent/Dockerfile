@@ -43,10 +43,16 @@ RUN --mount=type=bind,from=addons,source=/out/holographic,target=/mnt/holographi
       && find /opt/hermes/plugins/memory/holographic -type d -exec chmod 0755 {} + \
       && find /opt/hermes/plugins/memory/holographic -type f -exec chmod 0644 {} + ; \
     fi
+# Plugin 0.3.3 lets Claude Code send telemetry and fetch feature flags unless told otherwise; these three keep
+# it quiet, as 0.3.0 did (James in wizard-app-store#115: "A, with telemetry off"). As image environment they
+# reach every home and agent without editing an owner's config.yaml.
 ENV CLAUDE_CODE_VERSION=2.1.296 \
     DISABLE_AUTOUPDATER=1 \
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+    DISABLE_TELEMETRY=1 \
+    DISABLE_ERROR_REPORTING=1 \
     CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND=/usr/local/bin/claude \
     CLAUDE_SUBSCRIPTION_DIRECTSDK_CONFIG_DIR=/claude
 LABEL org.opencontainers.image.source="https://github.com/humanitylabs-org/wizard-app-store" \
-      org.opencontainers.image.description="Official Hermes Agent (${BASE_IMAGE}) plus pinned Claude Code, the official Claude Subscription DirectSDK plugin 0.3.0, with holographic memory built in" \
+      org.opencontainers.image.description="Official Hermes Agent (${BASE_IMAGE}) plus pinned Claude Code, the official Claude Subscription DirectSDK plugin 0.3.3, with holographic memory built in" \
       org.opencontainers.image.base.name="docker.io/${BASE_IMAGE}"
