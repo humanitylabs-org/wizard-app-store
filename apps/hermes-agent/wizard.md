@@ -5,7 +5,7 @@ name: Hermes Agent
 type: agent
 category: agent
 tags: [productivity, automation]
-version: 0.23.6-wizard2
+version: 0.23.6-wizard3
 summary: The AI agent itself (Nous Research), with Claude subscription support built in.
 icon: icon.png
 license: MIT

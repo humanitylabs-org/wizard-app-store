@@ -3,22 +3,22 @@
   "index": "https://apps.aiwizards.com",
   "hermes_pin": {
     "repo": "oscarhenrycollins/hermes-agent",
-    "commit": "d347a81b706fb6855e93edbfae92ab8abefe09e3"
+    "commit": "43783c72910ae66ba9b1e25577ac851d0b85fc1f"
   },
   "release": {
-    "version": "0.3.1003",
+    "version": "0.3.1011",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "20c3c87aba6c9d7a3fc3b149b67c5f5c226b6652",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:6f531b7072cc39414dbc0a9d183aa59ff4f5a1a2225156fdec52794fc016efbb"
+        "commit": "4b69bf789158251ae92433771e354c9d0b930c76",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:ebe7bc0f50d63c494446650862a22b227ba4a7a977eeda830d1ebe01cbb7f95d"
       },
       {
         "id": "wizard-agent-service",
         "repo": "humanitylabs-org/wizard-agent-service",
-        "commit": "37f491c5a6dc0f794fd22369b9ae3149b132aa0e",
-        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:4baa46e7c52cf63598e85744597d815e1ad1932a7ee2b4cfc60b6529d9469466"
+        "commit": "92ca23a64b15089890a42b407dfd76d45b3f4c90",
+        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:ecdf5c1ef9ccbc7ea3a95da2ca77e2448335a388e236daf8ebfa4e225a39222d"
       },
       {
         "id": "wizard-chatgpt",
@@ -85,14 +85,14 @@
     {
       "id": "wizard-calendar",
       "repo": "humanitylabs-org/wizard-calendar",
-      "commit": "db63feb4df273e7247718efc492966c37727c946",
-      "version": "0.3.55",
-      "tipi_version": 98,
+      "commit": "513526ea1e60b5765550c723ee6924b843fc056a",
+      "version": "0.3.56",
+      "tipi_version": 99,
       "images": [
         {
           "service": "wizard-calendar",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-db63feb4df27-664b95d2@sha256:bd6bd7fe080cfd7fb01181b24a40f83b1f29daa38d921795a0eb7943761ac3c4"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-513526ea1e60-176870bb@sha256:0e6cab0b86a89b2745bb08d746c47b0aeeadcf6e6858b3534fe3403c83082798"
         }
       ]
     },
@@ -218,9 +218,9 @@
     {
       "id": "hermes-agent",
       "repo": "oscarhenrycollins/hermes-agent",
-      "commit": "d347a81b706fb6855e93edbfae92ab8abefe09e3",
-      "version": "v0.23.6-wizard2",
-      "tipi_version": 11
+      "commit": "43783c72910ae66ba9b1e25577ac851d0b85fc1f",
+      "version": "v0.23.6-wizard3",
+      "tipi_version": 23
     },
     {
       "id": "hermes-frontend-3",
@@ -295,9 +295,9 @@
     {
       "id": "morning-report",
       "repo": "humanitylabs-org/morning-report",
-      "commit": "0dab8c72e645bb04b716d183e46e17d9607b8a14",
-      "version": "0.10.22",
-      "tipi_version": 63
+      "commit": "0a987b0d26d5f60d1f8a1c0972e3dfc493c136af",
+      "version": "0.10.23",
+      "tipi_version": 64
     },
     {
       "id": "movies",
@@ -505,9 +505,9 @@
     {
       "id": "wizard-agent-service",
       "repo": "humanitylabs-org/wizard-agent-service",
-      "commit": "37f491c5a6dc0f794fd22369b9ae3149b132aa0e",
+      "commit": "92ca23a64b15089890a42b407dfd76d45b3f4c90",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 67
+      "tipi_version": 68
     },
     {
       "id": "wizard-files",
@@ -526,9 +526,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "20c3c87aba6c9d7a3fc3b149b67c5f5c226b6652",
+      "commit": "4b69bf789158251ae92433771e354c9d0b930c76",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 82
+      "tipi_version": 83
     },
     {
       "id": "wizardos-tracker",

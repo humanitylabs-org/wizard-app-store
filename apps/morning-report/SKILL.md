@@ -1,7 +1,7 @@
 ---
 name: morning-report
 description: Use when reading or saving the owner's morning report.
-version: 0.2.0
+version: 0.3.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -13,6 +13,16 @@ metadata:
 # Morning Report
 
 Reader for the owner's dated morning reports. `reports_list` returns dates newest first with which formats exist; `report_read` returns one report's Markdown (omit `date` for the latest). The app never makes reports; the owner's scheduled briefing job does that. Quote report text literally and report the exact app error if a call fails.
+
+## Making an edition: the owner's day and time zone
+
+Call `report_day` first, every time. It gives the owner's `date`, `time_zone` and the ready `generated_line`.
+
+- Use `date` for the edition and its title, and `generated_line` under the title.
+- Use `time_zone` for the calendar day in Today, as `tz=` when you ask an app for `api/report`, and for every time you write.
+- A script on this machine gets the same from `GET /api/day`, or the zone alone from `~/.wizard-os/owner-clock.json`. Never write a city or zone into a script.
+- The daily job belongs in Wizard's own schedule without a `timezone`, so it follows the owner. When he moves or travels, change the zone once with `wizard_time_zone`; never move the job by hand.
+- When `report_save` answers with `notes`, the report was made in another zone: fix the script that made it and save again.
 
 ## Saving an edition
 
