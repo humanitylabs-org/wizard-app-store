@@ -113,13 +113,17 @@ async function engine(provider) {
 
         // Trouble: limits and an expired sign-in are said in words, with Reconnect on the row.
         accounts = [account(0, 'full.session@example.com', limits(100, 72, 20)), account(1, 'full.week@example.com', limits(3, 100, 100)), account(2, 'near.end@example.com', limits(3, 97, 95)),
-          account(3, 'expired@example.com', null, {status: 'expired'}), account(4, 'no.reading@example.com', null)];
+          account(3, 'expired@example.com', null, {status: 'expired'}), account(4, 'no.reading@example.com', null),
+          account(5, 'session.only@example.com', [limit('session:five_hour', 'Session', 100, 2)]), account(6, 'renewing@example.com', limits(1, 2, 3), {status: 'renewing'})];
         page = await open(width);
         const state = id => row(page, id).locator('.state').allInnerTexts();
         assert.match((await state('acct0'))[0], /^Session limit, back (today|tomorrow|in) /);
         assert.deepEqual(await state('acct1'), ['Weekly limit']);
         assert.deepEqual(await state('acct2'), ['Used up']);
         assert.deepEqual(await state('acct3'), ['Sign-in expired']);
+        assert.deepEqual(await state('acct5'), ['Session limit'], 'its reset is already on the row');
+        assert.match(await row(page, 'acct5').innerText(), /Session \(5 h\) 100% used · resets/);
+        assert.deepEqual(await state('acct6'), [], 'renewing needs nobody');
         assert.match(await row(page, 'acct4').innerText(), /usage unavailable/);
         assert.equal(await row(page, 'acct1').locator('.wz-meter').count(), 1, 'a full week is shown once');
         assert.equal(await row(page, 'acct2').locator('.in-use').count(), 1);

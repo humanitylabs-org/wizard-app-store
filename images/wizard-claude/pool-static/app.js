@@ -167,11 +167,13 @@ const resetsText = l => l.resetsAt && resetDay(l.resetsAt) ? `resets ${resetDay(
 function attention(a) {
   if (a.status === 'expired') return 'Sign-in expired';
   if (a.status === 'not_connected') return 'Not signed in';
+  if (a.status === 'renewing') return '';   // the agent renews it by itself
   const state = availability(a);
-  if (!state.ok && state.until && state.word === 'Session limit') return `Session limit, back ${whenText(state.until)}`;
+  // The row already ends with its main limit's reset, so only another limit's return is said here.
+  if (!state.ok && state.until && state.until !== mainLimit(a)?.resetsAt) return `${state.word}, back ${whenText(state.until)}`;
   return state.ok && !state.low ? '' : state.word;
 }
-function quietNoUsage(a) {
+function noUsageText(a) {
   return a.signinKind === 'one_year' ? 'Usage not shown for a one-year sign-in' : a.usageStatus === 'unavailable' ? 'Usage unavailable right now' : 'No usage yet';
 }
 function renderQuiet(a, all) {
@@ -211,7 +213,7 @@ function fillQuietSheet(a) {
   $('acct-auto').textContent = 'The account that resets soonest goes first, so this may change.';
   const limits = a.usage?.limits || [];
   $('acct-limits').replaceChildren(...limits.map(l => quietMeter(a, l, [`${limitLabel(l)} ${usedText(l)}`, resetsText(l)].filter(Boolean).join(' · '))),
-    ...(!limits.length && usable(a) ? [el('span', 'muted', quietNoUsage(a))] : []));
+    ...(!limits.length && usable(a) ? [el('span', 'muted', noUsageText(a))] : []));
   const year = isLegacy(a) && a.signinExpiresAt && usable(a) && a.signinKind !== 'one_year' && !signinSoon(a.signinExpiresAt);
   $('acct-year').hidden = !year;
   $('acct-year').setAttribute('href', legacyPage() + '?connect=1&year=1');
@@ -260,7 +262,7 @@ function renderAccount(a, i, all) {
     bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(u ?? 0));
     bar.append(fill); meter.append(label, bar); use.append(meter);
   }
-  if (!limits.length) use.append(el('span', 'muted', a.signinKind === 'one_year' ? 'Usage not shown for a one-year sign-in' : a.usageStatus === 'unavailable' ? 'Usage unavailable right now' : 'No usage yet'));
+  if (!limits.length) use.append(el('span', 'muted', noUsageText(a)));
 
   rowActions(a, li);
   return li;
