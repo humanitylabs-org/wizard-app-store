@@ -1,6 +1,6 @@
 services:
   unified-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-af364fb339dd7d1b5765238b70cd45a7b9f20163@sha256:80a60f0620db1e3e019ac294f70c7510673b3fd42a0f408b53882c20cd398533}
     user: 0:0
     entrypoint:
       - python3
@@ -30,7 +30,7 @@ services:
     labels:
       runtipi.managed: "false"
   messenger:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-af364fb339dd7d1b5765238b70cd45a7b9f20163@sha256:80a60f0620db1e3e019ac294f70c7510673b3fd42a0f408b53882c20cd398533}
     read_only: true
     cap_drop:
       - ALL
@@ -52,8 +52,8 @@ services:
       MESSENGER_PORT: "8765"
       MESSENGER_AGENT_INBOX_TOKEN: ${MESSENGER_AGENT_INBOX_TOKEN:-}
       MESSENGER_AGENT_SERVICE: ${MESSENGER_AGENT_SERVICE:-http://wizard-agent-service:8787}
-      MESSENGER_VERSION: 0.2.0-unified.16.313
-      MESSENGER_WHATS_NEW: An old WhatsApp sign-in no longer makes your linked WhatsApp look signed out, and a message sent while it reconnects goes out by itself.
+      MESSENGER_VERSION: 0.2.0-unified.16.314
+      MESSENGER_WHATS_NEW: Voice notes turn into text by themselves as they arrive, and the words show in the long-press preview too (needs the latest Wizard update).
       UNIFIED_ENABLED: "1"
       CONNECTORS_ENABLED: "1"
       MESSENGER_CONNECTOR_SENDER_MODE: local-owner
@@ -202,7 +202,7 @@ services:
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   call-auth:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-af364fb339dd7d1b5765238b70cd45a7b9f20163@sha256:80a60f0620db1e3e019ac294f70c7510673b3fd42a0f408b53882c20cd398533}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -250,7 +250,7 @@ services:
     stop_grace_period: 10s
     restart: unless-stopped
   call-tunnel:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-af364fb339dd7d1b5765238b70cd45a7b9f20163@sha256:80a60f0620db1e3e019ac294f70c7510673b3fd42a0f408b53882c20cd398533}
     user: 1000:1000
     entrypoint:
       - /bin/sh
@@ -332,7 +332,7 @@ services:
       retries: 10
     restart: unless-stopped
   translation:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-af364fb339dd7d1b5765238b70cd45a7b9f20163@sha256:80a60f0620db1e3e019ac294f70c7510673b3fd42a0f408b53882c20cd398533}
     entrypoint:
       - python3
       - /app/translation.py
@@ -371,7 +371,7 @@ services:
       retries: 3
     restart: unless-stopped
   connector-init:
-    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-4cf91370070de69e328e88ed506624c08ee0a56e@sha256:122fdd7db910251ece49396a237243dddc8571941fa5fbc8da2b734a9a4dec74}
+    image: ${MESSENGER_IMAGE:-ghcr.io/humanitylabs-org/wizard-messenger:sha-af364fb339dd7d1b5765238b70cd45a7b9f20163@sha256:80a60f0620db1e3e019ac294f70c7510673b3fd42a0f408b53882c20cd398533}
     user: 0:0
     entrypoint:
       - python3

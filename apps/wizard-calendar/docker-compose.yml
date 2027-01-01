@@ -1,6 +1,6 @@
 services:
   wizard-calendar:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-513526ea1e60-176870bb@sha256:0e6cab0b86a89b2745bb08d746c47b0aeeadcf6e6858b3534fe3403c83082798
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-2891990508a5-0d136671@sha256:99a7712dfc7cc78fa3d43196be5ffdeedf8667ae372e75c0746caa15e8afb0d3
     user: 0:0
     working_dir: /app
     cap_drop:
@@ -24,6 +24,8 @@ services:
       WIZARD_SHELL_AUTH: ${WIZARD_SHELL_AUTH:-tailscale-serve}
       WIZARD_OWNER_LOGINS: ${WIZARD_OWNER_LOGINS:-}
       WIZARD_GRANTS_FILE: /wizard/grants.json
+      CALENDAR_AGENT_INBOX_TOKEN: ${CALENDAR_AGENT_INBOX_TOKEN:-}
+      CALENDAR_AGENT_SERVICE: ${CALENDAR_AGENT_SERVICE:-http://wizard-agent-service:8787}
       CALENDAR_RADICALE_URL: http://wizard-calendar-dav:5232
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
     volumes:
