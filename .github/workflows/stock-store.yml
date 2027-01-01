@@ -51,6 +51,8 @@ jobs:
           if git fetch --depth=1 origin stock; then git worktree add -q ../stock-prev FETCH_HEAD; else mkdir -p ../stock-prev; fi
       - name: Generate from the index
         # Pull requests build each image (amd64) to prove it builds and push nothing; main pushes amd64 + arm64.
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # only to list the public first-party repos (apps the index doesn't know)
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
             node scripts/stock-store/generate.mjs --out ../stock-out --previous ../stock-prev --images "$STOCK_IMAGES"

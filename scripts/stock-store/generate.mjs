@@ -3,7 +3,9 @@
 //
 // Reads every app the Wizard App Index approves, fetches each one's repo at exactly the approved commit, does the
 // fork's publish-time compile steps (compile.mjs) and writes a plain Runtipi app store: <out>/apps/<id>/...
-// Apps that still need the fork are left out and named, with the reason, in <out>/stock-store.json.
+// An app whose approved version can't be published (its image isn't public yet, a download failed, it needs the fork)
+// keeps its last published version from --previous. Apps left out, and first-party apps the index doesn't list, are
+// named with the reason in <out>/stock-store.json.
 // hermes-agent is taken at the commit the App Manager's Hermes lock pins today (wam/hermes-lock.json), never newer.
 //
 //   node scripts/stock-store/generate.mjs --out <dir> [--previous <dir>] [--index URL] [--only id,id] [--images <repo> [--push]]
@@ -20,7 +22,7 @@ import { parse, stringify } from "yaml";
 import { appInfoSchema, dynamicComposeSchemaYaml } from "@runtipi/common/schemas";
 import { type } from "arktype";
 import {
-  ID, SHA, addStopInit, allowedPublisher, body, chatsModule, composeRisks, forkOnlyNeeds, frontMatter, imageTag, loopbackMainPort,
+  FIRST_PARTY_PUBLISHERS, ID, SHA, addStopInit, allowedPublisher, body, chatsModule, composeRisks, forkOnlyNeeds, frontMatter, imageTag, loopbackMainPort,
   mountAppGrants, packageImages, rewriteVolumes, stockConfig,
 } from "./compile.mjs";
 import { dockerPublisher } from "./images.mjs";
@@ -29,12 +31,21 @@ export const DEFAULT_INDEX = "https://apps.aiwizards.com";
 export const HERMES_LOCK_URL = "https://raw.githubusercontent.com/humanitylabs-org/wizard-app-manager/main/wam/hermes-lock.json";
 // The For testers release (wizard-os releases/latest): its default apps go in at the release's own commits, so a
 // stock box gets the same shell, Agent Service, connections and services a fork box of that release gets.
+const GITHUB_API = "https://api.github.com";
 export const RELEASES_URL = "https://raw.githubusercontent.com/humanitylabs-org/wizard-os/main/releases";
 
-async function getText(url) {
-  const res = await fetch(url, { headers: { "user-agent": "wizard-app-store-stock-generator" }, signal: AbortSignal.timeout(30000) });
-  if (!res.ok) throw new Error(`${url} -> ${res.status}`);
-  return res.text();
+async function request(url, headers = {}) {
+  const res = await fetch(url, { headers: { "user-agent": "wizard-app-store-stock-generator", ...headers }, signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw Object.assign(new Error(`${url} -> ${res.status}`), { status: res.status });
+  return res;
+}
+
+const getText = async (url) => (await request(url)).text();
+
+async function getJson(url) {
+  // GitHub's own API allows few requests without a sign-in, and a workflow runner shares that allowance with others.
+  const token = url.startsWith(`${GITHUB_API}/`) ? process.env.GITHUB_TOKEN : "";
+  return (await request(url, { accept: "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) })).json();
 }
 
 /** The release whose default apps the store carries: releases/latest -> releases/<version>.json. */
@@ -90,12 +101,6 @@ export const args = (argv) => {
   return o;
 };
 
-async function getJson(url) {
-  const res = await fetch(url, { headers: { accept: "application/json", "user-agent": "wizard-app-store-stock-generator" }, signal: AbortSignal.timeout(30000) });
-  if (!res.ok) throw new Error(`${url} -> ${res.status}`);
-  return res.json();
-}
-
 /** Every listed app, in index order. */
 export async function listIndex(index, get = getJson) {
   const out = [];
@@ -125,6 +130,39 @@ export function pickApps(records, publishers = process.env.WAM_PUBLISHERS ?? "")
     seen.set(r.id, r);
   }
   return { apps: [...seen.values()], dropped };
+}
+
+const orNull = (e) => {
+  if (e?.status === 404) return null;
+  throw e;
+};
+
+/**
+ * First-party public repos with a wizard.md whose app id isn't in `known`, each with why the index doesn't list it.
+ * The index finds apps by GitHub topic, so an app without it is never read and nothing else would name it (#118).
+ */
+export async function unlistedApps({ known, index = DEFAULT_INDEX, publishers = FIRST_PARTY_PUBLISHERS, get = getJson, text = getText }) {
+  const out = [];
+  for (const owner of publishers) {
+    const repos = [];
+    for (let page = 1, last = 100; last === 100; page++) {
+      const got = (await get(`${GITHUB_API}/users/${owner}/repos?type=owner&per_page=100&page=${page}`).catch(orNull)) ?? [];
+      repos.push(...got.filter((r) => !r.archived && !r.private));
+      last = got.length;
+    }
+    for (const { full_name: repo, topics = [] } of repos) {
+      const wizard = await text(`https://raw.githubusercontent.com/${repo}/HEAD/wizard.md`).catch(orNull);
+      let id = null;
+      try {
+        id = parse(frontMatter(wizard ?? ""))?.id;
+      } catch {} // not a wizard.md the index could read either
+      if (!ID.test(String(id ?? "")) || known.has(id)) continue;
+      const check = (await get(`${index}/v1/apps/${repo}`).catch(orNull))?.last_check;
+      out.push({ id, repo, reason: check?.failures?.length ? `the Wizard App Index refuses it: ${check.failures.join("; ")}`
+        : `the Wizard App Index does not list it${topics.includes("wizard-app") ? "" : ": the repo lacks the GitHub topic wizard-app, by which the index finds apps"}` });
+    }
+  }
+  return out;
 }
 
 /** Fetch exactly one commit into dest and check it is that commit. */
@@ -161,6 +199,31 @@ const readPrevious = (prevDir, id) => {
     return null;
   }
 };
+
+const readJson = (file) => {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Put the last published copy of an app back when its approved version can't be published, so an app update never takes
+ * the app away from boxes. Null when there is no copy to keep. Hermes only ever goes in at the lock's commit.
+ */
+function keepPrevious({ prevDir, rec, dst, reason }) {
+  const prev = readPrevious(prevDir, rec.id);
+  if (!prev || (rec.id === "hermes-agent" && prev.commit !== rec.install.commit)) return null;
+  const from = path.join(prevDir, "apps", rec.id);
+  const repo = readJson(path.join(from, ".wizard-source"))?.repo;
+  if (repo !== rec.repo) return null;
+  rmSync(dst, { recursive: true, force: true });
+  cpSync(from, dst, { recursive: true });
+  const images = readJson(path.join(prevDir, "stock-store.json"))?.included?.find((a) => a.id === rec.id)?.images;
+  return { id: rec.id, repo, commit: prev.commit, version: readJson(path.join(from, "config.json"))?.version, tipi_version: prev.tipi_version,
+    ...(images ? { images } : {}), kept: { instead_of: rec.install.commit, reason } };
+}
 
 /** Turn one checked-out app repo into a stock Runtipi app folder at dst. Throws with a plain reason when it can't. */
 // `publish` (images.mjs dockerPublisher) builds the images that replace source/build packaging; without it such apps
@@ -241,7 +304,7 @@ export function buildApp({ rec, src, dst, previous, publish = undefined }) {
   return { id: rec.id, repo: rec.repo, commit, version: cfg.version, tipi_version: cfg.tipi_version, ...(images.length ? { images } : {}) };
 }
 
-export async function generate({ out, previous, index = DEFAULT_INDEX, only, get = getJson, fetch: fetchRepo = fetchCommit, hermesLock, release, publish }) {
+export async function generate({ out, previous, index = DEFAULT_INDEX, only, get = getJson, fetch: fetchRepo = fetchCommit, hermesLock, release, publish, findUnlisted }) {
   const lock = hermesLock ?? (await get(HERMES_LOCK_URL));
   const recipe = lock?.agent_recipe;
   if (!recipe || !SHA.test(String(recipe.commit)) || !recipe.repo) throw new Error("Hermes lock has no agent_recipe pin");
@@ -264,8 +327,12 @@ export async function generate({ out, previous, index = DEFAULT_INDEX, only, get
         fetchRepo(rec.install.git, rec.install.commit, src);
         included.push(buildApp({ rec, src, dst: path.join(out, "apps", rec.id), previous: readPrevious(previous, rec.id), publish }));
       } catch (e) {
-        left_out.push({ id: rec.id, repo: rec.repo, commit: rec.install.commit, reason: String(e?.message ?? e), fork_only: !!e?.forkOnly });
-        rmSync(path.join(out, "apps", rec.id), { recursive: true, force: true });
+        const reason = String(e?.message ?? e);
+        const dst = path.join(out, "apps", rec.id);
+        rmSync(dst, { recursive: true, force: true });
+        const kept = previous ? keepPrevious({ prevDir: previous, rec, dst, reason }) : null;
+        if (kept) included.push(kept);
+        else left_out.push({ id: rec.id, repo: rec.repo, commit: rec.install.commit, reason, fork_only: !!e?.forkOnly });
       } finally {
         rmSync(src, { recursive: true, force: true });
       }
@@ -273,13 +340,27 @@ export async function generate({ out, previous, index = DEFAULT_INDEX, only, get
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
-  // Apps no longer listed leave the store (Runtipi keeps installed copies; it just offers no update).
+  // Apps no longer listed leave the store (Runtipi keeps installed copies; it just offers no update), and the report
+  // names them until the index lists them again.
+  let unlisted_error;
   if (!want) {
+    const known = new Set([...apps, ...dropped].map((a) => a.id));
+    const unlisted = new Map();
+    const last = previous ? readJson(path.join(previous, "stock-store.json")) : null;
+    for (const a of [...(last?.included ?? []), ...(last?.left_out ?? []).filter((x) => x.was_published)])
+      if (!known.has(a.id)) unlisted.set(a.id, { id: a.id, repo: a.repo, commit: a.commit, reason: "the Wizard App Index no longer lists it", was_published: true });
+    try {
+      for (const a of (await findUnlisted?.({ known, index })) ?? []) unlisted.set(a.id, { ...unlisted.get(a.id), ...a });
+    } catch (e) {
+      unlisted_error = String(e?.message ?? e); // the store itself is fine without this list
+    }
+    left_out.push(...unlisted.values());
     const keep = new Set(included.map((a) => a.id));
     for (const name of readdirSync(path.join(out, "apps"))) if (!keep.has(name)) rmSync(path.join(out, "apps", name), { recursive: true, force: true });
   }
   const report = { schema: 1, index, hermes_pin: { repo: recipe.repo, commit: recipe.commit },
-    release: rel ? { version: rel.version ?? null, default_apps: releasePins } : null, included, left_out };
+    release: rel ? { version: rel.version ?? null, default_apps: releasePins } : null, included, left_out,
+    ...(unlisted_error ? { unlisted_error } : {}) };
   writeFileSync(path.join(out, "stock-store.json"), `${JSON.stringify(report, null, 2)}\n`);
   return report;
 }
@@ -290,9 +371,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error("usage: generate.mjs --out <dir> [--previous <dir>] [--index URL] [--only id,id] [--images <image repo> [--push]]");
     process.exit(2);
   }
-  const report = await generate({ out: path.resolve(o.out), previous: o.previous ? path.resolve(o.previous) : undefined, index: o.index || DEFAULT_INDEX, only: o.only,
+  const report = await generate({ out: path.resolve(o.out), previous: o.previous ? path.resolve(o.previous) : undefined, index: o.index || DEFAULT_INDEX, only: o.only, findUnlisted: unlistedApps,
     publish: o.images ? dockerPublisher({ repo: o.images, push: !!o.push, platforms: process.env.STOCK_IMAGE_PLATFORMS || undefined }) : undefined });
   console.log(`stock store: ${report.included.length} apps written, ${report.left_out.length} left out`);
-  for (const a of report.included) console.log(`  + ${a.id} ${a.version ?? ""} (${a.repo}@${a.commit.slice(0, 12)})`);
+  for (const a of report.included) console.log(`  + ${a.id} ${a.version ?? ""} (${a.repo}@${a.commit.slice(0, 12)})${a.kept ? ` kept, not ${a.kept.instead_of.slice(0, 12)}: ${a.kept.reason}` : ""}`);
   for (const a of report.left_out) console.log(`  - ${a.id} (${a.repo}): ${a.reason}`);
+  if (report.unlisted_error) console.log(`  ! could not look for apps the index doesn't list: ${report.unlisted_error}`);
 }
