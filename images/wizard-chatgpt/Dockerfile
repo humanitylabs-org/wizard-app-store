@@ -8,7 +8,7 @@ LABEL org.opencontainers.image.source="https://github.com/humanitylabs-org/wizar
 RUN mkdir -p /app/static
 COPY --chmod=0444 server.py inference.py SKILL.md LICENSE /app/
 COPY --chmod=0444 static/ /app/static/
-COPY --chmod=0444 pool_server.py pool_client.py /app/
+COPY --chmod=0444 pool_server.py pool_client.py switches.py /app/
 COPY --chmod=0444 pool-static/ /app/pool-static/
 # ChatGPT 0.3.0 app-held sign-in and private gateway (chatgpt-connection#22); on only with APP_DATA_DIR.
 COPY --chmod=0444 app_login/ /app/app_login/

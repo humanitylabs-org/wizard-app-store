@@ -1,13 +1,17 @@
-"""Owner feature switches for the Claude app (wizard.app-switches/1, wizard-os docs/APP_SWITCHES.md).
+"""Owner feature switches for the Claude and ChatGPT apps (wizard.app-switches/1, wizard-os docs/APP_SWITCHES.md).
 
-Claude only: pool_server installs it on its handler when WIZARD_POOL_PROVIDER is claude. The block below is the shared
-stdlib block from wizard-app-manager templates/hello-wizard (unchanged apart from SWITCHES). State lives on the box in
-the app's only volume (the shared Claude login folder), in its own subfolder, so it survives updates and restarts.
+Both images ship this same file; pool_server installs it on its handler. The block below is the shared stdlib block from
+wizard-app-manager templates/hello-wizard (unchanged apart from SWITCHES). State lives on the box in the app's only
+volume (the shared Claude login folder, or ChatGPT's data folder), in its own subfolder, so it survives updates and
+restarts.
 """
 import os
 from pathlib import Path
 
-DATA = Path(os.environ.get('WIZARD_CLAUDE_CLAUDE_DIR', '/claude')) / '.wizard-claude-app'
+if os.environ.get('WIZARD_POOL_PROVIDER', 'chatgpt') == 'chatgpt':
+    DATA = Path(os.environ.get('APP_DATA_DIR') or '/data') / '.wizard-chatgpt-app'
+else:
+    DATA = Path(os.environ.get('WIZARD_CLAUDE_CLAUDE_DIR', '/claude')) / '.wizard-claude-app'
 
 
 # ---- wizard.app-switches/1 ------------------------------------------------------------------------------------------
@@ -32,7 +36,11 @@ import time as _sw_time
 from pathlib import Path as _SwPath
 from urllib.parse import urlsplit as _sw_urlsplit
 
-SWITCHES = []
+SWITCHES = [
+    {'id': 'quiet-accounts', 'name': 'Quieter accounts page',
+     'description': 'One short row per account: full email, plan, weekly use and its reset. The rest is one tap away.',
+     'default': False, 'reason': 'preference', 'issues': ['humanitylabs-org/claude-connection#46']},
+]
 _SW_CONTRACT = 'wizard.app-switches/1'
 _SW_ROUTE = _sw_re.compile(r'(?:/[a-z0-9][a-z0-9-]{0,62})?/api/switches/?')
 _SW_LOCAL = {'localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0'}

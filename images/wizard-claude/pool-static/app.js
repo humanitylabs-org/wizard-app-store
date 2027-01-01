@@ -107,7 +107,7 @@ function signinText(at, kind) {
   if (!(left > 0)) return 'Sign-in has ended';
   const when = left >= 2 * day ? `in ${Math.floor(left / day)} days` : left >= day ? 'in 1 day' : left < 1.5 * 36e5 ? 'in 1 hour' : `in ${Math.round(left / 36e5)} hours`;
   if (kind === 'one_year') return signinSoon(at) ? `One-year sign-in ends ${when}` : `Signed in until ${new Date(at).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'})}`;
-  return `Sign-in renews ${when}`;
+  return `Sign-in ${quiet() ? 'ends' : 'renews'} ${when}`;
 }
 function signinSoon(at) { const left = signinLeft(at); return Number.isFinite(left) && Math.floor(left / 864e5) <= (snapshot?.signin?.warnDays ?? 5); }
 
@@ -143,8 +143,89 @@ function weekLine(a) {
 // The account the agent is on right now: the first in its order that is not stopped by a limit.
 const inUse = list => ordered(list).find(a => availability(a).ok) || null;
 
+/* ---------- the quiet page (switch `quiet-accounts`, claude-connection#46): each thing said once ---------- */
+// The server marks the page (data-quiet) before first paint; every answer keeps it in step with the switch.
+const quiet = () => document.documentElement.hasAttribute('data-quiet');
+const CLOSE = 90;
+const usable = a => ['ready', 'connected', 'renewing'].includes(a.status);
+// The one meter a row shows: the account's week, else its first account-wide limit.
+const mainLimit = a => weeklyLimit(a) || (a.usage?.limits || []).find(l => !/^weekly_scoped:/.test(String(l.id || '')) && usedOf(l) != null) || null;
+function quietMeter(a, l, label) {
+  const u = usedOf(l), bar = el('i'), fill = el('b'), meter = el('span', 'wz-meter' + (u >= CLOSE ? ' hot' : ''));
+  fill.style.setProperty('--v', Math.max(0, Math.min(100, u || 0)) + '%');
+  bar.setAttribute('role', 'meter'); bar.setAttribute('aria-label', `${accountTitle(a).title} ${limitLabel(l)}`);
+  bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(u ?? 0));
+  bar.append(fill);
+  if (label) meter.append(el('span', null, label));
+  meter.append(bar);
+  return meter;
+}
+const usedText = l => usedOf(l) == null ? '' : `${usedOf(l)}% used`;
+// Kept on one line: a phone never leaves "PM" alone on the next.
+const resetsText = l => l.resetsAt && resetDay(l.resetsAt) ? `resets ${resetDay(l.resetsAt)}`.replaceAll(' ', '\u00a0') : '';
+// Only what needs attention gets a word; a working account gets none.
+function attention(a) {
+  if (a.status === 'expired') return 'Sign-in expired';
+  if (a.status === 'not_connected') return 'Not signed in';
+  const state = availability(a);
+  if (!state.ok && state.until && state.word === 'Session limit') return `Session limit, back ${whenText(state.until)}`;
+  return state.ok && !state.low ? '' : state.word;
+}
+function quietNoUsage(a) {
+  return a.signinKind === 'one_year' ? 'Usage not shown for a one-year sign-in' : a.usageStatus === 'unavailable' ? 'Usage unavailable right now' : 'No usage yet';
+}
+function renderQuiet(a, all) {
+  const li = el('li', 'acct'); li.dataset.accountId = a.id;
+  const head = el('button', 'wz-row');
+  head.type = 'button'; head.setAttribute('aria-haspopup', 'dialog'); head.addEventListener('click', () => openAccountSheet(a.id));
+  const {title, domain} = accountTitle(a), main = el('span', 'wz-main'), line = el('b');
+  line.append(nameText(title, a.email));
+  if (all.length > 1 && inUse(all) === a) line.append(el('span', 'plan in-use', 'In use'));
+  const limit = mainLimit(a), word = attention(a), small = el('small');
+  const facts = [a.plan || '', domain, limit ? (weeklyLimit(a) ? '' : limitLabel(limit) + ' ') + usedText(limit) : usable(a) && a.usageStatus === 'unavailable' ? 'usage unavailable' : '', limit ? resetsText(limit) : ''];
+  if (word) small.append(el('span', 'state', word));
+  small.append([word, ...facts].filter(Boolean).join(' · ').slice(word.length));
+  main.append(line); if (small.textContent) main.append(small);
+  head.append(main);
+  const use = el('span', 'use');
+  if (limit) use.append(quietMeter(a, limit, ''));
+  // Any other limit (one model's own week, the session) joins the row only when it is nearly gone. A full limit that
+  // stops the account is already the state in words, and then no model's own week matters.
+  const full = blockingLimits(a);
+  for (const l of a.usage?.limits || []) {
+    if (l === limit || (usedOf(l) ?? 0) < CLOSE || full.includes(l) || full.includes(limit)) continue;
+    use.append(quietMeter(a, l, [`${limitLabel(l)} ${usedText(l)}`, l.resetsAt !== limit?.resetsAt ? resetsText(l) : ''].filter(Boolean).join(' · ')));
+  }
+  if (use.childNodes.length) head.append(use);
+  const chev = el('span', 'chev', '›'); chev.setAttribute('aria-hidden', 'true'); head.append(chev);
+  li.append(head);
+  rowActions(a, li);
+  return li;
+}
+// What the rows leave out: every limit, a nickname, when the sign-in ends, and why the order may change.
+function fillQuietSheet(a) {
+  const {title, domain} = accountTitle(a), list = snapshot.accounts;
+  $('acct-text').textContent = [a.plan || '', list.length > 1 && inUse(list) === a ? 'In use' : '', attention(a), nickname(a, title), domain].filter(Boolean).join(' · ');
+  $('acct-plan').textContent = [isLegacy(a) && a.signinExpiresAt && usable(a) ? signinText(a.signinExpiresAt, a.signinKind) + '.' : '',
+    needsLead(a) ? 'It resets soonest: sign in to it once so your agent can use it first.' : ''].filter(Boolean).join(' ');
+  $('acct-auto').textContent = 'The account that resets soonest goes first, so this may change.';
+  const limits = a.usage?.limits || [];
+  $('acct-limits').replaceChildren(...limits.map(l => quietMeter(a, l, [`${limitLabel(l)} ${usedText(l)}`, resetsText(l)].filter(Boolean).join(' · '))),
+    ...(!limits.length && usable(a) ? [el('span', 'muted', quietNoUsage(a))] : []));
+  const year = isLegacy(a) && a.signinExpiresAt && usable(a) && a.signinKind !== 'one_year' && !signinSoon(a.signinExpiresAt);
+  $('acct-year').hidden = !year;
+  $('acct-year').setAttribute('href', legacyPage() + '?connect=1&year=1');
+}
+
+// A long email wraps before its @ on a phone, never inside a word.
+function nameText(title, email) {
+  const tb = el('span', 'name'), at = title.lastIndexOf('@'); tb.title = email || title;
+  if (at > 0) tb.append(title.slice(0, at), document.createElement('wbr'), title.slice(at)); else tb.textContent = title;
+  return tb;
+}
+
 function renderAccount(a, i, all) {
-  const legacy = isLegacy(a);
+  if (quiet()) return renderQuiet(a, all);
   const li = el('li', 'acct'); li.dataset.accountId = a.id;
   // Every row opens its sheet: plan, limits, use first, and sign-in actions.
   const head = el('button', 'wz-row');
@@ -153,11 +234,8 @@ function renderAccount(a, i, all) {
   const {title, domain} = accountTitle(a);
   const nick = nickname(a, title);
   const main = el('span', 'wz-main');
-  const line = el('b'), tb = el('span', 'name'); tb.title = a.email || title;
-  // A long email wraps before its @ on a phone, never inside a word.
-  const at = title.lastIndexOf('@');
-  if (at > 0) tb.append(title.slice(0, at), document.createElement('wbr'), title.slice(at)); else tb.textContent = title;
-  line.append(tb);
+  const line = el('b');
+  line.append(nameText(title, a.email));
   // The account the agent uses right now (rows keep the agent's order: first tried at the top).
   if (all.length > 1 && inUse(all) === a) line.append(el('span', 'plan in-use', 'In use'));
   main.append(line, el('small', null, [nick, ...weekLine(a), needsLead(a) ? 'Resets soonest' : '', domain].filter(Boolean).join(' · ')));
@@ -184,6 +262,13 @@ function renderAccount(a, i, all) {
   }
   if (!limits.length) use.append(el('span', 'muted', a.signinKind === 'one_year' ? 'Usage not shown for a one-year sign-in' : a.usageStatus === 'unavailable' ? 'Usage unavailable right now' : 'No usage yet'));
 
+  rowActions(a, li);
+  return li;
+}
+
+// What one tap on the row itself can fix: reconnect, sign in again, sign in to use it first.
+function rowActions(a, li) {
+  const legacy = isLegacy(a);
   const fix = needsReconnect(a);
   if (fix) {
     // A sign-in that stopped working is fixed in one tap, right on its row.
@@ -202,16 +287,18 @@ function renderAccount(a, i, all) {
   if (legacy && a.signinExpiresAt && ['ready', 'connected', 'renewing'].includes(a.status)) {
     // The original sign-in ends on a fixed date (about four weeks after Connect); say so, and warn in time.
     const soon = signinSoon(a.signinExpiresAt);
-    const note = el('p', 'signin' + (soon ? ' warn' : ''), signinText(a.signinExpiresAt, a.signinKind) + (soon ? ': reconnect before then or your agent stops answering with it.' : ''));
-    note.dataset.signin = soon ? 'warn' : 'ok';
-    li.append(note);
+    if (soon || !quiet()) {
+      const note = el('p', 'signin' + (soon ? ' warn' : ''), signinText(a.signinExpiresAt, a.signinKind) + (soon && !quiet() ? ': reconnect before then or your agent stops answering with it.' : ''));
+      note.dataset.signin = soon ? 'warn' : 'ok';
+      li.append(note);
+    }
     if (soon) {
       const again = el('a', 'link', 'Reconnect'); again.href = legacyPage() + '?connect=1'; again.dataset.legacySignin = 'renew';
       li.append(again);
     } else if (a.signinKind !== 'one_year') {
       // A four-week sign-in (from before claude-connection#27) can be swapped for a one-year one in one tap.
       const year = el('a', 'link', 'Sign in for a year'); year.href = legacyPage() + '?connect=1&year=1'; year.dataset.legacySignin = 'year';
-      li.append(year);
+      if (!quiet()) li.append(year);   // the quiet page offers it in the account's sheet
     }
   }
   if (legacy && !['ready', 'connected', 'renewing'].includes(a.status)) {
@@ -219,7 +306,6 @@ function renderAccount(a, i, all) {
     const again = el('a', 'link', 'Sign in again'); again.href = legacyPage(); again.dataset.legacySignin = '1';
     li.append(again);
   }
-  return li;
 }
 
 /* ---------- account sheet: the rare per-account actions ---------- */
@@ -242,6 +328,8 @@ function fillAccountSheet() {
   $('acct-auto').textContent = 'The order is automatic (soonest reset first), so a choice made here may change at the next reorder.';
   $('prefer').hidden = !how; $('prefer').disabled = busy;
   $('prefer').onclick = () => { $('account').close(); ask(how, a, prefer); };
+  $('acct-limits').hidden = !quiet(); $('acct-year').hidden = true;
+  if (quiet()) fillQuietSheet(a);
   // The original Claude Code sign-in signs in and out on its own page.
   $('legacy-manage').hidden = !legacy;
   $('legacy-manage').setAttribute('href', legacyPage());
@@ -291,6 +379,7 @@ function renderDetails(data) {
 
 function render(data) {
   snapshot = data;
+  document.documentElement.toggleAttribute('data-quiet', data.quietAccounts === true);
   $('title').textContent = data.name || brand();
   document.title = data.name || brand();
   $('conn-name').textContent = data.name || brand();
@@ -300,7 +389,7 @@ function render(data) {
   $('accounts').replaceChildren(...ordered(data.accounts).map(renderAccount));
   $('conn-line').textContent = summary(data.accounts) || WHAT[provider()] || '';
   const lead = data.accounts.find(needsLead);
-  $('order-note').hidden = !autoOn() || n < 2;
+  $('order-note').hidden = !autoOn() || n < 2 || quiet();
   $('order-note').textContent = AUTO_NOTE + (lead ? ` ${accountTitle(lead).title} resets soonest: sign in to it once so your agent can use it first.` : '');
   // One status for the whole connection: Connected when any account works.
   // A fresh Wizard has no account broker, so the inventory is "unavailable" by design: its Claude Code sign-in is the
@@ -321,6 +410,7 @@ function render(data) {
   const fallback = legacyFallback();
   $('add').hidden = !resume && !allowed('add') && !fallback;
   $('add').disabled = !resume && !fallback && (busy || !allowed('add'));
+  $('add').classList.toggle('secondary', quiet() && n > 0 && !resume && !fallback);
   $('add').textContent = resume ? 'Resume sign-in' : (n && !fallback ? 'Add account' : 'Connect');
 }
 
@@ -661,6 +751,8 @@ addEventListener('popstate', () => {
   history.pushState({...history.state, wizardSubscriptions: 'guard'}, '');
 });
 setInterval(() => { if (!document.hidden && !$('manage').open) refresh(); }, 60000);
+// The owner may have flipped the page's switch (Try new features, the Tracker) while it was in the background.
+addEventListener('visibilitychange', () => { if (!document.hidden && !$('manage').open) refresh(); });
 
 refresh();
 const saved = sessionStorage.getItem('account-operation');
