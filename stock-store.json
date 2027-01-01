@@ -6,19 +6,19 @@
     "commit": "43783c72910ae66ba9b1e25577ac851d0b85fc1f"
   },
   "release": {
-    "version": "0.3.1021",
+    "version": "0.3.1030",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "9143f658fac76ecc005728fef9c389d12b1ce841",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:6054d5ce7bbc942f6b77167fc16260918197fac60bb0ce084737e8473129ce18"
+        "commit": "c5b8b3ee32865b46f151ecc7b07807f0b6db6639",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:7ead36d1d22b34c2849b6698498a2443f359cb7e4dd31fad3cd2a25a7fe1b5ab"
       },
       {
         "id": "wizard-agent-service",
         "repo": "humanitylabs-org/wizard-agent-service",
-        "commit": "719a70e31b422d73259b3416d428d36cc9a27700",
-        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:9176f020c4cda428d87b0774a11f2f5850ec0c9d7aeb59cb12d1638ee95dddcb"
+        "commit": "5b17b389c322fdcedebf8c8c96ad044630e8cada",
+        "image": "ghcr.io/humanitylabs-org/wizard-agent-service@sha256:8aca6ace6455e2f6a8b1182f454246efb33f7314a9f2adfda86875793a2a55e8"
       },
       {
         "id": "wizard-chatgpt",
@@ -267,9 +267,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "05a6dc2a3d26165697c57d83863155d6bdd22991",
-      "version": "0.2.0-unified.16.314",
-      "tipi_version": 739
+      "commit": "80ec26cc443eea3d147b817325b483cb0d40f3dd",
+      "version": "0.2.0-unified.16.316",
+      "tipi_version": 743
     },
     {
       "id": "wizard-microsoft",
@@ -505,9 +505,9 @@
     {
       "id": "wizard-agent-service",
       "repo": "humanitylabs-org/wizard-agent-service",
-      "commit": "719a70e31b422d73259b3416d428d36cc9a27700",
+      "commit": "5b17b389c322fdcedebf8c8c96ad044630e8cada",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 70
+      "tipi_version": 71
     },
     {
       "id": "wizard-files",
@@ -526,9 +526,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "9143f658fac76ecc005728fef9c389d12b1ce841",
+      "commit": "c5b8b3ee32865b46f151ecc7b07807f0b6db6639",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 85
+      "tipi_version": 86
     },
     {
       "id": "wizardos-tracker",
