@@ -178,7 +178,7 @@ class OneYearSignin(unittest.TestCase):
     # ---- the switch is gone ----
     def test_no_switch_listed_and_a_kept_value_is_cleared(self):
         doc = self.get('/api/switches', OWNER)
-        self.assertEqual((doc['contract'], doc['switches']), ('wizard.app-switches/1', []))
+        self.assertEqual((doc['contract'], [s['id'] for s in doc['switches']]), ('wizard.app-switches/1', ['quiet-accounts']))
         self.assertEqual(self.call('/api/switches', {'id': 'one-year-signin', 'on': False}, OWNER)[0], 404)
         self.assertFalse(hasattr(owner, 'one_year_on'))
         switches.forget_dropped()

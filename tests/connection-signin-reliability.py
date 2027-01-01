@@ -205,7 +205,7 @@ class ChatGPTSignin(Base):
         for name in sorted(p.name for p in (STORE / 'wizard-claude/pool-static').iterdir()):
             self.assertEqual((root / name).read_bytes(), (STORE / 'wizard-claude/pool-static' / name).read_bytes(), name)
         self.assertEqual(sorted(p.name for p in root.iterdir()), sorted(p.name for p in (STORE / 'wizard-claude/pool-static').iterdir()))
-        for name in ('pool_server.py', 'pool_client.py'):
+        for name in ('pool_server.py', 'pool_client.py', 'switches.py'):
             self.assertEqual((STORE / 'wizard-chatgpt' / name).read_bytes(), (STORE / 'wizard-claude' / name).read_bytes(), name)
 
 

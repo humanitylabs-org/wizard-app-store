@@ -15,12 +15,14 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from pool_client import Hermes, BridgeError, REASONS, alongside, agent_address, adopt_as_agent_default, CHATGPT_PROVIDER
 import server as owner
+import switches
 
 PROVIDER = os.environ.get('WIZARD_POOL_PROVIDER', 'chatgpt')
 assert PROVIDER in ('chatgpt', 'claude')
 PREFIX = 'WIZARD_' + PROVIDER.upper()
 ROOT = Path(__file__).parent / 'pool-static'
 PASSWORD = os.environ.get(PREFIX + '_PASSWORD', '')
+QUIET = 'quiet-accounts'   # the quieter accounts page (claude-connection#46)
 LEGACY_PREFIX = '/claude-code'
 LEGACY = None
 LEGACY_RENEW = None
@@ -919,13 +921,18 @@ class Handler(*((app_login.GatewayMixin,) if app_login is not None else ()), own
                 result = connection(addressed(result, owner=False))
             else:
                 result = addressed(result, owner=True)
+                if switches.switch_on(QUIET):
+                    result['quietAccounts'] = True
             return self.send(200, result)
         assets = {'/': ('index.html', 'text/html; charset=utf-8'), '/app.js': ('app.js', 'text/javascript; charset=utf-8'), '/app.css': ('app.css', 'text/css; charset=utf-8'), '/boot.js': ('boot.js', 'text/javascript; charset=utf-8'), '/theme-client.js': ('theme-client.js', 'text/javascript; charset=utf-8'), '/wizard-ui.css': ('wizard-ui.css', 'text/css; charset=utf-8'),
                   '/wizard-tokens.css': ('wizard-tokens.css', 'text/css; charset=utf-8'), '/wizard-layout.css': ('wizard-layout.css', 'text/css; charset=utf-8'), '/wizard-sheet.js': ('wizard-sheet.js', 'text/javascript; charset=utf-8'),
                   '/logo-claude.svg': ('logo-claude.svg', 'image/svg+xml'), '/logo-chatgpt.svg': ('logo-chatgpt.svg', 'image/svg+xml')}
         if path in assets:
             name, ctype = assets[path]
-            return self.send(200, (ROOT / name).read_bytes(), ctype)
+            body = (ROOT / name).read_bytes()
+            if name == 'index.html' and switches.switch_on(QUIET):
+                body = body.replace(b'<html ', b'<html data-quiet ', 1)  # before first paint: the status card never flashes
+            return self.send(200, body, ctype)
         return self.send(404, {'error': 'not found'})
 
     def do_POST(self):
@@ -1012,11 +1019,9 @@ class Handler(*((app_login.GatewayMixin,) if app_login is not None else ()), own
         except Exception:
             return self.send(503, {'error': 'Operation unavailable; refresh inventory before retrying'})
 
-if PROVIDER == 'claude':
-    # The app's feature switches (wizard.app-switches/1, GET/POST /api/switches; Claude only).
-    import switches
-    switches.wizard_switches_install(Handler)
-    switches.forget_dropped()
+# The app's feature switches (wizard.app-switches/1, GET/POST /api/switches).
+switches.wizard_switches_install(Handler)
+switches.forget_dropped()
 
 
 class Server(ThreadingHTTPServer):

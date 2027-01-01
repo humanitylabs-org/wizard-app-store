@@ -7,6 +7,7 @@
 !static/
 !pool_server.py
 !pool_client.py
+!switches.py
 !pool-static/
 !app_login/
 **/__pycache__
