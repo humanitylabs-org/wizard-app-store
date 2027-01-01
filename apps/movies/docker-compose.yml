@@ -1,6 +1,6 @@
 services:
   movies:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:movies-movies-ade31a9860f1-449e898d@sha256:1d952896c1941268ce0d950b56e5f26c526c70a7eb0a1b3588ecdd1b2bd0744a
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:movies-movies-c2d0d8ade5a2-9a9b34ca@sha256:263c7f05727b7530a24415abb98b6b2a3d3e849736bd71d00264816f05fdd23b
     working_dir: /app
     command:
       - python

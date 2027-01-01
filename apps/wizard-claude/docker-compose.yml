@@ -11,7 +11,7 @@ services:
     mem_limit: 128m
     environment:
       WIZARD_APP: wizard-claude
-      APP_VERSION: 0.2.33
+      APP_VERSION: 0.2.34
       FRONT_PORT: "8799"
       UPSTREAM_HOST: wizard-claude-engine
       UPSTREAM_PORT: "8799"
@@ -255,7 +255,7 @@ services:
     ports:
       - 127.0.0.1:${APP_PORT}:8799
   wizard-claude-engine:
-    image: ghcr.io/humanitylabs-org/wizard-claude:0.2.35@sha256:4e1bf120ecc64334315fd1d7dc1d05fcb07508e39f76130669855a57e9c1de4b
+    image: ghcr.io/humanitylabs-org/wizard-claude:0.2.39@sha256:243a0f79fc76b4206d83d61012dbaa4234b1f8af5607c3b2508b02ab59e34eab
     user: 1000:1000
     read_only: true
     cap_drop:

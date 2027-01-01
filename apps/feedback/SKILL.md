@@ -1,7 +1,7 @@
 ---
 name: feedback
 description: Use when the owner reports a bug or something broken in Wizard, asks for a feature or idea, or checks his feedback.
-version: 0.3.5
+version: 0.3.6
 author: Humanity Labs, Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -27,7 +27,9 @@ has to write it.
      (phone or computer, system, browser or app).
    Never include private content: no messages, chat text, file names or contents, names, emails, addresses, links to
    his box, passwords, keys or tokens. Describe instead ("a pinned chat", "a photo upload").
-3. Tell him in one line it was sent and that he can check its status in **Feedback** on the left any time. Claim it was
+3. Tell him in one line it was sent, with `item.link` from the answer as a Markdown link, copied exactly (e.g.
+   `[See the report](<link>)`): one tap opens that report, and he can check its status in **Feedback** any time. Two reports,
+   two links. Claim it was
    sent only when `feedback_send` returned without an error.
 
 A bug is something in WizardOS that does not work as it should; try a safe fix first if you can (see the `wizard-guide`
@@ -46,6 +48,8 @@ skill), and file it once two tries fail or when he just wants it reported.
 
 When he asks how his feedback is doing, use `feedback_list` / `feedback_get`, and remind him Feedback on the left shows
 the same.
+
+Every item has a `link` that opens exactly that one in Feedback. Whenever you mention one, give its link, not just the app.
 
 Never ask the owner for a GitHub token or password. If a tool says to sign in, tell the owner: open **Feedback** and tap
 **Sign in with GitHub**. If it says feedback from outside the team opens soon, say exactly that. Do not mention repo

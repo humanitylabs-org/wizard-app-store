@@ -1,6 +1,6 @@
 services:
   finances:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:finances-finances-12673bf33215-483a582e@sha256:e064eac43a7da32bfd077a29e93ba077a6f105db0b096f7c0b6aa38670cbfa48
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:finances-finances-a4dea7b480a0-79362538@sha256:97d79c83aee2a8f214676a5448c65aab3be4c8d5bfc713d0f408403ca9782227
     pids_limit: 64
     user: 1000:1000
     cap_drop:
@@ -20,6 +20,7 @@ services:
       WIZARD_TRUSTED_HOSTS: ${WIZARD_TRUSTED_HOSTS:-}
       WIZARD_TRUSTED_ORIGINS: ${WIZARD_TRUSTED_ORIGINS:-}
       MONEY_ACTUAL_URL: http://finances-actual:5006
+      MONEY_TOR: finances-tor:9050
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
     working_dir: /app
@@ -59,6 +60,41 @@ services:
       - ${APP_DATA_DIR}/data:/data
       - ${APP_DATA_DIR}/wizard:/wizard:ro
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+  finances-tor:
+    image: osminogin/tor-simple:0.4.9.18@sha256:66ef601cad46f8058aaf5f5ce99844bf3ac02754696d283a71cb3e3b7caaad3d
+    pids_limit: 32
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      disable: true
+    command:
+      - tor
+      - -f
+      - /tmp/torrc
+      - --ignore-missing-torrc
+      - --DataDirectory
+      - /tmp/tor
+      - --SocksPort
+      - 0.0.0.0:9050
+      - --DormantOnFirstStartup
+      - "1"
+      - --DormantClientTimeout
+      - 30 minutes
+      - --Log
+      - notice stdout
+    volumes:
+      - ${APP_DATA_DIR}/wizard:/wizard:ro
+      - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    environment:
+      WIZARD_GRANTS_FILE: /wizard/grants.json
+      WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
 x-runtipi:
   schema_version: 2
   overrides: []

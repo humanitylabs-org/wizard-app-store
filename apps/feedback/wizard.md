@@ -4,7 +4,7 @@ id: feedback
 name: Feedback
 type: service
 category: app
-version: 0.3.5
+version: 0.3.6
 summary: Report a bug or ask for something new, and follow your own feedback in plain words.
 license: MIT
 source: https://github.com/humanitylabs-org/wizardos-feedback
@@ -89,6 +89,8 @@ The GitHub token stays on this box (`DATA_DIR/private/account.json`, 0600); it i
 Appearance: shared kit only ([style guide](https://github.com/humanitylabs-org/wizard-os/blob/main/style/APP-DESIGN-RULES.md)).
 
 ## Changelog
+- **0.3.6**: The agent gives you a link to exactly the report it filed or found: one tap opens that one in Feedback, on the
+  phone and on the desktop (wizard-os#2017).
 - **0.3.5**: The agent knows when to use Feedback: when the owner tells it about a bug or asks for a feature, it files
   it right away with useful context (no private content) and says he can check its status in Feedback any time. The
   onboarding no longer has a Feedback step (WizardOS, 16 Dec 2026); Feedback is where an owner follows what he sent.

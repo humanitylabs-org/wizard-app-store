@@ -12,6 +12,8 @@ metadata:
 ---
 # Morning Report
 
+Each edition comes with a `link` that opens exactly that day in the app. When you mention an edition, give it as a Markdown link, copied exactly.
+
 Reader for the owner's dated morning reports. `reports_list` returns dates newest first with which formats exist; `report_read` returns one report's Markdown (omit `date` for the latest). The app never makes reports; the owner's scheduled briefing job does that. Quote report text literally and report the exact app error if a call fails.
 
 ## Making an edition: the owner's day and time zone

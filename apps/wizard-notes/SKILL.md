@@ -11,6 +11,7 @@ Use the installed Notes MCP endpoint from the Wizard app registry. One Markdown 
 - Create with `notes_write {path,content,create:true}`; parent must exist. Use `notes_mkdir {path:"Work"}` to create one folder at a time.
 - `notes_move {from,to}` renames or moves without overwriting. Link text is not automatically rewritten; prefer stable note titles.
 - Never call `notes_delete {path}` unless the owner asks to delete it. Deletion moves files/folders into `.trash`, not permanent removal. Returned `trash_id` supports `POST /api/restore {trash_id}`; original paths remain in `.trash/<id>/original.json`.
+- `notes_read`, `notes_write` and `notes_search` return a `link` that opens exactly that note in Notes. When you write or mention a note, give it as a Markdown link with the note's name, copied exactly.
 - Paths are visible vault-relative names, notes end in `.md`. No absolute paths, dot segments, hidden names or symlinks.
 - `[[Title]]` and `[[Title|alias]]` resolve case-insensitively, preferring the same folder, then exact vault path, then stable path order. Duplicate basenames are allowed but ambiguous; qualify them with folders.
 - Today uses the Asia/Bangkok calendar day and opens `Daily/YYYY-MM-DD.md`.
