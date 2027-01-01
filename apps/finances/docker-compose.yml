@@ -1,6 +1,6 @@
 services:
   finances:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:finances-finances-02d51a69db19-30b93472@sha256:8ceddff27664dee33d1e1e922c3a5b0cb4466f54aa21782d483693565ac50c2e
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:finances-finances-12673bf33215-483a582e@sha256:e064eac43a7da32bfd077a29e93ba077a6f105db0b096f7c0b6aa38670cbfa48
     pids_limit: 64
     user: 1000:1000
     cap_drop:

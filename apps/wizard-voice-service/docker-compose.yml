@@ -3,7 +3,7 @@ x-runtipi:
   overrides: []
 services:
   wizard-voice-service:
-    image: ghcr.io/humanitylabs-org/wizard-voice-service@sha256:a279274949c03bd8fe244f083f727e41f51d7040e58a48288089621f5ab27e89
+    image: ghcr.io/humanitylabs-org/wizard-voice-service@sha256:6b729ce13d1fef4e4b343a64a86db9e98e6efef26d6afee7a6b2240b878e03a8
     user: 1000:1000
     read_only: true
     cap_drop:

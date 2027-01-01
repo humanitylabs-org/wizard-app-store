@@ -11,7 +11,7 @@ services:
     mem_limit: 128m
     environment:
       WIZARD_APP: wizard-claude
-      APP_VERSION: 0.2.24
+      APP_VERSION: 0.2.33
       FRONT_PORT: "8799"
       UPSTREAM_HOST: wizard-claude-engine
       UPSTREAM_PORT: "8799"
@@ -235,8 +235,8 @@ services:
                              "(the original Claude Code sign-in shows Sign in again), or Add account to add another subscription.")
             elif (d.get("error") or {}).get("code") in ("unreachable", "not_configured", "login_rejected"):
                 d["next"] = ("The Claude app can't reach this agent's dashboard (error.message; the page shows the agent address). "
-                             "On a box where Wizard runs next to your own Hermes, run `wam alongside` and then any `wam app update ...` "
-                             "it prints (re-points the app at this agent and restarts it); otherwise `wam app update wizard-claude`. "
+                             "Run `wam app update wizard-claude` on the box: it points the app at the box's own agent and restarts it. "
+                             "If you can't run commands there, ask the owner to run it in a terminal on the box. "
                              "Check again; tell the owner in plain words if it still fails.")
             elif d.get("status") == "error" and (d.get("error") or {}).get("code") == "limit":
                 d["next"] = "That subscription hit its limit; the owner can add another Claude subscription with Add account in the Claude app."
@@ -255,7 +255,7 @@ services:
     ports:
       - 127.0.0.1:${APP_PORT}:8799
   wizard-claude-engine:
-    image: ghcr.io/humanitylabs-org/wizard-claude:0.2.26@sha256:bb4812461d21852967e3d89187c66c89e8c45a82878dbf81ad6972d7eef83ee1
+    image: ghcr.io/humanitylabs-org/wizard-claude:0.2.35@sha256:4e1bf120ecc64334315fd1d7dc1d05fcb07508e39f76130669855a57e9c1de4b
     user: 1000:1000
     read_only: true
     cap_drop:

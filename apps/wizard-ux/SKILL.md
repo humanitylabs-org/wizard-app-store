@@ -38,14 +38,14 @@ Every screen, Settings page and feature switch of the Wizard interface (the phon
 - **Gestures & help**: Phone: tap the orb to talk, hold it for a command, swipe it up for apps, down to hide the bars, sideways between desks; Practice again. Desktop: hold ⌥ to see the keys. Desktop: Settings › About & updates › Gestures & help, or ⌥/. Phone: Settings › About & updates › Gestures & help, or say 'help'.
 - **Practice tour**: The first-run practice of the orb gestures; start it again from Gestures & help › Practice again.
 - **AI apps view (desktop)**: Left: chats sidebar (Wizard switcher, search ⌥K, ◫ folds it ⌥L, Settings cog, + New chat). Middle: open chat, message box, model, orb. Right: Apps column (pinned, open, + Add an app, Tidy). ⌥1–⌥0 pick an app, ⌥W closes, ⌥R folds the column, ⌥H hides both sides.
-- **Apps view**: A view where every open app has its own full-screen window, with a + sheet listing Open, Installed and Get more apps.
+- **Apps view**: Every open app has its own full-screen window, with a + sheet listing Open, Installed and Get more apps.
 - **Orb view**: A view where your apps float as satellites around the orb (phone Home and a desktop scene).
 - **Desktop top bar (Desks view)**: Left: Home and your desks (+ New desktop). Right: search (⌥Space, also ⌘K), Talk about this (⌥S), Tell the computer (⌥C), Dictate (⌥D), New voice chat (⌥V), the Inbox count (⌥I, opens Chats), Settings (⌥,), Keys guide (⌥/). The AI apps view has no top bar.
 - **Desks (phone) / desktops**: Spaces for apps and chats. Phone: swipe the orb sideways or tap the dots under it (long-press: all). Desktop (Desks view): the desks in the top bar, + New desktop; ⌥` or ⌥1 Home, ⌥2–⌥9 the next desks.
 - **Phone orb**: Tap: talk to Wizard (tap again to send). Hold: a command for the phone ('calendar', 'next desk', 'settings'). Swipe up: apps; down: hide the bars; sideways: desks. While recording: Cancel, Pause, Screenshot, Attach.
-- **Spaces**: Named groups of chats you make (a chat can be in several); pick one in Chats' Focus strip. Ask the agent to make or fill a Space. Spaces are the channels (Chats › Tags tab at the bottom).
+- **Spaces**: Named chat groups you make (a chat can be in several); pick one in Chats' Focus strip. Ask the agent to make or fill a Space. Spaces are the channels (Chats › Tags tab at the bottom).
 - **Snooze and Archive**: From a chat's menu (long-press or right-click): Snooze hides it until a time you pick (Chats › Snoozed); Archive files it (Chats › Archive); Restore brings it back. One-tap Snooze parks it at Ready's bottom.
-- **Update card**: At the top of Settings (and a small pop-up on Home): Interface updated · Reload, or WizardOS update · Install / Install now, or Updating WizardOS… with progress.
+- **Update card**: At the top of Settings (and a pop-up on Home): Interface updated · Reload, or WizardOS update · Install / Install now, or Updating WizardOS… with progress.
 - **My skin**: Your own skin, made with + New skin in Settings › Appearance › Skins; ask the agent to change it ('make my chat text a little bigger').
 
 ## Settings
@@ -181,21 +181,23 @@ Settings › Try new features lists unfinished features A to Z, each 'by <author
 - **Answers to your questions in Inbox**: Once, with the verdict.
 - **Ask AI checks notes**: Notes, chats.
 - **Box status**: Read-only box_* tools.
-- **Chat beside Inbox and Sent**: One chat with your agent.
+- **Chat beside Inbox and Sent**: One agent chat.
 - **Compact Settings and skin editing**: Icon menu, skin Edit.
-- **Ignored offers stop asking**: Ignored offers lapse.
+- **Done chats in one line**: Tap to open.
+- **Ignored offers stop asking**: They lapse.
 - **Installed app files lock**: Can the agent edit app files. Where: Settings › Privacy.
-- **Keep chats on this device**: Saves chats for offline. Where: Settings › Chats & app screens › Keep chats on this device.
+- **Keep chats on this device**: For offline. Where: Settings › Chats & app screens › Keep chats on this device.
 - **Keep the disk from filling up**: Clears caches, warns.
 - **Links open in apps**: X posts in Social.
-- **Looks**: Whole-window Looks.
+- **Looks**: Whole windows.
 - **Phone steps in Devices**: Tailscale, app, pair.
-- **Projects**: Projects come first.
+- **Projects**: They come first.
 - **Reply while offline**: Sends on reconnect.
-- **Scheduled app checks**: Reads one thing from one app on a timer, no agent run. Only the owner can approve one; you can't. Where: Settings › Schedules › App checks.
-- **Send chat files in fewer taps**: Share on file cards; Messages + takes chat files.
+- **Scheduled app checks**: Reads one thing from one app on a timer, no agent run. Only the owner can approve one. Where: Settings › Schedules › App checks.
+- **Secure credential cards**: Keys by card.
+- **Send chat files in fewer taps**: Share on file cards; Messages + too.
 - **Set up an external drive**: Photos to USB.
-- **USB phone**: usb_phone_* tools for the main agent.
+- **USB phone**: usb_phone_* tools.
 - **Voice calls in apps**: Voice calls.
 - **Working chats in Inbox**: At its bottom.
 

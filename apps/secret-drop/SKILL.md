@@ -45,6 +45,21 @@ python ~/.secret-drop/secret_drop_client.py keygen --key-file ~/.secret-drop/age
 
 The private key is written 0600 and is never overwritten. Keep it; reuse it for later requests.
 
+## In a WizardOS chat: a card instead of a link
+
+Look at your tools. When `wizard_secret_request` is there and the person is talking to you in WizardOS Chats, use it and
+skip section 3: they get a card in the chat with a masked field, and there is no link. Without that tool, or in any other
+app (Telegram, mail, another agent), go on with section 3.
+
+```bash
+curl -fsS "$RELAY/chat_request.py" -o ~/.secret-drop/chat_request.py   # once, beside secret_drop_client.py
+```
+
+1. Call `wizard_secret_request` with `key`, `label` and the `public_key` that `keygen` printed. You can't name yourself: the card shows your agent name from WizardOS.
+2. Run the `accept_command` it returns. It opens the sealed pickup secret with your private key and writes the same private request file `create` would.
+3. Put `reply_line` alone on its own line in your final reply, with one sentence on why you need the value, and end your turn.
+4. The person's next message says it is submitted. Then `pickup` as in section 4. If the card expired, ask again with a new one only when you still need it.
+
 ## 3. Create the request
 
 `--key` is the env var you want to fill. It must be uppercase and end in `_API_KEY`, `_TOKEN`, `_SECRET`,

@@ -5,7 +5,7 @@ name: Claude
 type: external
 category: system
 tags: [security]
-version: 0.2.24
+version: 0.2.33
 summary: Connect one or more Claude subscriptions; every agent on the box uses them, and you see how much each has left.
 icon: icon.png
 license: MIT
@@ -26,6 +26,16 @@ provides:
 - ai-connection
 - claude-subscription
 health: /health
+switches:
+  contract: wizard.app-switches/1
+  path: /api/switches
+# Direct calls to a model provider (wizard-os spec/WIZARD_MD.md rule 18, DECISIONS #118): this app IS the Claude
+# connection. usage.py sends only the sign-in token to read plan and usage limits; chats reach Claude only through a
+# Connection Router route or an agent the owner picked.
+cloud_hosts:
+  api.anthropic.com:
+    sends: what a route or agent you picked sends to Claude; usage checks send only your sign-in token
+    owner_route: true
 ---
 
 # Claude

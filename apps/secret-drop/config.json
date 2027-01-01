@@ -10,8 +10,8 @@
     "utilities"
   ],
   "description": "Write-only, one-time credential handoff from a human to any agent (Hermes or others). The agent asks for a key and sends you a link; you type the value there; your browser encrypts it to that agent's own public key; the agent picks it up once and decrypts it locally. This app only relays ciphertext and keeps nothing long-term. It is not a password manager.",
-  "tipi_version": 3,
-  "version": "0.1.1",
+  "tipi_version": 12,
+  "version": "0.1.2",
   "source": "https://github.com/humanitylabs-org/wizard-app-store",
   "exposable": false,
   "supported_architectures": [

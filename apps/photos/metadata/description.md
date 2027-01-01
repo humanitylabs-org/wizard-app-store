@@ -1,6 +1,6 @@
 # Photos
 
-[Immich](https://immich.app), the open-source Google Photos replacement, set up and run on your Wizard. Unmodified and pinned to Immich v3.4.1.
+[Immich](https://immich.app), the open-source Google Photos replacement, set up and run on your Wizard. Unmodified and pinned to Immich v4.0.1.
 
 - **Leave Google Photos.** Ask Google Takeout for Google Photos only (.zip, 50 GB parts), put the parts in **Files › Photos › Import**, tap **Import now**. Dates, places, descriptions and albums come across ([immich-go](https://github.com/simulot/immich-go)); running it again never makes duplicates.
 - **Faces and search.** Immich groups faces by itself and lets you search by what is in a photo ("beach at sunset"), by person, place or date.

@@ -5,7 +5,7 @@ renamed_from: [money]
 name: Finances
 type: view
 category: app
-version: 0.16.20
+version: 0.16.22
 summary: Review transactions, set categories and rules, and see spending and net worth over your bank connection.
 personal_data: reads your bank accounts and spending   # holds the owner's personal data (wizard-os spec/WIZARD_MD.md "Personal data"); a label only
 tags: [finance]
@@ -51,6 +51,8 @@ Add manual accounts for things no bank sees, like a cold-storage Bitcoin wallet 
 Finances reads from a bank-connection app on your box: SimpleFIN by default, or Monarch or Teller if you have those. It never changes the bank's data. Your reviews, categories, names, notes and rules live in Finances' own database, so a fresh sync never overwrites them, and switching connections keeps each connection's edits.
 
 Crypto wallets: with the "Crypto wallets" switch on, a manual account can be a public 0x wallet address instead of a number. Finances reads its coins and tokens on Ethereum, Base, Arbitrum, Optimism, Polygon, Linea, Gnosis, BNB, Avalanche, Scroll, zkSync and Unichain over public networks (no keys, no sign-in), values them in dollars on every sync and counts them in net worth.
+
+Crypto wallet transactions: with the "Crypto wallet transactions" switch on, payments in and out of those wallets show up as transactions to review, in dollars at the time of the payment, with the token, network, network fee and a link to the block explorer. The first time it reads the last 90 days. Name an address once ("James") and later payments from it carry the name. It reads known tokens everywhere, and a network's own coin where a keyless source answers; BNB's public servers only keep the last hours.
 
 No bank connection yet? With the "Use Finances without a bank" switch on, import a CSV, OFX or QFX file downloaded from any bank's website (columns are remembered per bank, and importing again skips what's already there), or add spending by hand. Those transactions get the same review, categories, rules and monthly spending.
 
