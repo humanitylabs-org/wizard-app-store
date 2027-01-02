@@ -28,10 +28,10 @@ import {
 import { dockerPublisher } from "./images.mjs";
 
 export const DEFAULT_INDEX = "https://apps.aiwizards.com";
+const GITHUB_API = "https://api.github.com";
 export const HERMES_LOCK_URL = "https://raw.githubusercontent.com/humanitylabs-org/wizard-app-manager/main/wam/hermes-lock.json";
 // The For testers release (wizard-os releases/latest): its default apps go in at the release's own commits, so a
 // stock box gets the same shell, Agent Service, connections and services a fork box of that release gets.
-const GITHUB_API = "https://api.github.com";
 export const RELEASES_URL = "https://raw.githubusercontent.com/humanitylabs-org/wizard-os/main/releases";
 
 async function request(url, headers = {}) {
@@ -139,10 +139,11 @@ const orNull = (e) => {
 
 /**
  * First-party public repos with a wizard.md whose app id isn't in `known`, each with why the index doesn't list it.
+ * One per id, in publisher order, so a personal copy of an app never stands in for the team's repo.
  * The index finds apps by GitHub topic, so an app without it is never read and nothing else would name it (#118).
  */
 export async function unlistedApps({ known, index = DEFAULT_INDEX, publishers = FIRST_PARTY_PUBLISHERS, get = getJson, text = getText }) {
-  const out = [];
+  const out = new Map();
   for (const owner of publishers) {
     const repos = [];
     for (let page = 1, last = 100; last === 100; page++) {
@@ -156,13 +157,13 @@ export async function unlistedApps({ known, index = DEFAULT_INDEX, publishers = 
       try {
         id = parse(frontMatter(wizard ?? ""))?.id;
       } catch {} // not a wizard.md the index could read either
-      if (!ID.test(String(id ?? "")) || known.has(id)) continue;
+      if (!ID.test(String(id ?? "")) || known.has(id) || out.has(id)) continue;
       const check = (await get(`${index}/v1/apps/${repo}`).catch(orNull))?.last_check;
-      out.push({ id, repo, reason: check?.failures?.length ? `the Wizard App Index refuses it: ${check.failures.join("; ")}`
+      out.set(id, { id, repo, reason: check?.failures?.length ? `the Wizard App Index refuses it: ${check.failures.join("; ")}`
         : `the Wizard App Index does not list it${topics.includes("wizard-app") ? "" : ": the repo lacks the GitHub topic wizard-app, by which the index finds apps"}` });
     }
   }
-  return out;
+  return [...out.values()];
 }
 
 /** Fetch exactly one commit into dest and check it is that commit. */
@@ -349,10 +350,17 @@ export async function generate({ out, previous, index = DEFAULT_INDEX, only, get
     const last = previous ? readJson(path.join(previous, "stock-store.json")) : null;
     for (const a of [...(last?.included ?? []), ...(last?.left_out ?? []).filter((x) => x.was_published)])
       if (!known.has(a.id)) unlisted.set(a.id, { id: a.id, repo: a.repo, commit: a.commit, reason: "the Wizard App Index no longer lists it", was_published: true });
+    let found;
     try {
-      for (const a of (await findUnlisted?.({ known, index })) ?? []) unlisted.set(a.id, { ...unlisted.get(a.id), ...a });
+      found = ((await findUnlisted?.({ known, index })) ?? []).map((a) => ({ ...a, unlisted: true }));
     } catch (e) {
-      unlisted_error = String(e?.message ?? e); // the store itself is fine without this list
+      // The store itself is fine without a fresh list: the last run's answers stand.
+      unlisted_error = String(e?.message ?? e);
+      found = (last?.left_out ?? []).filter((a) => a.unlisted && !known.has(a.id));
+    }
+    for (const a of found) {
+      const published = unlisted.get(a.id);
+      if (!published || published.repo === a.repo) unlisted.set(a.id, { ...published, ...a });
     }
     left_out.push(...unlisted.values());
     const keep = new Set(included.map((a) => a.id));
