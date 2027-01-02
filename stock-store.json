@@ -6,13 +6,13 @@
     "commit": "43783c72910ae66ba9b1e25577ac851d0b85fc1f"
   },
   "release": {
-    "version": "0.3.1049",
+    "version": "0.3.1050",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "cc4ce9878c97a39d358a19c5fdeb85855c296bc2",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:81d1cf84fc2e117d4c118324b745174cc6a67ccbd698e4b763c088eba31366a0"
+        "commit": "73104c22455144ce9a766a881d111b5ebdf919bc",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:f5d1b4f444ed48a0afec63bd49ed04d130444b3c1bec967f8569833b0b3e8f83"
       },
       {
         "id": "wizard-agent-service",
@@ -569,9 +569,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "cc4ce9878c97a39d358a19c5fdeb85855c296bc2",
+      "commit": "73104c22455144ce9a766a881d111b5ebdf919bc",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 89
+      "tipi_version": 90
     },
     {
       "id": "wizardos-tracker",
@@ -602,7 +602,8 @@
     {
       "id": "tg-style",
       "repo": "oscarhenrycollins/telegram",
-      "reason": "the Wizard App Index refuses it: renamed to humanitylabs-org/telegram"
+      "reason": "the Wizard App Index refuses it: renamed to humanitylabs-org/telegram",
+      "unlisted": true
     }
   ]
 }
