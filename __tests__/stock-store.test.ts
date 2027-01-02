@@ -7,7 +7,7 @@ import { parse } from "yaml";
 import {
   addStopInit, allowedPublisher, chatsModule, composeRisks, forkOnlyNeeds, imageTag, loopbackMainPort, mountAppGrants, packageImages, rewriteVolumes, stockConfig,
 } from "../scripts/stock-store/compile.mjs";
-import { applyRelease, args, buildApp, generate as generateJs, latestRelease, pickApps, pinImages, releaseImage } from "../scripts/stock-store/generate.mjs";
+import { applyRelease, args, buildApp, generate as generateJs, latestRelease, pickApps, pinImages, releaseImage, unlistedApps } from "../scripts/stock-store/generate.mjs";
 import { dockerPublisher } from "../scripts/stock-store/images.mjs";
 
 const generate: (o: Record<string, unknown>) => Promise<any> = generateJs as never;
@@ -183,6 +183,94 @@ describe("generator", () => {
     expect((await gen("changed")).included[0].tipi_version).toBe(4);
   });
 
+  // humanitylabs-org/wizard-app-store#118: Wisdom left the store when its new version's image wasn't public yet.
+  test("an app whose new image is not public yet keeps its last published version", async () => {
+    const root = tmp();
+    const repos = path.join(root, "repos");
+    const source = (id: string) => `services:\n  ${id}:\n    image: node:22\n    volumes:\n      - \${APP_SOURCE_DIR}:/app:ro\n`;
+    for (const id of ["wisdom", "fresh", "hermes-agent"]) fixtureRepo(path.join(repos, id), id, { pkg: "source", compose: source(id), type: id === "hermes-agent" ? "agent" : "service" });
+    const rec = (id: string, commit: string) => ({ repo: `humanitylabs-org/${id}`, id, install: { git: `https://github.com/humanitylabs-org/${id}`, commit } });
+    const run = (o: string, apps: any[], publicImage: boolean, previous?: string, hermes = HERMES) => generate({
+      out: path.join(root, o), previous: previous && path.join(root, previous), index: "https://index.test", release: null,
+      get: async () => ({ apps, next_offset: null }),
+      hermesLock: { agent_recipe: { repo: "humanitylabs-org/hermes-agent", commit: hermes } },
+      fetch: (git: string, _c: string, dest: string) => cpSync(path.join(repos, git.split("/").pop()!), dest, { recursive: true }),
+      publish: (i: any) => {
+        if (!publicImage) throw new Error(`image x:${i.tag} is not public yet, so boxes could not pull it`);
+        return `ghcr.io/humanitylabs-org/wizard-stock-apps:${i.tag}@sha256:${"b".repeat(64)}`;
+      },
+    });
+    const first = await run("one", [rec("wisdom", C1), rec("hermes-agent", C1)], true);
+    const files = ["config.json", "docker-compose.yml", ".wizard-commit", ".wizard-source", "wizard.md"];
+    const read = (o: string) => files.map((f) => readFileSync(path.join(root, o, "apps", "wisdom", f), "utf8"));
+
+    // The engine's pin moved meanwhile: the store never serves another Hermes than the lock's.
+    const second = await run("two", [rec("wisdom", C2), rec("fresh", C1), rec("hermes-agent", C1)], false, "one", C2);
+    expect(read("two")).toEqual(read("one"));
+    expect(second.included).toEqual([{ ...first.included[0], kept: { instead_of: C2, reason: expect.stringContaining("not public yet") } }]);
+    expect(second.left_out.map((a: any) => a.id)).toEqual(["fresh", "hermes-agent"]);
+
+    // Still not public on the run after: still there. Once it is public, boxes get it as an update.
+    expect((await run("three", [rec("wisdom", C2)], false, "two")).included[0]).toEqual(second.included[0]);
+    const last = (await run("four", [rec("wisdom", C2)], true, "three")).included[0];
+    expect(last).toMatchObject({ commit: C2, tipi_version: first.included[0].tipi_version + 1 });
+    expect(last.kept).toBeUndefined();
+
+    // Another repo taking over the id is not the same app.
+    expect((await run("five", [{ ...rec("wisdom", C2), repo: "jdefleur/wisdom" }], false, "one")).included).toEqual([]);
+  });
+
+  test("apps the index doesn't list are named in the report", async () => {
+    const root = tmp();
+    const repos = path.join(root, "repos");
+    for (const id of ["notes", "gone"]) fixtureRepo(path.join(repos, id), id);
+    const rec = (id: string) => ({ repo: `humanitylabs-org/${id}`, id, install: { git: `https://github.com/humanitylabs-org/${id}`, commit: C1 } });
+    const run = (o: string, ids: string[], previous?: string, findUnlisted?: any) => generate({
+      out: path.join(root, o), previous: previous && path.join(root, previous), index: "https://index.test", release: null, findUnlisted,
+      get: async () => ({ apps: ids.map(rec), next_offset: null }),
+      hermesLock: { agent_recipe: { repo: "oscarhenrycollins/hermes-agent", commit: HERMES } },
+      fetch: (git: string, _c: string, dest: string) => cpSync(path.join(repos, git.split("/").pop()!), dest, { recursive: true }),
+    });
+    await run("one", ["notes", "gone"]);
+    const gone = { id: "gone", repo: "humanitylabs-org/gone", commit: C1, reason: "the Wizard App Index no longer lists it", was_published: true };
+    expect((await run("two", ["notes"], "one")).left_out).toEqual([gone]);
+    expect(existsSync(path.join(root, "two", "apps", "gone"))).toBe(false);
+    // Named on every run until it is listed again, also when GitHub can't be asked.
+    const third = await run("three", ["notes"], "two", async () => { throw new Error("GitHub -> 403"); });
+    expect(third.left_out).toEqual([gone]);
+    expect(third.unlisted_error).toBe("GitHub -> 403");
+    expect((await run("four", ["notes", "gone"], "three")).left_out).toEqual([]);
+    // An app that was never listed is named too, with what the scan found.
+    const maps = { id: "maps", repo: "humanitylabs-org/wizard-maps", reason: "why" };
+    expect((await run("five", ["notes"], undefined, async () => [maps])).left_out).toEqual([maps]);
+  });
+
+  test("first-party app repos the index never read are found, with the reason", async () => {
+    const missing = (u: string) => Object.assign(new Error(`${u} -> 404`), { status: 404 });
+    const repo = (name: string, o = {}) => ({ full_name: `humanitylabs-org/${name}`, archived: false, private: false, topics: ["wizard-app"], ...o });
+    const list = [repo("wizard-maps", { topics: [] }), repo("bad"), repo("waiting"), repo("notes"), repo("tool"), repo("old", { archived: true })];
+    const manifests: Record<string, string> = { "wizard-maps": "maps", bad: "bad", waiting: "waiting", notes: "notes", old: "old" };
+    const filler = Array.from({ length: 100 }, (_, i) => repo(`archived-${i}`, { archived: true }));
+    const found = await unlistedApps({
+      known: new Set(["notes"]), index: "https://index.test", publishers: ["humanitylabs-org", "nobody"],
+      get: async (u: string) => {
+        if (u.includes("/users/humanitylabs-org/")) return u.endsWith("&page=1") ? filler : list;
+        if (u === "https://index.test/v1/apps/humanitylabs-org/bad") return { last_check: { failures: ["rule 3: no skill"] } };
+        throw missing(u);
+      },
+      text: async (u: string) => {
+        const id = manifests[u.split("/")[4] ?? ""];
+        if (!id) throw missing(u);
+        return `---\nid: ${id}\n---\n`;
+      },
+    } as never);
+    expect(found).toEqual([
+      { id: "maps", repo: "humanitylabs-org/wizard-maps", reason: "the Wizard App Index does not list it: the repo lacks the GitHub topic wizard-app, by which the index finds apps" },
+      { id: "bad", repo: "humanitylabs-org/bad", reason: "the Wizard App Index refuses it: rule 3: no skill" },
+      { id: "waiting", repo: "humanitylabs-org/waiting", reason: "the Wizard App Index does not list it" },
+    ]);
+  });
+
   test("the release's default apps go in at the release's commits; Hermes stays on the lock", async () => {
     const apps: any[] = [
       { id: "wizard-ux", repo: "humanitylabs-org/wizard-ux", install: { git: "https://github.com/humanitylabs-org/wizard-ux", commit: C1 } },
@@ -271,20 +359,28 @@ describe("generator", () => {
   test("the publisher reuses an image already pushed and pins its digest", () => {
     const D = `sha256:${"c".repeat(64)}`;
     let priv = false;
+    let flaky = 0;
     const ran: string[][] = [];
+    const waits: number[] = [];
     const run = (_c: string, a: string[]) => {
       ran.push(a);
       if (a[1] === "imagetools") return JSON.stringify({ digest: D });
-      if (_c === "curl") return a.includes("-I") ? (priv ? "401" : "200") : JSON.stringify({ token: "t" });
+      if (_c === "curl") return a.includes("-I") ? (priv || flaky-- > 0 ? "401" : "200") : JSON.stringify({ token: "t" });
       return "";
     };
-    const pub = dockerPublisher({ repo: "ghcr.io/humanitylabs-org/wizard-stock-apps", push: true, run, log: () => {} });
+    const pub = dockerPublisher({ repo: "ghcr.io/humanitylabs-org/wizard-stock-apps", push: true, run, log: () => {}, wait: (ms: number) => void waits.push(ms) } as never);
     const ref = pub({ appId: "a", img: { service: "a", kind: "source", context: "", dockerfileText: "FROM x\n" }, tag: "a-a-111-x", src: tmp(), commit: C1 });
     expect(ref).toBe(`ghcr.io/humanitylabs-org/wizard-stock-apps:a-a-111-x@${D}`);
     expect(ran.some((a) => a[1] === "build")).toBe(false);
+    expect(waits).toEqual([]);
+    // One wrong answer right after the push is asked again.
+    flaky = 1;
+    expect(pub({ appId: "a", img: { service: "a", kind: "source", context: "", dockerfileText: "FROM x\n" }, tag: "a-a-111-x", src: tmp(), commit: C1 })).toBe(ref);
+    expect(waits).toHaveLength(1);
     // A package boxes can't pull anonymously keeps the app out of the store.
     priv = true;
     expect(() => pub({ appId: "a", img: { service: "a", kind: "source", context: "", dockerfileText: "FROM x\n" }, tag: "a-a-111-x", src: tmp(), commit: C1 })).toThrow("not public");
+    expect(waits).toHaveLength(3);
     expect(() => dockerPublisher({ repo: "bad repo" })).toThrow();
   });
 

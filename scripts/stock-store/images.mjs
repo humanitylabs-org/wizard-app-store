@@ -13,6 +13,11 @@ import path from "node:path";
 export const STORE_SOURCE = "https://github.com/humanitylabs-org/wizard-app-store";
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
 
+// The registry can answer wrongly for a moment right after a push, so "not public" takes this many answers.
+const PULL_TRIES = 3;
+const PULL_WAIT_MS = 5000;
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
 const sh = (cmd, args) => execFileSync(cmd, args, { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 }).toString();
 
 /** Digest of an already pushed tag, or null. */
@@ -27,7 +32,7 @@ export function pushedDigest(ref, run = sh) {
 
 /**
  * Can a box pull it without signing in? Boxes pull anonymously, so a private package would break the install;
- * such an app is left out (with this reason) until the package is public. Only checked for ghcr.io.
+ * such a version stays out of the store (with this reason) until the package is public. Only checked for ghcr.io.
  */
 export function anonymousPull(ref, run = sh) {
   const m = String(ref).match(/^ghcr\.io\/([^:@]+):([^@]+)/);
@@ -43,10 +48,13 @@ export function anonymousPull(ref, run = sh) {
   }
 }
 
-export function dockerPublisher({ repo = "", push = false, platforms = "linux/amd64,linux/arm64", run = sh, log = console.error } = {}) {
+export function dockerPublisher({ repo = "", push = false, platforms = "linux/amd64,linux/arm64", run = sh, log = console.error, wait = pause } = {}) {
   if (!/^[a-z0-9.:/_-]+$/.test(String(repo ?? ""))) throw new Error(`bad image repo ${repo}`);
   const pullable = (ref) => {
-    if (!anonymousPull(ref, run)) throw new Error(`image ${ref.split("@")[0]} is not public yet, so boxes could not pull it`);
+    for (let n = 1; !anonymousPull(ref, run); n++) {
+      if (n === PULL_TRIES) throw new Error(`image ${ref.split("@")[0]} is not public yet, so boxes could not pull it`);
+      wait(PULL_WAIT_MS);
+    }
     return ref;
   };
   return ({ appId, img, tag, src, commit }) => {
