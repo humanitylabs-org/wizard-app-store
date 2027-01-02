@@ -11,7 +11,7 @@ services:
     mem_limit: 128m
     environment:
       WIZARD_APP: wizard-claude
-      APP_VERSION: 0.2.34
+      APP_VERSION: 0.2.35
       FRONT_PORT: "8799"
       UPSTREAM_HOST: wizard-claude-engine
       UPSTREAM_PORT: "8799"
@@ -254,8 +254,33 @@ services:
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
     ports:
       - 127.0.0.1:${APP_PORT}:8799
+  wizard-claude-data-init:
+    image: python:3.12-alpine@sha256:1b668429b3511ab407d8e00648891631b0b1a4d7e15e3ca70f38ab5b91ad4ab4
+    user: 0:0
+    restart: no
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - sh
+      - -c
+      - '[ "$$(stat -c %u /sign-in)" != 0 ] || chown 1000:1000 /sign-in'
+    volumes:
+      - ${APP_DATA_DIR}/data/claude:/sign-in
+      - ${APP_DATA_DIR}/wizard:/wizard:ro
+      - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    environment:
+      WIZARD_GRANTS_FILE: /wizard/grants.json
+      WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   wizard-claude-engine:
     image: ghcr.io/humanitylabs-org/wizard-claude:0.2.39@sha256:243a0f79fc76b4206d83d61012dbaa4234b1f8af5607c3b2508b02ab59e34eab
+    depends_on:
+      wizard-claude-data-init:
+        condition: service_completed_successfully
     user: 1000:1000
     read_only: true
     cap_drop:

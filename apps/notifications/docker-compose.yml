@@ -1,6 +1,6 @@
 services:
   notifications:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:notifications-notifications-16b1a19bde5c-525c7855@sha256:680a0c9487a66feab1c6942ebf42b1f3e9dd114d0727f2394c589c0cb7dc9a6f
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:notifications-notifications-9e42b81a1ff2-f7fb7e92@sha256:d88ea2ff24e5c4a9e4b1bcdeafb2aa2b6e28b53da56f5efb9b337030194fea58
     user: ${NOTIFICATIONS_USER:-1000:1000}
     read_only: true
     cap_drop:
@@ -11,7 +11,7 @@ services:
     mem_limit: 128m
     environment:
       WIZARD_APP: notifications
-      APP_VERSION: 2.29.0-wizard44
+      APP_VERSION: 2.29.0-wizard45
       FRONT_PORT: "8080"
       UPSTREAM_HOST: notifications-engine
       UPSTREAM_PORT: "8080"
