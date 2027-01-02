@@ -6,13 +6,13 @@
     "commit": "43783c72910ae66ba9b1e25577ac851d0b85fc1f"
   },
   "release": {
-    "version": "0.3.1065",
+    "version": "0.3.1066",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "4fbf631e6ff586acc26b8491c764f69125ef9ffe",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:9deb96e8276c2a084f3763c092570c42307d7dda8c1da1f23c0ab38f14b7ec47"
+        "commit": "6ae6fbdb340c612c116095aab9a436283ce9d1b6",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:125a0f28fb5669030b611488270844453506a0d1515cb21e67555bad7eb6e6b4"
       },
       {
         "id": "wizard-agent-service",
@@ -85,14 +85,14 @@
     {
       "id": "wizard-calendar",
       "repo": "humanitylabs-org/wizard-calendar",
-      "commit": "9a8fa3da003c8321c75cb92d22fc4431f8cc6bab",
-      "version": "0.3.61",
-      "tipi_version": 108,
+      "commit": "1526b1edf5306b3cf9079246de8d577a143fd688",
+      "version": "0.3.62",
+      "tipi_version": 110,
       "images": [
         {
           "service": "wizard-calendar",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-9a8fa3da003c-c64d604b@sha256:d7125b5c4956d88ce664220f8d98fbf046c0ae26502a7d811259fb4ea41e2f55"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-calendar-wizard-calendar-1526b1edf530-3cf715ee@sha256:19693b27ddefbfdd36fc7065d7ffde9c917735c282b21647e005380c7f27e67c"
         }
       ]
     },
@@ -176,14 +176,14 @@
     {
       "id": "finances",
       "repo": "humanitylabs-org/money",
-      "commit": "553c864be86fca3569bf10c2fb871cf0f879e70b",
-      "version": "0.16.26",
-      "tipi_version": 79,
+      "commit": "a498e46541ad47773b15fe960b4e92615cab3a9d",
+      "version": "0.16.27",
+      "tipi_version": 81,
       "images": [
         {
           "service": "finances",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:finances-finances-553c864be86f-f3597ddf@sha256:773e849ad3ba82a7a01f1f59bd8fc93cd4f090134f4dfa61001814ec83160cac"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:finances-finances-a498e46541ad-0f4d1422@sha256:92dca73a8650dc11a47b6a5d26a9d9da17b638cf5b28f75fefb6dfdf906f6fbc"
         }
       ]
     },
@@ -303,9 +303,9 @@
     {
       "id": "messenger",
       "repo": "humanitylabs-org/wizard-messenger",
-      "commit": "7fd32952afeaec1d11fe8ed43e2ae2ae709a9944",
-      "version": "0.2.0-unified.16.320",
-      "tipi_version": 751
+      "commit": "0bfecc117dc78097eda4a22c721a2f857645b333",
+      "version": "0.2.0-unified.16.321",
+      "tipi_version": 753
     },
     {
       "id": "wizard-microsoft",
@@ -569,9 +569,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "4fbf631e6ff586acc26b8491c764f69125ef9ffe",
+      "commit": "6ae6fbdb340c612c116095aab9a436283ce9d1b6",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 93
+      "tipi_version": 94
     },
     {
       "id": "wizardos-tracker",
