@@ -1,5 +1,5 @@
 // Synthetic server only; every request is loopback, no provider access.
-// Automatic order line, "resets soonest: sign in once" hint on the original Claude Code login, the sheet note,
+// Automatic order: "resets soonest: sign in once" hint on the original Claude Code login, the sheet note,
 // and Use first landing on another account (duplicate removed by the agent) -> clear wrong-account message.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
@@ -26,7 +26,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.url.includes('/api/operations/')) return res.end(JSON.stringify(job));
  const pth=req.url.split('?')[0],name=pth.endsWith('/')?'index.html':path.basename(pth);
- if(!['index.html','app.js','app.css','boot.js','wizard-ui.css','wizard-tokens.css','wizard-layout.css','wizard-sheet.js','logo-claude.svg','logo-chatgpt.svg','theme-client.js'].includes(name)){res.writeHead(404);return res.end();}
+ if(!['index.html','app.js','app.css','boot.js','wizard-ui.css','wizard-tokens.css','wizard-layout.css','wizard-sheet.js','theme-client.js'].includes(name)){res.writeHead(404);return res.end();}
  res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':name.endsWith('.svg')?'image/svg+xml':'text/html');res.end(fs.readFileSync(path.join(root,name)));
 });
 (async()=>{
@@ -39,16 +39,16 @@ const server=http.createServer(async(req,res)=>{
    page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('native dialog');d.dismiss();});
    await page.goto(`http://127.0.0.1:${server.address().port}/`);
    await page.waitForSelector('#accounts li');
-   const note=await page.textContent('#order-note');
-   assert.match(note,/^Order is automatic: the account that resets soonest is used first\./);
-   assert.match(note,/miguel@example\.com resets soonest: sign in to it once so your agent can use it first\./);
    assert.equal(await page.locator('[data-lead="legacy-claude-code"]').count(),1);
-   assert.match(await page.textContent('[data-account-id="legacy-claude-code"] small'),/Resets soonest/);
+   await page.click('[data-account-id="legacy-claude-code"] .wz-row');
+   assert.match(await page.textContent('#acct-plan'),/It resets soonest: sign in to it once so your agent can use it first\./);
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>!document.querySelector('#account').open);
    assert.equal(await page.locator('[data-account-id="oscar-row"] [data-lead]').count(),0);
    // Sheet of the added account: manual Use first is still there and says the order is automatic.
    await page.click('[data-account-id="oscar-row"] .wz-row');
    await page.waitForFunction(()=>document.querySelector('#account').open);
-   assert.match(await page.textContent('#acct-auto'),/order is automatic \(soonest reset first\)/);
+   assert.match(await page.textContent('#acct-auto'),/account that resets soonest goes first/);
    if(shots) await page.screenshot({path:`${shots}/claude-auto-order-sheet-${width}.png`});
    await page.keyboard.press('Escape');
    await page.waitForFunction(()=>!document.querySelector('#account').open);
@@ -65,14 +65,14 @@ const server=http.createServer(async(req,res)=>{
    assert.equal(await page.textContent('#dlg-title'),'Signed in to a different account');
    assert.deepEqual(calls.map(c=>c.action),['add','submit']);   // never a prefer after the wrong account
    if(shots) await page.screenshot({path:`${shots}/claude-auto-order-wrong-account-${width}.png`});
-   // Automatic order off (or nothing to say): no line, no hint.
+   // Automatic order off (or nothing to say): no hint.
    auto={...autoOrder,enabled:false,needsSignIn:false};
    await page.click('#close'); await page.click('#refresh');
-   await page.waitForFunction(()=>document.querySelector('#order-note').hidden);
+   await page.waitForFunction(()=>!document.querySelector('[data-lead]'));
    assert.equal(await page.locator('[data-lead]').count(),0);
    assert.deepEqual(errors,[]);
    await page.close();
   }
-  console.log('PASS 390px+820px: automatic-order line, resets-soonest hint + one-tap sign-in on the seeded login, sheet note, wrong-account Use first message (no prefer), off switch hides both, no JS errors or native dialogs');
+  console.log('PASS 390px+820px: resets-soonest hint + one-tap sign-in on the seeded login, sheet note, wrong-account Use first message (no prefer), automatic order off hides the hint, no JS errors or native dialogs');
  } finally { await browser.close(); server.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});

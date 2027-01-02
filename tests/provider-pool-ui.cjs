@@ -22,7 +22,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.url.includes('/api/operations/')) return res.end(JSON.stringify(job));
  const pth=req.url.split('?')[0],name=pth.endsWith('/')?'index.html':path.basename(pth);
- if(!['index.html','app.js','app.css','boot.js','wizard-ui.css','wizard-tokens.css','wizard-layout.css','wizard-sheet.js','logo-claude.svg','logo-chatgpt.svg','theme-client.js'].includes(name)){res.writeHead(404);return res.end();}
+ if(!['index.html','app.js','app.css','boot.js','wizard-ui.css','wizard-tokens.css','wizard-layout.css','wizard-sheet.js','theme-client.js'].includes(name)){res.writeHead(404);return res.end();}
  res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':name.endsWith('.svg')?'image/svg+xml':'text/html');res.end(fs.readFileSync(path.join(root,name)));
 });
 const closed=page=>page.waitForFunction(()=>!document.querySelector('#manage').open);
@@ -38,11 +38,9 @@ const closed=page=>page.waitForFunction(()=>!document.querySelector('#manage').o
    await page.route('**/*',route=>{if(new URL(route.request().url()).hostname!=='127.0.0.1')return route.abort();return route.continue();});
    await page.goto(`http://127.0.0.1:${server.address().port}/wizard-chatgpt/`);await page.waitForLoadState('networkidle');
    // two subscriptions -> two rows, two separate bars, with their own numbers
-   assert.equal(await page.locator('.acct').count(),2);assert.equal(await page.locator('.wz-meter').count(),2);
-   assert.deepEqual(await page.locator('.meter-val').allInnerTexts(),['11% used','64% used']);
-   assert.equal(await page.locator('#count').innerText(),'2');
-   // Connector pattern: status card says Connected, one primary action, details folded.
-   assert.equal(await page.locator('#conn-pill').innerText(),'Connected');
+   assert.equal(await page.locator('.acct').count(),2);assert.equal(await page.locator('.acct .wz-meter').count(),2);
+   assert.deepEqual((await page.locator('.acct .wz-main small').allInnerTexts()).map(x=>x.match(/\d+%\sused/)[0].replace(/\s/g,' ')),['11% used','64% used']);
+   // Connector pattern: one action, details folded.
    assert.equal(await page.locator('#add').innerText(),'Add account');
    assert.equal(await page.locator('details.wz-more').evaluate(d=>d.open),false);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -100,7 +98,7 @@ const closed=page=>page.waitForFunction(()=>!document.querySelector('#manage').o
    provider='claude';await page.locator('#add').click();await page.locator('#go').click();
    await page.locator('#code').waitFor({state:'visible'});await page.locator('#code').fill('fixture#state');await page.locator('#submit-code').click();
    await page.locator('#close').waitFor({state:'visible'});assert.equal(await page.locator('#code').inputValue(),'');
-   await page.waitForFunction(()=>document.querySelectorAll('.wz-meter').length===2);
+   await page.waitForFunction(()=>document.querySelectorAll('.acct .wz-meter').length===2);
    await page.locator('#close').click();
    // same-account add explains why no new bar appeared
    provider='chatgpt';sameAccount=true;await page.locator('#add').click();await page.locator('#go').click();
@@ -118,17 +116,17 @@ const closed=page=>page.waitForFunction(()=>!document.querySelector('#manage').o
      await page.locator('.acct button.wz-row').first().click();
      assert.equal(await page.getByRole('button',{name:/^(Reconnect|Remove)$/}).count(),0);
      await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.getElementById('account').open);
-     assert.equal(await page.locator('.wz-meter').count(),2);
+     assert.equal(await page.locator('.acct .wz-meter').count(),2);
    }
    management={contract:'wizard.account-management/1',status:'available'};await refresh();
    assert.equal(await page.locator('#add').isVisible(),true);
    inventoryError=true;await refresh();
    assert.equal(await page.locator('#add').isVisible(),false);
    assert.equal(await page.getByRole('button',{name:/^(Reconnect|Remove)$/}).count(),0);
-   assert.equal(await page.locator('.wz-meter').count(),2);
+   assert.equal(await page.locator('.acct .wz-meter').count(),2);
    inventoryError=false;
    rows=[];await page.locator('#refresh').click();await page.waitForFunction(()=>document.querySelectorAll('.acct').length===0 && !document.querySelector('#empty').hidden);
-   assert.equal(await page.locator('#conn-pill').innerText(),'Not connected');assert.equal(await page.locator('#add').innerText(),'Connect');
+   assert.equal(await page.locator('#add').innerText(),'Connect');
    assert.deepEqual(errors,[]);await page.close();
   }
   // A sign-in that stopped working: one-tap Reconnect on its row, and ?reconnect= opens it straight away.
@@ -156,6 +154,6 @@ const closed=page=>page.waitForFunction(()=>!document.querySelector('#manage').o
    assert.equal(calls.length,0,'the deep link only opens the confirm sheet; nothing starts without a tap');
    assert.deepEqual(errors,[]);await page.close();
   }
-  console.log('PASS 390px+1440px: two subscriptions = two meters with own %, status card, per-account sheet, add without a nickname + visible 9-char code, exact reconnect/remove with in-app confirm, Claude paste-code, same-account notice, empty state, no native dialogs, no JS errors');
+  console.log('PASS 390px+1440px: two subscriptions = two meters with own %, per-account sheet, add without a nickname + visible 9-char code, exact reconnect/remove with in-app confirm, Claude paste-code, same-account notice, empty state, no native dialogs, no JS errors');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close();});
