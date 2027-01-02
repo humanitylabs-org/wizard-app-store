@@ -6,13 +6,13 @@
     "commit": "43783c72910ae66ba9b1e25577ac851d0b85fc1f"
   },
   "release": {
-    "version": "0.3.1062",
+    "version": "0.3.1063",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "f7ce92c1c7b43cf1ee2055fcf4fc566e55a1fc89",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:f6cbfb332df41e999741a580d75cac047080ddc6f9c58ddc3ee398e7b3a6eb2a"
+        "commit": "4fbf631e6ff586acc26b8491c764f69125ef9ffe",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:9deb96e8276c2a084f3763c092570c42307d7dda8c1da1f23c0ab38f14b7ec47"
       },
       {
         "id": "wizard-agent-service",
@@ -23,12 +23,12 @@
       {
         "id": "wizard-chatgpt",
         "repo": "humanitylabs-org/chatgpt-connection",
-        "commit": "443c163f6712bb33b4d0bef6a8d097eac1594479"
+        "commit": "bda70e211fb82931c0bbbefe18ca08e6d243b424"
       },
       {
         "id": "wizard-claude",
         "repo": "humanitylabs-org/claude-connection",
-        "commit": "f4486da4e953189b24a9009ae6454521de0471ec"
+        "commit": "5171ea6d35f3b1f18b6a818278812f761d5448ad"
       },
       {
         "id": "files",
@@ -99,16 +99,16 @@
     {
       "id": "wizard-chatgpt",
       "repo": "humanitylabs-org/chatgpt-connection",
-      "commit": "443c163f6712bb33b4d0bef6a8d097eac1594479",
-      "version": "0.2.29",
-      "tipi_version": 29
+      "commit": "bda70e211fb82931c0bbbefe18ca08e6d243b424",
+      "version": "0.2.30",
+      "tipi_version": 30
     },
     {
       "id": "wizard-claude",
       "repo": "humanitylabs-org/claude-connection",
-      "commit": "f4486da4e953189b24a9009ae6454521de0471ec",
-      "version": "0.2.35",
-      "tipi_version": 36
+      "commit": "5171ea6d35f3b1f18b6a818278812f761d5448ad",
+      "version": "0.2.36",
+      "tipi_version": 37
     },
     {
       "id": "wizard-cloudflare",
@@ -569,9 +569,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "f7ce92c1c7b43cf1ee2055fcf4fc566e55a1fc89",
+      "commit": "4fbf631e6ff586acc26b8491c764f69125ef9ffe",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 92
+      "tipi_version": 93
     },
     {
       "id": "wizardos-tracker",

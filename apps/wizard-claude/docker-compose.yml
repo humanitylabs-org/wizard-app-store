@@ -11,7 +11,7 @@ services:
     mem_limit: 128m
     environment:
       WIZARD_APP: wizard-claude
-      APP_VERSION: 0.2.35
+      APP_VERSION: 0.2.36
       FRONT_PORT: "8799"
       UPSTREAM_HOST: wizard-claude-engine
       UPSTREAM_PORT: "8799"
@@ -277,7 +277,7 @@ services:
       WIZARD_GRANTS_FILE: /wizard/grants.json
       WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   wizard-claude-engine:
-    image: ghcr.io/humanitylabs-org/wizard-claude:0.2.39@sha256:243a0f79fc76b4206d83d61012dbaa4234b1f8af5607c3b2508b02ab59e34eab
+    image: ghcr.io/humanitylabs-org/wizard-claude:0.2.40@sha256:ad05799dd8cf2be9bbf8425c6e9a6ffd96bd2844b33b8a1064c7eb46fb8a49f5
     depends_on:
       wizard-claude-data-init:
         condition: service_completed_successfully
