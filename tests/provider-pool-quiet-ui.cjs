@@ -1,6 +1,6 @@
-// The quiet accounts page (claude-connection#46, switch `quiet-accounts`) on the real pool_server.py of both images,
+// The quiet accounts page (claude-connection#46, on for everyone: no switch) on the real pool_server.py of both images,
 // with a stand-in agent dashboard. Loopback only, fake accounts, no provider access.
-// Off (the default): the page and its answers are as before. On: each thing once, warnings and every action kept.
+// Each thing is said once, warnings and every action are kept, and a value stored for the old switch is cleared.
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), http = require('node:http'), os = require('node:os'), path = require('node:path');
@@ -26,17 +26,20 @@ const dashboard = http.createServer(async (req, res) => {
   if (req.method === 'POST') operations.push(JSON.parse(raw));
   send(200, {id: 'operationabcdefghijklmnop', provider, action: operations.at(-1).action, status: 'succeeded', credentialIds: []});
 });
-const OWNER = {Host: 'box.example.ts.net', Origin: 'https://box.example.ts.net', 'Tailscale-User-Login': 'owner@example.com', 'X-Wizard-Switch': '1', 'Content-Type': 'application/json'};
+const OWNER = {Host: 'box.example.ts.net', 'Tailscale-User-Login': 'owner@example.com', 'X-Wizard-Switch': '1'};
 // node:http, not fetch: fetch will not send the box's own Host name.
-const call = (port, target, {method = 'GET', headers = {}, body} = {}) => new Promise((resolve, reject) => {
-  const r = http.request({host: '127.0.0.1', port, path: target, method, headers}, res => { let raw = ''; res.on('data', c => { raw += c; }); res.on('end', () => resolve({status: res.statusCode, text: raw})); });
-  r.on('error', reject); r.end(body);
+const call = (port, target, {headers = {}} = {}) => new Promise((resolve, reject) => {
+  const r = http.request({host: '127.0.0.1', port, path: target, headers}, res => { let raw = ''; res.on('data', c => { raw += c; }); res.on('end', () => resolve({status: res.statusCode, text: raw})); });
+  r.on('error', reject); r.end();
 });
-const flip = (port, on) => call(port, '/api/switches', {method: 'POST', headers: OWNER, body: JSON.stringify({id: 'quiet-accounts', on})});
 const freePort = () => new Promise(r => { const s = http.createServer().listen(0, '127.0.0.1', () => { const {port} = s.address(); s.close(() => r(port)); }); });
 
 async function engine(provider) {
   const port = await freePort(), state = fs.mkdtempSync(path.join(os.tmpdir(), 'quiet-accounts-')), P = 'WIZARD_' + provider.toUpperCase();
+  // What a box that had the switch on (and voted) still keeps.
+  const kept = path.join(state, `.wizard-${provider}-app`, 'switches.json');
+  fs.mkdirSync(path.dirname(kept));
+  fs.writeFileSync(kept, JSON.stringify({'quiet-accounts': true, _tried: {'quiet-accounts': true}, _votes: {'quiet-accounts': 'up'}}));
   const child = spawn('python3', [path.join(__dirname, `../images/wizard-${provider}/pool_server.py`)], {stdio: ['ignore', 'ignore', 'inherit'], env: {
     PATH: process.env.PATH, HOME: state, PYTHONDONTWRITEBYTECODE: '1', WIZARD_POOL_PROVIDER: provider, WIZARD_POOL_BIND: '127.0.0.1', WIZARD_POOL_PORT: String(port),
     WIZARD_CLAUDE_CLAUDE_DIR: state, APP_DATA_DIR: state, [P + '_HERMES_URL']: `http://127.0.0.1:${dashboard.address().port}`, [P + '_HERMES_PASSWORD']: 'fixture'}});
@@ -44,7 +47,7 @@ async function engine(provider) {
     try { if ((await call(port, '/health')).status === 200) break; } catch (e) { if (i > 100) throw e; }
     await new Promise(r => setTimeout(r, 100));
   }
-  return {port, state, stop: () => { child.kill('SIGKILL'); fs.rmSync(state, {recursive: true, force: true}); }};
+  return {port, kept, stop: () => { child.kill('SIGKILL'); fs.rmSync(state, {recursive: true, force: true}); }};
 }
 
 (async () => {
@@ -64,28 +67,13 @@ async function engine(provider) {
       };
       const close = async page => { assert.deepEqual(page.errors, []); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'no sideways scroll'); await page.close(); };
 
-      // Off by default: the page file and the accounts answer carry nothing new.
+      // No switch left, the stored value is gone, and the page file is served as it is.
       accounts = calm;
       const index = fs.readFileSync(path.join(__dirname, `../images/wizard-${provider}/pool-static/index.html`), 'utf8');
+      assert.deepEqual(JSON.parse((await call(app.port, '/api/switches', {headers: OWNER})).text).switches, []);
+      assert.deepEqual(JSON.parse(fs.readFileSync(app.kept, 'utf8')), {});
       assert.equal((await call(app.port, '/')).text, index);
       assert.equal('quietAccounts' in JSON.parse((await call(app.port, '/api/accounts')).text), false);
-      const off = await open(412);
-      assert.equal(await off.locator('.wz-conn').isVisible(), true);
-      assert.equal(await row(off, 'acct0').locator('.wz-tile').count(), 1);
-      assert.equal(await row(off, 'acct0').locator('.wz-meter').count(), limits(1, 1, 1).length);
-      const wordsOff = (await row(off, 'acct0').innerText()).split(/\s+/).length;
-      await row(off, 'acct0').locator('.wz-row').click();
-      assert.equal(await off.locator('#acct-limits').isVisible(), false);
-      await off.keyboard.press('Escape');
-
-      // Only the owner flips it; an open page follows without a reload.
-      assert.equal((await call(app.port, '/api/switches', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Wizard-Switch': '1'}, body: '{"id":"quiet-accounts","on":true}'})).status, 403);
-      assert.equal((await flip(app.port, true)).status, 200);
-      await off.locator('#refresh').click(); await off.waitForSelector('html[data-quiet]');
-      assert.equal(await off.locator('.wz-conn').isVisible(), false);
-      await close(off);
-      assert.match((await call(app.port, '/')).text, /<html data-quiet /);
-      assert.equal('quietAccounts' in JSON.parse((await call(app.port, '/api/connection')).text), false, 'other readers see no change');
 
       for (const width of [412, 900, 1440]) {
         // Calm: full email, plan, one meter, one % and one reset; only the account in use is marked.
@@ -93,12 +81,11 @@ async function engine(provider) {
         let page = await open(width);
         const first = row(page, 'acct0'), text = (await first.innerText()).replace(/\s+/g, ' ');
         assert.match(text, /^first\.owner@example\.com In use Plan 0 · 41% used · resets \w+ \d+ \w+, [\d:]+ [AP]M ›$/);
-        assert.ok(text.split(' ').length <= wordsOff / 2, 'at most half the words');
         assert.equal(await first.locator('.wz-tile, .wz-pill').count(), 0);
         assert.equal(await first.locator('.wz-meter').count(), 1);
         assert.equal(await page.locator('.in-use').count(), 1);
         assert.doesNotMatch(await page.locator('.wz-app').innerText(), /Available|Connected|automatic/);
-        for (const gone of ['.wz-conn', '#count', '#order-note']) assert.equal(await page.locator(gone).isVisible(), false, gone);
+        for (const gone of ['.wz-conn', '#count', '#order-note']) assert.equal(await page.locator(gone).count(), 0, gone);
         // The sheet has every limit and the actions.
         await row(page, 'acct1').locator('.wz-row').click();
         assert.equal(await page.locator('#acct-limits .wz-meter').count(), limits(1, 1, 1).length);
@@ -139,7 +126,7 @@ async function engine(provider) {
           signinExpiresAt: hours(24 * days + 1), usageStatus: 'ok', usage: {limits: limits(5, 50, 10)}, credentials: [{id: 'seeded', name: 'claude_code', managed: false}], actions: {reconnect: false, remove: false, prefer: false}});
         for (const days of [20, 3]) {
           const page = await browser.newPage({viewport: {width: 412, height: 900}}); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
-          await page.route('**/api/accounts', route => route.fulfill({json: {provider, name: 'Claude', quietAccounts: true, accounts: [{...calm[0], email: calm[0].emailAddress}, original(days)], actions: {add: true},
+          await page.route('**/api/accounts', route => route.fulfill({json: {provider, name: 'Claude', accounts: [{...calm[0], email: calm[0].emailAddress}, original(days)], actions: {add: true},
             management: {contract: 'wizard.account-management/1', status: 'available'}, autoOrder: {enabled: true, needsSignIn: true, wanted: 'legacy-claude-code'}}}));
           await page.goto(`http://127.0.0.1:${app.port}/`);
           const li = row(page, 'legacy-claude-code'); await li.waitFor();
@@ -154,10 +141,7 @@ async function engine(provider) {
           await close(page);
         }
       }
-      // Off again: back to the page as it was.
-      accounts = calm; await flip(app.port, false);
-      assert.equal((await call(app.port, '/')).text, index);
     }
-    console.log('PASS quiet accounts page: Claude + ChatGPT engines, 412/900/1440 px: off is unchanged, on says each thing once, warnings, Reconnect, Use first and the sheet keep working');
+    console.log('PASS quiet accounts page: Claude + ChatGPT engines, 412/900/1440 px: no switch left, each thing said once, warnings, Reconnect, Use first and the sheet keep working');
   } finally { engines.forEach(e => e.stop()); await browser.close(); dashboard.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

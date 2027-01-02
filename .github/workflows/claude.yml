@@ -60,8 +60,8 @@ jobs:
       - name: Refuse to overwrite an already published tag
         if: github.event_name != 'pull_request'
         run: |
-          if docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-claude:0.2.39 >/dev/null 2>&1; then
-            echo "wizard-claude:0.2.39 is already published; bump the tag in this workflow and server.py" >&2; exit 1
+          if docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-claude:0.2.40 >/dev/null 2>&1; then
+            echo "wizard-claude:0.2.40 is already published; bump the tag in this workflow and server.py" >&2; exit 1
           fi
       - name: Publish tested Claude (amd64 and arm64)
         if: github.event_name != 'pull_request'
@@ -74,11 +74,11 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           provenance: false
-          tags: ghcr.io/humanitylabs-org/wizard-claude:0.2.39
+          tags: ghcr.io/humanitylabs-org/wizard-claude:0.2.40
       - name: Published image passes the same checks
         if: github.event_name != 'pull_request'
         run: |
-          docker pull ghcr.io/humanitylabs-org/wizard-claude:0.2.39
-          SKIP_BUILD=1 WIZARD_CLAUDE_IMAGE=ghcr.io/humanitylabs-org/wizard-claude:0.2.39 sh images/wizard-claude/test-container.sh
-          docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-claude:0.2.39 | grep -q linux/arm64
-# Publishes only after store, unit and container checks pass. Never re-push 0.2.39: bump the tag.
+          docker pull ghcr.io/humanitylabs-org/wizard-claude:0.2.40
+          SKIP_BUILD=1 WIZARD_CLAUDE_IMAGE=ghcr.io/humanitylabs-org/wizard-claude:0.2.40 sh images/wizard-claude/test-container.sh
+          docker buildx imagetools inspect ghcr.io/humanitylabs-org/wizard-claude:0.2.40 | grep -q linux/arm64
+# Publishes only after store, unit and container checks pass. Never re-push 0.2.40: bump the tag.

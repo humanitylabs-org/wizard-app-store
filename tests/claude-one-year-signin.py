@@ -178,7 +178,7 @@ class OneYearSignin(unittest.TestCase):
     # ---- the switch is gone ----
     def test_no_switch_listed_and_a_kept_value_is_cleared(self):
         doc = self.get('/api/switches', OWNER)
-        self.assertEqual((doc['contract'], [s['id'] for s in doc['switches']]), ('wizard.app-switches/1', ['quiet-accounts']))
+        self.assertEqual((doc['contract'], [s['id'] for s in doc['switches']]), ('wizard.app-switches/1', []))
         self.assertEqual(self.call('/api/switches', {'id': 'one-year-signin', 'on': False}, OWNER)[0], 404)
         self.assertFalse(hasattr(owner, 'one_year_on'))
         switches.forget_dropped()
@@ -203,9 +203,9 @@ class OneYearSignin(unittest.TestCase):
         for key in ('signin_kind', 'signin_warn_days', 'one_year_signin'):
             self.assertNotIn(key, page)
         self.assertTrue(any(h.endswith('/usage') for h in Anthropic.hits), 'a four-week sign-in still reads usage')
-        # Both pages offer the one-tap swap to a one-year sign-in for it, with no flag or switch to check.
+        # Both pages offer the one-tap swap to a one-year sign-in for it (the accounts page in the account's sheet).
         pool_js = (ROOT / 'pool-static/app.js').read_text()
-        self.assertIn("} else if (a.signinKind !== 'one_year') {", pool_js)
+        self.assertIn("a.signinKind !== 'one_year' && !signinSoon(a.signinExpiresAt)", pool_js)
         self.assertNotIn('oneYearSignin', pool_js)
         page_js = (ROOT / 'static/app.js').read_text()
         self.assertIn('const swap = !soon && a.signin_kind !== "one_year";', page_js)

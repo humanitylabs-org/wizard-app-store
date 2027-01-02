@@ -24,7 +24,7 @@ const HOSTED = {
     text: '#1d1b17', 'text-secondary': '#4a463e', 'text-muted': '#7a7468', border: 'rgba(29,27,23,.2)', accent: '#6b4fd8',
     'accent-soft': 'color-mix(in srgb, #6b4fd8 16%, transparent)', 'on-accent': '#fffdf8', 'reader-surface': 'transparent'}},
 };
-const FILES = ['index.html', 'app.js', 'app.css', 'boot.js', 'theme-client.js', 'wizard-ui.css', 'wizard-tokens.css', 'wizard-layout.css', 'wizard-sheet.js', 'logo-claude.svg', 'logo-chatgpt.svg'];
+const FILES = ['index.html', 'app.js', 'app.css', 'boot.js', 'theme-client.js', 'wizard-ui.css', 'wizard-tokens.css', 'wizard-layout.css', 'wizard-sheet.js'];
 const accounts = provider => JSON.stringify({provider, accounts: [
   {id: 'fixture-work', name: 'Fixture work', status: 'connected', plan: 'Pro', usage: {limits: [{label: 'Session', usedPercent: 23}]}, credentials: []},
   {id: 'fixture-personal', name: 'Fixture personal', status: 'connected', plan: 'Pro', usage: {limits: [{label: 'Session', usedPercent: 67}]}, credentials: []}],

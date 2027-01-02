@@ -26,7 +26,7 @@ const server=http.createServer(async(req,res)=>{
   if(url.pathname.includes('/api/operations/')){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(job));}
   if(url.pathname.includes('/claude-code/')){res.setHeader('Content-Type','text/html');return res.end('<!doctype html><title>Claude Code sign-in</title><h1 id="legacy-page">Claude</h1>');}
   const name=url.pathname.endsWith('/')?'index.html':path.basename(url.pathname);
-  if(!['index.html','app.js','app.css','boot.js','wizard-ui.css','wizard-tokens.css','wizard-layout.css','wizard-sheet.js','logo-claude.svg','logo-chatgpt.svg','theme-client.js'].includes(name)){res.writeHead(404);return res.end();}
+  if(!['index.html','app.js','app.css','boot.js','wizard-ui.css','wizard-tokens.css','wizard-layout.css','wizard-sheet.js','theme-client.js'].includes(name)){res.writeHead(404);return res.end();}
   res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':name.endsWith('.svg')?'image/svg+xml':'text/html');res.end(fs.readFileSync(path.join(root,name)));
 });
 (async()=>{
@@ -43,27 +43,28 @@ const server=http.createServer(async(req,res)=>{
       rows=[legacy('connected'),pool(1),pool(2),pool(3)];management=MANAGED;calls=[];await open();
       assert.equal(await page.locator('.acct').count(),4);
       assert.equal(await page.locator('.wz-meter').count(),4);
-      assert.equal(await page.locator('#count').innerText(),'4');
       assert.equal(await page.locator('#add').innerText(),'Add account');assert.equal(await page.locator('#add').isEnabled(),true);
-      assert.equal(await page.locator('#conn-pill').innerText(),'Connected');
       assert.equal(await page.locator('[data-legacy-signin]').count(),0,'a working original login needs no sign-in link');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       if(shots)await page.screenshot({path:`${shots}/claude-4-rows-${width}.png`,fullPage:true});
       // 1b. claude-connection#38: each row is headed by its full email, then one plain line (plan, weekly use, local
       //     reset day and time); 95%+ of the week reads Used up; Hermes' "Subscription" label is never shown; the
-      //     account the agent uses now is marked In use; a nickname still shows.
+      //     account the agent uses now is marked In use; a nickname is in the account's sheet (claude-connection#46).
       const reset='2026-12-07T20:00:00Z';   // 9 PM in Madrid (the page's time zone)
       const week=(u)=>({usage:{limits:[{id:'five_hour',label:'Session',usedPercent:3},{id:'seven_day',label:'All models · weekly',usedPercent:u,resetsAt:reset}]}});
       rows=[{...pool(1),...week(97),name:'Subscription',email:'miguel.name@gmail.com',priority:0},
             {...pool(2),...week(41),name:'Subscription',email:'backup.name@gmail.com',plan:'Max 5x',priority:1},
             {...pool(3),...week(12),name:'oscar',email:'oscar.name@gmail.com',priority:2}];await open();
       assert.deepEqual(await page.locator('.acct .name').allInnerTexts(),['miguel.name@gmail.com','backup.name@gmail.com','oscar.name@gmail.com']);
-      const lines=await page.locator('.acct .wz-main small').allInnerTexts();
-      assert.match(lines[0],/^Max 20x · 97% used · resets Mon 7 Dec, 9 PM$/);
+      const lines=(await page.locator('.acct .wz-main small').allInnerTexts()).map(x=>x.replace(/\s/g,' '));
+      assert.match(lines[0],/^Used up · Max 20x · 97% used · resets Mon 7 Dec, 9 PM$/);
       assert.match(lines[1],/^Max 5x · 41% used · resets Mon 7 Dec, 9 PM$/);
-      assert.match(lines[2],/^oscar · Max 20x · 12% used/);
+      assert.match(lines[2],/^Max 20x · 12% used/);
       assert.equal(await page.locator('.acct').filter({hasText:'Subscription'}).count(),0);
-      assert.deepEqual(await page.locator('.acct .wz-pill').allInnerTexts(),['Used up','Available','Available']);
+      assert.deepEqual(await page.locator('.acct .state').allInnerTexts(),['Used up']);   // a working account gets no word
+      await page.locator('.acct .wz-row').nth(2).click();
+      assert.match(await page.locator('#acct-text').innerText(),/oscar/);
+      await page.keyboard.press('Escape');
       assert.equal(await page.locator('.acct .in-use').count(),1);
       assert.equal(await page.locator('.acct').nth(0).locator('.in-use').count(),1);
       for(const n of await page.locator('.acct .name').all()){const b=await n.boundingBox();assert.ok(b.x+b.width<=width,'email fits the screen');}
@@ -102,7 +103,6 @@ const server=http.createServer(async(req,res)=>{
       assert.equal(await page.locator('#add').isVisible(),false);
       assert.equal(await page.locator('#empty').isVisible(),false);
       assert.match(await page.locator('#problem-text').innerText(),/reach your agent/);
-      assert.equal(await page.locator('#conn-pill').innerText(),'Needs attention');
       const before=hits.filter(h=>h.endsWith('/api/accounts')).length;
       extra={};rows=[pool(1)];management=MANAGED;
       await page.locator('#retry').click();
