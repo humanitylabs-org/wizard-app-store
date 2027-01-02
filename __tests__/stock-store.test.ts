@@ -310,6 +310,20 @@ describe("generator", () => {
     await expect(latestRelease(async () => rel, async () => "<html>", "https://r.test")).rejects.toThrow("not a version");
   });
 
+  // 2 Jan 2027: the store trailed the cuts by hours, so every Mac disk built for a new cut read back as drift.
+  test("a just announced cut wins over the cached latest pointer, only as a newer public x.y.z", async () => {
+    const pick = async (cut: string | undefined, missing = "") => {
+      const get = async (u: string) => { if (missing && u.includes(missing)) throw new Error("404"); return u; };
+      return latestRelease(get, async () => "0.3.999\n", "https://r.test", cut);
+    };
+    expect(await pick("0.3.1062")).toBe("https://r.test/0.3.1062.json");
+    for (const cut of [undefined, "", "0.3.998", "../0.3.1062", "0.3.1062;id"]) expect(await pick(cut)).toBe("https://r.test/0.3.999.json");
+    expect(await pick("0.3.1062", "1062")).toBe("https://r.test/0.3.999.json");
+    const wf = parse(readFileSync(path.join(import.meta.dir, "../.github/workflows/stock-store.yml"), "utf8"));
+    expect(wf.on.repository_dispatch.types).toEqual(["wizardos-testers-cut"]);
+    expect(JSON.stringify(wf.jobs.generate.steps)).toContain("github.event.client_payload.release");
+  });
+
   test("an app whose wizard.md id differs from the index is left out", () => {
     const root = tmp();
     fixtureRepo(path.join(root, "src"), "other");
