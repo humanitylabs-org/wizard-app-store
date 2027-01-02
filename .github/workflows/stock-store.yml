@@ -4,6 +4,10 @@ name: Stock store (generated)
 # `main` (the legacy store some boxes still read) is never touched. Only boxes installed with the off-by-default
 # switch WIZARD_STOCK_RUNTIPI=1 read the `stock` branch.
 on:
+  # wizard-os release_train.py, as soon as a For testers cut is public: GitHub runs the schedule below hours apart, and
+  # until this store carries the cut, a stock box (every Mac) that updates to it gets the previous cut's app recipes.
+  repository_dispatch:
+    types: [wizardos-testers-cut]
   schedule:
     - cron: "23,53 * * * *"
   workflow_dispatch:
@@ -53,6 +57,7 @@ jobs:
         # Pull requests build each image (amd64) to prove it builds and push nothing; main pushes amd64 + arm64.
         env:
           GITHUB_TOKEN: ${{ github.token }} # only to list the public first-party repos (apps the index doesn't know)
+          WIZARDOS_CUT: ${{ github.event.client_payload.release }} # untrusted; generate.mjs takes only a plain x.y.z
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
             node scripts/stock-store/generate.mjs --out ../stock-out --previous ../stock-prev --images "$STOCK_IMAGES"

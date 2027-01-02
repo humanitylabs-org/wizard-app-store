@@ -48,10 +48,24 @@ async function getJson(url) {
   return (await request(url, { accept: "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) })).json();
 }
 
-/** The release whose default apps the store carries: releases/latest -> releases/<version>.json. */
-export async function latestRelease(get = getJson, text = getText, base = RELEASES_URL) {
+const VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
+const newer = (a, b) => a.localeCompare(b, "en", { numeric: true }) > 0;
+
+/**
+ * The release whose default apps the store carries: releases/latest -> releases/<version>.json.
+ * `cut` is the release the train just announced (repository_dispatch wizardos-testers-cut, untrusted): the pointer is
+ * cached for about 5 minutes, so a newer announced release that is already public wins over it.
+ */
+export async function latestRelease(get = getJson, text = getText, base = RELEASES_URL, cut = process.env.WIZARDOS_CUT) {
   const version = String(await text(`${base}/latest`)).trim();
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`releases/latest is not a version: ${version.slice(0, 40)}`);
+  if (!VERSION.test(version)) throw new Error(`releases/latest is not a version: ${version.slice(0, 40)}`);
+  if (cut && VERSION.test(cut) && newer(cut, version)) {
+    try {
+      return await get(`${base}/${cut}.json`);
+    } catch (e) {
+      console.error(`note: announced release ${cut} is not readable yet (${e?.message ?? e}); using ${version}`);
+    }
+  }
   return get(`${base}/${version}.json`);
 }
 
