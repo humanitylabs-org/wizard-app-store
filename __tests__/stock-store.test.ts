@@ -242,7 +242,14 @@ describe("generator", () => {
     expect((await run("four", ["notes", "gone"], "three")).left_out).toEqual([]);
     // An app that was never listed is named too, with what the scan found.
     const maps = { id: "maps", repo: "humanitylabs-org/wizard-maps", reason: "why" };
-    expect((await run("five", ["notes"], undefined, async () => [maps])).left_out).toEqual([maps]);
+    const five = await run("five", ["notes", "gone"], undefined, async () => [maps]);
+    expect(five.left_out).toEqual([{ ...maps, unlisted: true }]);
+    // GitHub not answering keeps the last answer; a copy of a published app in another repo never takes its line.
+    const copy = { id: "gone", repo: "oscarhenrycollins/gone", reason: "a copy" };
+    expect((await run("six", ["notes"], "five", async () => { throw new Error("GitHub -> 502"); })).left_out).toEqual([gone, { ...maps, unlisted: true }]);
+    expect((await run("seven", ["notes"], "five", async () => [copy])).left_out).toEqual([gone]);
+    const same = { ...copy, repo: gone.repo, reason: "refused" };
+    expect((await run("eight", ["notes"], "five", async () => [same])).left_out).toEqual([{ ...gone, reason: "refused", unlisted: true }]);
   });
 
   test("first-party app repos the index never read are found, with the reason", async () => {
@@ -252,8 +259,9 @@ describe("generator", () => {
     const manifests: Record<string, string> = { "wizard-maps": "maps", bad: "bad", waiting: "waiting", notes: "notes", old: "old" };
     const filler = Array.from({ length: 100 }, (_, i) => repo(`archived-${i}`, { archived: true }));
     const found = await unlistedApps({
-      known: new Set(["notes"]), index: "https://index.test", publishers: ["humanitylabs-org", "nobody"],
+      known: new Set(["notes"]), index: "https://index.test", publishers: ["humanitylabs-org", "oscarhenrycollins", "nobody"],
       get: async (u: string) => {
+        if (u.includes("/users/oscarhenrycollins/")) return [{ ...repo("x"), full_name: "oscarhenrycollins/wizard-maps" }];
         if (u.includes("/users/humanitylabs-org/")) return u.endsWith("&page=1") ? filler : list;
         if (u === "https://index.test/v1/apps/humanitylabs-org/bad") return { last_check: { failures: ["rule 3: no skill"] } };
         throw missing(u);
