@@ -10,8 +10,8 @@
     "network"
   ],
   "description": "Owner-managed Google app, account permissions, read-only Calendar source and simulated private chat.",
-  "tipi_version": 87,
-  "version": "0.9.3",
+  "tipi_version": 90,
+  "version": "0.9.4",
   "source": "https://github.com/humanitylabs-org/wizard-connectors",
   "exposable": false,
   "supported_architectures": [
@@ -19,7 +19,7 @@
     "arm64"
   ],
   "created_at": 1791500000000,
-  "updated_at": 1796390886721,
+  "updated_at": 1798892211661,
   "dynamic_config": true,
   "min_tipi_version": "4.8.0",
   "uid": 1000,

@@ -6,7 +6,7 @@ name: Connected accounts
 short_name: Accounts
 type: external
 category: app
-version: 0.9.3
+version: 0.9.4
 summary: Owner-managed Google account broker and simulated private chat summaries.
 license: MIT
 source: https://github.com/humanitylabs-org/wizard-connectors

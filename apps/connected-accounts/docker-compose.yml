@@ -12,7 +12,7 @@ x-security: &a1
 services:
   wizard-connectors-calendar:
     <<: *a1
-    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-4131b33110669999e6ea85cbc31c2946cbbc5c3a@sha256:d056de1c644922c2c986fd9708ba59c10531638d84c7d6e0212572c18a0331c8
+    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-57f12d19a46bcfe2f68738e7505e65bd4585b0a9@sha256:02a9879c871b7cf2de075d6406e7d00009374154ade1b81c44fc400a3846eeb1
     command:
       - python
       - app/ingress.py
@@ -33,7 +33,7 @@ services:
       - 127.0.0.1:${APP_PORT}:8799
   wizard-connectors:
     <<: *a1
-    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-4131b33110669999e6ea85cbc31c2946cbbc5c3a@sha256:d056de1c644922c2c986fd9708ba59c10531638d84c7d6e0212572c18a0331c8
+    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-57f12d19a46bcfe2f68738e7505e65bd4585b0a9@sha256:02a9879c871b7cf2de075d6406e7d00009374154ade1b81c44fc400a3846eeb1
     environment:
       PORT: "8799"
       DATA_DIR: /data
@@ -61,7 +61,7 @@ services:
       - media-lane
   google-broker:
     <<: *a1
-    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-4131b33110669999e6ea85cbc31c2946cbbc5c3a@sha256:d056de1c644922c2c986fd9708ba59c10531638d84c7d6e0212572c18a0331c8
+    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-57f12d19a46bcfe2f68738e7505e65bd4585b0a9@sha256:02a9879c871b7cf2de075d6406e7d00009374154ade1b81c44fc400a3846eeb1
     command:
       - python
       - app/services.py
@@ -88,7 +88,7 @@ services:
     init: true
   media-worker:
     <<: *a1
-    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-4131b33110669999e6ea85cbc31c2946cbbc5c3a@sha256:d056de1c644922c2c986fd9708ba59c10531638d84c7d6e0212572c18a0331c8
+    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-57f12d19a46bcfe2f68738e7505e65bd4585b0a9@sha256:02a9879c871b7cf2de075d6406e7d00009374154ade1b81c44fc400a3846eeb1
     command:
       - python
       - app/services.py
@@ -108,7 +108,7 @@ services:
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
   private-worker:
     <<: *a1
-    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-4131b33110669999e6ea85cbc31c2946cbbc5c3a@sha256:d056de1c644922c2c986fd9708ba59c10531638d84c7d6e0212572c18a0331c8
+    image: ghcr.io/humanitylabs-org/wizard-connectors:sha-57f12d19a46bcfe2f68738e7505e65bd4585b0a9@sha256:02a9879c871b7cf2de075d6406e7d00009374154ade1b81c44fc400a3846eeb1
     command:
       - python
       - app/services.py
