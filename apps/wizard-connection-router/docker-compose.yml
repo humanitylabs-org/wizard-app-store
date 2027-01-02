@@ -3,8 +3,12 @@ x-runtipi:
   overrides: []
 services:
   wizard-connection-router:
-    image: ghcr.io/humanitylabs-org/wizard-connection-router:0.1.4@sha256:71e9721efc3904c76862b83613d6e88a1c5edff26432152f3727073fde417ecf
-    user: 1000:1000
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-connection-router-wizard-connection-router-209dd556ea75-97333943@sha256:77bf7edeb3788c226b18b1465eba82cd2a0c1c821784e534eea366e9d267394f
+    user: 0:0
+    working_dir: /app
+    command:
+      - python3
+      - server.py
     read_only: true
     cap_drop:
       - ALL
@@ -13,6 +17,9 @@ services:
     pids_limit: 128
     mem_limit: 128m
     environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /app/vendor
       WIZARD_APPS_JSON: /run/wizard/apps.json
       WIZARD_RECIPES_DIR: /run/recipes
       WIZARD_GRANTS_FILE: /wizard/grants.json
@@ -43,3 +50,4 @@ services:
       is_main: true
       internal_port: 8802
       add_to_main_network: true
+    init: true

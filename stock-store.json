@@ -6,13 +6,13 @@
     "commit": "43783c72910ae66ba9b1e25577ac851d0b85fc1f"
   },
   "release": {
-    "version": "0.3.1047",
+    "version": "0.3.1049",
     "default_apps": [
       {
         "id": "wizard-ux",
         "repo": "humanitylabs-org/wizard-ux",
-        "commit": "6d99d8685ec6e1c5606ee19b44fce49b7e573ad9",
-        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:28a0c7324b9c1b8e406fea9223fe9f5cd7f89fadfcb6777701eb911732f60a5a"
+        "commit": "cc4ce9878c97a39d358a19c5fdeb85855c296bc2",
+        "image": "ghcr.io/humanitylabs-org/wizard-ux@sha256:81d1cf84fc2e117d4c118324b745174cc6a67ccbd698e4b763c088eba31366a0"
       },
       {
         "id": "wizard-agent-service",
@@ -63,7 +63,7 @@
       {
         "id": "wizard-connection-router",
         "repo": "humanitylabs-org/wizard-connection-router",
-        "commit": "f46a867207deb6e3a465bf86241dd3fe76a6ce5f"
+        "commit": "209dd556ea75bcdb26ad17a8af83ae9e78ea3473"
       }
     ]
   },
@@ -127,9 +127,16 @@
     {
       "id": "wizard-connection-router",
       "repo": "humanitylabs-org/wizard-connection-router",
-      "commit": "f46a867207deb6e3a465bf86241dd3fe76a6ce5f",
-      "version": "0.1.4",
-      "tipi_version": 2
+      "commit": "209dd556ea75bcdb26ad17a8af83ae9e78ea3473",
+      "version": "0.1.14",
+      "tipi_version": 24,
+      "images": [
+        {
+          "service": "wizard-connection-router",
+          "kind": "source",
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:wizard-connection-router-wizard-connection-router-209dd556ea75-97333943@sha256:77bf7edeb3788c226b18b1465eba82cd2a0c1c821784e534eea366e9d267394f"
+        }
+      ]
     },
     {
       "id": "contacts",
@@ -562,9 +569,9 @@
     {
       "id": "wizard-ux",
       "repo": "humanitylabs-org/wizard-ux",
-      "commit": "6d99d8685ec6e1c5606ee19b44fce49b7e573ad9",
+      "commit": "cc4ce9878c97a39d358a19c5fdeb85855c296bc2",
       "version": "0.3.0-candidate.20261012",
-      "tipi_version": 88
+      "tipi_version": 89
     },
     {
       "id": "wizardos-tracker",
@@ -591,6 +598,11 @@
       "id": "profiles",
       "repo": "humanitylabs-org/profiles",
       "reason": "id already published by oscarhenrycollins/profiles"
+    },
+    {
+      "id": "tg-style",
+      "repo": "oscarhenrycollins/telegram",
+      "reason": "the Wizard App Index refuses it: renamed to humanitylabs-org/telegram"
     }
   ]
 }

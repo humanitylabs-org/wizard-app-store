@@ -2,13 +2,15 @@
 wizard: 0.2
 id: wizard-connection-router
 name: Connection Router
+short_name: Router
 type: service
 category: system
-version: 0.1.4
+version: 0.1.14
 summary: Connect installed apps to their tested models and services, with explicit owner-approved replacements.
 license: MIT
 source: https://github.com/humanitylabs-org/wizard-connection-router
 runtime:
+  package: source
   kind: runtipi
   config: runtipi/config.json
   compose: runtipi/docker-compose.yml
@@ -23,6 +25,9 @@ view:
 provides: [connection-router]
 uses: [ai-connection]
 health: /health
+switches:
+  contract: wizard.app-switches/1
+  path: /api/switches
 ---
 
 # Connection Router
