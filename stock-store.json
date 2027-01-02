@@ -274,29 +274,29 @@
     {
       "id": "maps",
       "repo": "humanitylabs-org/wizard-maps",
-      "commit": "87b53725389c2a8ddba9c20e74bed105d138468b",
-      "version": "0.1.3",
-      "tipi_version": 12,
+      "commit": "e6fa57c623d9489ba8b781ceee09c71a06520d76",
+      "version": "0.1.4",
+      "tipi_version": 13,
       "images": [
         {
           "service": "maps",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-87b53725389c-cb00353b@sha256:5bfe5371c7ef4dc6b137a14e6024d432ca24de61c89bc33141df036efaca1185"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-e6fa57c623d9-b55f58c1@sha256:3dac4956be90d441ede79a6cd8fe42820f50b5c3b188e2dd31c8d17831164609"
         },
         {
           "service": "maps-search",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-search-87b53725389c-fbb0acc4@sha256:b1084006cf5a2f7f8625144f0c20d1245f18109a50f6d33efb178747f50ebdd5"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-search-e6fa57c623d9-1fd517f0@sha256:589f7d91760bc7271974ec0e4843c85119e9eafaa6af51fe21c5ee7ce6d0a5cd"
         },
         {
           "service": "maps-routing",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-routing-87b53725389c-e36f54fa@sha256:c49b86d7b84929191227d621059e614468e0775cba7b385b631b88b349bf472a"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-routing-e6fa57c623d9-3532e0ab@sha256:0feb493194eed22746d11fa7237f7e64511bf66a20e90f3d8c127228f7d592e5"
         },
         {
           "service": "maps-transit",
           "kind": "source",
-          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-transit-87b53725389c-ee46a79c@sha256:9caf3a6a8ccd0604893d67380e4daf08fd6d1e411c8c42a232fbb72ef3544f9d"
+          "image": "ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-transit-e6fa57c623d9-70fa8b95@sha256:f2ae86289b049145e0b7deb59c1f8aaf7850cc790bb1f349fbb5f258c53cedbc"
         }
       ]
     },

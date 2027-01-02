@@ -1,6 +1,6 @@
 services:
   maps:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-87b53725389c-cb00353b@sha256:5bfe5371c7ef4dc6b137a14e6024d432ca24de61c89bc33141df036efaca1185
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-e6fa57c623d9-b55f58c1@sha256:3dac4956be90d441ede79a6cd8fe42820f50b5c3b188e2dd31c8d17831164609
     user: 1000:1000
     cap_drop: &a1
       - ALL
@@ -16,7 +16,8 @@ services:
       - python
       - /app/app/server.py
     mem_limit: 512m
-    cpus: 2
+    cpu_period: 100000
+    cpu_quota: 200000
     environment:
       PORT: "8799"
       DATA_DIR: /data
@@ -34,6 +35,9 @@ services:
       - ${APP_DATA_DIR}/data:/data
       - ${APP_DATA_DIR}/wizard:/wizard:ro
       - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    depends_on:
+      maps-data:
+        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD
@@ -48,8 +52,31 @@ services:
       internal_port: 8799
     ports:
       - 127.0.0.1:${APP_PORT}:8799
+  maps-data:
+    image: python:3.14-alpine@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67
+    user: 0:0
+    cap_drop: *a1
+    security_opt: *a2
+    read_only: true
+    tmpfs: *a3
+    init: true
+    restart: no
+    cap_add:
+      - CHOWN
+    mem_limit: 64m
+    command:
+      - sh
+      - -c
+      - '[ "$$(stat -c %u /data)" != 0 ] || chown 1000:1000 /data'
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/wizard:/wizard:ro
+      - ${APP_DATA_DIR}/wizard-requests:/wizard-requests
+    environment:
+      WIZARD_GRANTS_FILE: /wizard/grants.json
+      WIZARD_CONNECTION_REQUESTS: /wizard-requests/connections.json
   maps-search:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-search-87b53725389c-fbb0acc4@sha256:b1084006cf5a2f7f8625144f0c20d1245f18109a50f6d33efb178747f50ebdd5
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-search-e6fa57c623d9-1fd517f0@sha256:589f7d91760bc7271974ec0e4843c85119e9eafaa6af51fe21c5ee7ce6d0a5cd
     user: 1000:1000
     cap_drop: *a1
     security_opt: *a2
@@ -63,7 +90,8 @@ services:
       - /app/engines/photon.sh
     working_dir: /data
     mem_limit: 4608m
-    cpus: 3
+    cpu_period: 100000
+    cpu_quota: 300000
     environment:
       PHOTON_IMPORT_HEAP: 3g
       PHOTON_SERVE_HEAP: 1g
@@ -79,7 +107,7 @@ services:
       maps:
         condition: service_healthy
   maps-routing:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-routing-87b53725389c-e36f54fa@sha256:c49b86d7b84929191227d621059e614468e0775cba7b385b631b88b349bf472a
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-routing-e6fa57c623d9-3532e0ab@sha256:0feb493194eed22746d11fa7237f7e64511bf66a20e90f3d8c127228f7d592e5
     user: 1000:1000
     cap_drop: *a1
     security_opt: *a2
@@ -94,7 +122,8 @@ services:
       - valhalla
     working_dir: /data
     mem_limit: 6g
-    cpus: 4
+    cpu_period: 100000
+    cpu_quota: 400000
     environment:
       ENGINE_THREADS: "4"
       HOME: /tmp
@@ -109,7 +138,7 @@ services:
       maps:
         condition: service_healthy
   maps-transit:
-    image: ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-transit-87b53725389c-ee46a79c@sha256:9caf3a6a8ccd0604893d67380e4daf08fd6d1e411c8c42a232fbb72ef3544f9d
+    image: ghcr.io/humanitylabs-org/wizard-stock-apps:maps-maps-transit-e6fa57c623d9-70fa8b95@sha256:f2ae86289b049145e0b7deb59c1f8aaf7850cc790bb1f349fbb5f258c53cedbc
     user: 1000:1000
     cap_drop: *a1
     security_opt: *a2
@@ -124,7 +153,8 @@ services:
       - motis
     working_dir: /data
     mem_limit: 4g
-    cpus: 2
+    cpu_period: 100000
+    cpu_quota: 200000
     environment:
       ENGINE_THREADS: "2"
       HOME: /tmp
